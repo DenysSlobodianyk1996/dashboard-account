@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: var(--space-48);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  text-align: center;
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.warning {
+  color: var(--color-yellow);
+}
+
+.error {
+  color: var(--color-red-text);
+}
+
+h1 {
+  margin-top: var(--space-8);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-medium);
+}
+
+p {
+  max-width: 320px;
+  margin-bottom: var(--space-12);
+  color: var(--color-text-muted);
+}

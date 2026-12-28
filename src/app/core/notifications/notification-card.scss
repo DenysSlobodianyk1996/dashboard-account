@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  padding: 14px var(--space-8) 14px var(--space-16);
+  border: 1px solid var(--kind-color);
+  border-radius: 16px;
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+:host(.success) {
+  --kind-color: var(--color-green);
+}
+
+:host(.warning) {
+  --kind-color: var(--color-yellow);
+}
+
+:host(.error) {
+  --kind-color: var(--color-red-text);
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kind-icon {
+  color: var(--kind-color);
+  stroke-width: 2;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+button {
+  background: transparent;
+  cursor: pointer;
+}
+
+.action {
+  min-height: 40px;
+  margin-top: var(--space-8);
+  padding: 0 20px;
+  border: 1px solid var(--color-blue);
+  border-radius: var(--radius-card);
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+}
+
+.dismiss {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}

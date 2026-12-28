@@ -1,0 +1,26 @@
+// For buttons and for links that look like buttons.
+.button {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--color-blue);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button-primary {
+  border-color: var(--color-blue-fill);
+  background: var(--color-blue-fill);
+
+  &,
+  &:hover {
+    color: var(--color-on-fill);
+  }
+}

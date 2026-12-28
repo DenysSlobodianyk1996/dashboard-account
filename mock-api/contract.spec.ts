@@ -1,0 +1,216 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { ApiRecord, Database } from './database';
+import { targets, type RunningApi } from './testing/targets';
+
+const seed: Database = {
+  accounts: [
+    { id: 1, name: 'Borealis Shipping', broker: 'Aon Risk', premium: 900, status: 'Active' },
+    { id: 2, name: 'acme GmbH', broker: 'Marsh McLennan', premium: 12500, status: 'Active' },
+    { id: 3, name: 'Cobalt Energy', broker: 'Aon Risk', premium: 1000, status: 'Under Review' },
+    { id: 4, name: 'Delta Foods', broker: 'Willis Towers', premium: 1000, status: 'Declined' },
+  ],
+  policies: [
+    { id: 11, accountId: 2, policyNo: 'PL-2025-0001', lossRatio: 22 },
+    { id: 12, accountId: 2, policyNo: null, lossRatio: null },
+    { id: 13, accountId: 3, policyNo: '4631092', lossRatio: 9 },
+  ],
+};
+
+describe.each(targets)('$name', ({ start }) => {
+  let api: RunningApi;
+
+  beforeEach(async () => {
+    api = await start(seed);
+  });
+
+  afterEach(() => api.stop());
+
+  const send = (path: string, method = 'GET', body?: unknown) =>
+    fetch(`${api.baseUrl}${path}`, {
+      method,
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  const list = async (path: string) => {
+    const response = await send(path);
+    const records = (await response.json()) as ApiRecord[];
+    return {
+      status: response.status,
+      total: response.headers.get('X-Total-Count'),
+      ids: records.map(({ id }) => id),
+    };
+  };
+
+  describe('lists', () => {
+    it('returns every record in seed order, with the total', async () => {
+      expect(await list('/accounts')).toEqual({ status: 200, total: '4', ids: [1, 2, 3, 4] });
+    });
+
+    it('keeps the records whose field equals the filter', async () => {
+      expect(await list('/policies?accountId=2')).toMatchObject({ total: '2', ids: [11, 12] });
+    });
+
+    it('needs every filtered field to match', async () => {
+      expect((await list('/accounts?broker=Aon%20Risk&status=Active')).ids).toEqual([1]);
+    });
+
+    it('accepts any of the values given for one field', async () => {
+      expect((await list('/accounts?status=Active&status=Declined')).ids).toEqual([1, 2, 4]);
+    });
+
+    it('matches nothing when no record has the filtered field', async () => {
+      expect(await list('/accounts?colour=red')).toEqual({ status: 200, total: '0', ids: [] });
+    });
+
+    it('searches the text of every field, whatever the letter case', async () => {
+      expect((await list('/accounts?q=ACME')).ids).toEqual([2]);
+      expect((await list('/accounts?q=aon')).ids).toEqual([1, 3]);
+    });
+
+    it('treats search text literally', async () => {
+      expect((await list('/accounts?q=.*')).ids).toEqual([]);
+    });
+
+    it('returns everything for a blank search', async () => {
+      expect((await list('/accounts?q=%20')).total).toBe('4');
+    });
+
+    it('sorts text by letter, whatever the letter case', async () => {
+      expect((await list('/accounts?_sort=name')).ids).toEqual([2, 1, 3, 4]);
+      expect((await list('/accounts?_sort=name&_order=desc')).ids).toEqual([4, 3, 1, 2]);
+    });
+
+    it('sorts numbers by size', async () => {
+      expect((await list('/accounts?_sort=premium&_order=asc')).ids).toEqual([1, 3, 4, 2]);
+    });
+
+    it('sorts by a second field where the first is equal', async () => {
+      const { ids } = await list('/accounts?_sort=premium,name&_order=asc,desc');
+
+      expect(ids).toEqual([1, 4, 3, 2]);
+    });
+
+    it('puts records without a value last in both directions', async () => {
+      expect((await list('/policies?_sort=lossRatio')).ids).toEqual([13, 11, 12]);
+      expect((await list('/policies?_sort=lossRatio&_order=desc')).ids).toEqual([11, 13, 12]);
+    });
+
+    it('returns one page and the total of all pages', async () => {
+      expect(await list('/accounts?_page=2&_limit=3')).toMatchObject({ total: '4', ids: [4] });
+    });
+
+    it('returns the first page when only a limit is given', async () => {
+      expect(await list('/accounts?_limit=2')).toMatchObject({ total: '4', ids: [1, 2] });
+    });
+
+    it('returns an empty page after the last one', async () => {
+      expect(await list('/accounts?_page=9&_limit=3')).toMatchObject({ total: '4', ids: [] });
+    });
+
+    it('filters, searches and sorts before paging', async () => {
+      const query = 'q=risk&status=Active&status=Under%20Review&_sort=name&_order=desc';
+
+      expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
+        total: '2',
+        ids: [3],
+      });
+    });
+
+    it('answers 404 for an unknown collection', async () => {
+      expect((await send('/invoices')).status).toBe(404);
+    });
+  });
+
+  describe('single records', () => {
+    it('returns the record', async () => {
+      const response = await send('/accounts/3');
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(seed['accounts'][2]);
+    });
+
+    it.each(['GET', 'PUT', 'PATCH', 'DELETE'])(
+      'answers %s of an unknown id with 404',
+      async (method) => {
+        const body = method === 'PUT' || method === 'PATCH' ? { name: 'Nobody' } : undefined;
+        const response = await send('/accounts/999', method, body);
+
+        expect(response.status).toBe(404);
+        expect(await response.json()).toEqual({});
+      },
+    );
+  });
+
+  describe('writes', () => {
+    it('creates a record with the next id', async () => {
+      const response = await send('/policies', 'POST', { accountId: 3, policyNo: 'PL-1' });
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual({ id: 14, accountId: 3, policyNo: 'PL-1' });
+      expect(await list('/policies?accountId=3')).toMatchObject({ total: '2', ids: [13, 14] });
+    });
+
+    it('refuses to create a second record with the same id', async () => {
+      const silenced = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      expect((await send('/policies', 'POST', { id: 11 })).status).toBe(500);
+      expect((await list('/policies')).total).toBe('3');
+      silenced.mockRestore();
+    });
+
+    it('changes only the given fields with PATCH', async () => {
+      const response = await send('/policies/11', 'PATCH', { id: 77, lossRatio: 30 });
+      const changed = { id: 11, accountId: 2, policyNo: 'PL-2025-0001', lossRatio: 30 };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(changed);
+      expect(await (await send('/policies/11')).json()).toEqual(changed);
+    });
+
+    it('replaces every field but the id with PUT', async () => {
+      const response = await send('/policies/11', 'PUT', { id: 77, policyNo: 'PL-2' });
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ id: 11, policyNo: 'PL-2' });
+      expect(await (await send('/policies/11')).json()).toEqual({ id: 11, policyNo: 'PL-2' });
+    });
+
+    it('deletes a record together with the records that belong to it', async () => {
+      const response = await send('/accounts/2', 'DELETE');
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({});
+      expect((await list('/accounts')).ids).toEqual([1, 3, 4]);
+      expect((await list('/policies')).ids).toEqual([13]);
+    });
+
+    it('answers 404 when creating in an unknown collection', async () => {
+      expect((await send('/invoices', 'POST', { total: 1 })).status).toBe(404);
+    });
+  });
+
+  describe('policy number check', () => {
+    const isUnique = async (policyNo: string) => {
+      const response = await send(`/policies/check-unique?policyNo=${policyNo}`);
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+
+    it('tells whether another policy has the number', async () => {
+      expect(await isUnique('PL-2025-0001')).toEqual({ unique: false });
+      expect(await isUnique('PL-2025-0002')).toEqual({ unique: true });
+    });
+
+    it('ignores letter case and outer spaces', async () => {
+      expect(await isUnique('%20pl-2025-0001%20')).toEqual({ unique: false });
+    });
+
+    it('sees policies added since the start', async () => {
+      await send('/policies', 'POST', { policyNo: 'PL-2025-0002' });
+
+      expect(await isUnique('PL-2025-0002')).toEqual({ unique: false });
+    });
+  });
+});
