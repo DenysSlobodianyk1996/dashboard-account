@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ParamMap, provideRouter, Router, RouterOutlet } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
@@ -25,15 +25,40 @@ class TwoBlocks {
   protected readonly right = injectText('right');
 }
 
+/** Corrects "wrong" once the API has answered, which the button stands for. */
+@Component({ template: `<button (click)="answered.set(true)">Answer</button>` })
+class CorrectingBlock {
+  protected readonly answered = signal(false);
+  private readonly address = injectText('left');
+
+  constructor() {
+    this.address.correct(() =>
+      this.answered() && this.address.value() === 'wrong' ? 'right' : undefined,
+    );
+  }
+}
+
+@Component({ template: '' })
+class OtherPage {}
+
 async function openAt(url: string) {
+  let finishSlow: (opens: boolean | Promise<never>) => void = () => undefined;
+  const slow = new Promise<boolean>((resolve) => (finishSlow = resolve));
   await render('<router-outlet />', {
     imports: [RouterOutlet],
-    providers: [provideRouter([{ path: 'page', component: TwoBlocks }])],
+    providers: [
+      provideRouter([
+        { path: 'page', component: TwoBlocks },
+        { path: 'correcting', component: CorrectingBlock },
+        { path: 'other', component: OtherPage },
+        { path: 'slow', component: OtherPage, canActivate: [() => slow] },
+      ]),
+    ],
   });
   const router = TestBed.inject(Router);
   router.setUpLocationChangeListener();
   await router.navigateByUrl(url);
-  return { router, user: userEvent.setup() };
+  return { router, finishSlow, user: userEvent.setup() };
 }
 
 describe('injectAddressState', () => {
@@ -53,5 +78,55 @@ describe('injectAddressState', () => {
     await user.click(screen.getByRole('button', { name: 'Remove' }));
 
     await vi.waitFor(() => expect(router.url).toBe('/page?right=fixed'));
+  });
+
+  describe('correct', () => {
+    const answer = () => screen.getByRole('button', { name: 'Answer' });
+
+    it('replaces the value, without a step in the history', async () => {
+      const { router, user } = await openAt('/other');
+      await router.navigateByUrl('/correcting?left=wrong&other=1#part');
+
+      await user.click(answer());
+      await vi.waitFor(() => expect(router.url).toBe('/correcting?left=right&other=1#part'));
+
+      TestBed.inject(Location).back();
+      await vi.waitFor(() => expect(router.url).toBe('/other'));
+    });
+
+    it.each(['a link', 'the browser history'])(
+      'does not get in the way of %s to another page',
+      async (way) => {
+        const { router, user, finishSlow } = await openAt('/other');
+        const location = TestBed.inject(Location);
+        if (way === 'the browser history') location.go('/slow');
+        location.go('/correcting?left=wrong');
+        await router.navigateByUrl('/correcting?left=wrong', { replaceUrl: true });
+
+        if (way === 'a link') void router.navigateByUrl('/slow');
+        else location.back();
+        await vi.waitFor(() => expect(router.currentNavigation()).not.toBeNull());
+        await user.click(answer());
+        TestBed.tick();
+        finishSlow(true);
+
+        await vi.waitFor(() => expect(router.url).toBe('/slow'));
+      },
+    );
+
+    it.each([
+      ['cancelled', () => false],
+      ['failed', () => Promise.reject<never>(new Error('No connection'))],
+    ])('replaces the value after a navigation to another page has %s', async (_, outcome) => {
+      const { router, user, finishSlow } = await openAt('/correcting?left=wrong');
+
+      const leaving = router.navigateByUrl('/slow').catch(() => false);
+      await user.click(answer());
+      TestBed.tick();
+      finishSlow(outcome());
+
+      expect(await leaving).toBe(false);
+      await vi.waitFor(() => expect(router.url).toBe('/correcting?left=right'));
+    });
   });
 });

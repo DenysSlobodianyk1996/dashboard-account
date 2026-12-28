@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Notifications } from '../../../core/notifications/notifications';
@@ -101,11 +101,11 @@ export class MyAccounts {
 
     // Corrects a page in the address that is too high. Old rows, shown while newer ones load, say
     // nothing about it.
-    effect(() => {
+    this.address.correct(() => {
       const load = this.store.myAccountsLoad();
-      if (load.status !== 'loaded' || load.refreshing) return;
+      if (load.status !== 'loaded' || load.refreshing) return undefined;
       const page = lastPage(load.value);
-      if (this.view().page > page) this.change({ page }, { replace: true });
+      return this.view().page > page ? { ...this.view(), page } : undefined;
     });
   }
 
@@ -140,9 +140,9 @@ export class MyAccounts {
     this.store.loadMyAccounts(this.view());
   }
 
-  private change(changes: Partial<MyAccountsView>, options?: { replace?: boolean }): void {
+  private change(changes: Partial<MyAccountsView>): void {
     // Not from `view`, which misses a search that is still on its way to the address.
-    this.address.change({ ...this.address.latest(), ...changes }, options);
+    this.address.change({ ...this.address.latest(), ...changes });
   }
 }
 

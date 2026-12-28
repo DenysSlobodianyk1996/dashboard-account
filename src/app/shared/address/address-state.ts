@@ -1,4 +1,4 @@
-import { computed, inject, Signal, untracked } from '@angular/core';
+import { computed, effect, inject, Signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
@@ -16,6 +16,11 @@ export interface AddressState<T> {
   latest(): T;
   /** Adds a step to the browser history, or with `replace` changes the current one. */
   change(value: T, options?: { replace?: boolean }): void;
+  /**
+   * Replaces the value whenever `correction` returns a better one. Waits for a running navigation,
+   * which a correction would cancel, and does without when that one leaves the page.
+   */
+  correct(correction: () => T | undefined): void;
 }
 
 /**
@@ -31,7 +36,7 @@ export function injectAddressState<T>(
   const params = toSignal(route.queryParamMap, { requireSync: true });
   const key = (value: T) => JSON.stringify(write(value));
 
-  return {
+  const state: AddressState<T> = {
     value: computed(() => read(params()), { equal: (a, b) => key(a) === key(b) }),
     latest: () => read(convertToParamMap(latestAddress(router).queryParams)),
     change: (value, { replace = false } = {}) => {
@@ -48,7 +53,15 @@ export function injectAddressState<T>(
         scroll: 'manual',
       });
     },
+    correct: (correction) => {
+      effect(() => {
+        const corrected = correction();
+        if (corrected === undefined || router.currentNavigation()) return;
+        untracked(() => state.change(corrected, { replace: true }));
+      });
+    },
   };
+  return state;
 }
 
 /** The address of this page, with a change that the router is still working on. */
