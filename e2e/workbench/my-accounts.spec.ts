@@ -70,6 +70,11 @@ test('an account is found by searching, filtering and sorting, with a shareable 
   await expect(myAccounts.getByText('5–7 of 7')).toBeVisible();
   await expect(names.first()).toHaveText('Harborview Hospitality');
 
+  await names.first().click();
+  await expect(page.getByRole('heading', { name: 'Harborview Hospitality' })).toBeVisible();
+  await page.goBack();
+  await expect(myAccounts.getByText('5–7 of 7')).toBeVisible();
+
   await ownSearch.pressSequentially('willis');
   await expect(headerSearch).toHaveValue('willis');
   await expect(names).toHaveText([

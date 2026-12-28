@@ -33,3 +33,36 @@ test('keeps an edit after a reload until the demo data is reset', async ({ page 
   await page.reload();
   await expect(accountName).toHaveText('Acme GmbH');
 });
+
+test('opens a copied Dashboard address, and the same view again after a reload', async ({
+  page,
+}) => {
+  const address =
+    'dashboard?queue=pending-review&queuePage=2&q=marsh&status=under-review&sort=premium&order=desc&group=status';
+  const myAccounts = page.getByRole('region', { name: 'My accounts' });
+  const queue = page.getByRole('region', { name: 'Work Queue' });
+
+  async function expectView() {
+    await expect(page).toHaveURL(address);
+    await expect(queue.getByRole('tab', { selected: true })).toHaveText('Pending review (8)');
+    await expect(queue.getByText('7–8 of 8')).toBeVisible();
+    await expect(myAccounts.getByRole('searchbox')).toHaveValue('marsh');
+    await expect(myAccounts.locator('th[scope="rowgroup"]')).toHaveText([
+      /Under review\s+3 accounts/,
+    ]);
+    await expect(myAccounts.getByRole('rowheader').getByRole('link')).toHaveText([
+      'NorthStar Financial Group',
+      'Summit Construction Partners',
+      'Atlas Freight Services',
+    ]);
+  }
+
+  await page.goto(address);
+  await expectView();
+  await page.reload();
+  await expectView();
+
+  await myAccounts.getByRole('link', { name: 'Atlas Freight Services' }).click();
+  await expect(page.getByRole('heading', { name: 'Atlas Freight Services' })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard-account\/accounts\/\d+$/);
+});
