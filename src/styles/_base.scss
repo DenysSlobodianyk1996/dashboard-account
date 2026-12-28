@@ -9,8 +9,13 @@ html {
 }
 
 body {
+  // Fills the window also when the content is short, for the background and because the CDK
+  // notices clicks outside a menu only inside the body.
+  min-height: 100dvh;
   margin: 0;
-  background: var(--color-background);
+  background:
+    radial-gradient(70% 520px at 54% 760px, var(--color-background-glow) 0%, transparent 100%),
+    linear-gradient(180deg, var(--color-background) 60%, var(--color-background-end) 100%);
   color: var(--color-text);
   font-family: var(--font-family);
   font-size: var(--font-size-body);

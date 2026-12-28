@@ -26,8 +26,16 @@ async function openApp(url: string, answer?: Answer) {
   const { fixture } = await render(App, {
     providers: [...appConfig.providers, provideHttpClientTesting()],
   });
+  answerOpenTaskCount();
   await goTo(url, answer);
   return { settle: () => fixture.whenStable() };
+}
+
+/** The header asks for the count on every page. */
+function answerOpenTaskCount() {
+  TestBed.inject(HttpTestingController)
+    .expectOne(({ url }) => url.endsWith('/workQueue'))
+    .flush([], { headers: { 'X-Total-Count': '12' } });
 }
 
 async function goTo(url: string, answer?: Answer) {

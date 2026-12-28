@@ -1,6 +1,8 @@
 :root {
   // Surfaces
   --color-background: #121622;
+  --color-background-end: #1a2338;
+  --color-background-glow: #090c13;
   --color-well: #0c0f17;
   --color-card: #1e2233;
   --color-raised: #252a3d;
@@ -15,6 +17,7 @@
   --color-blue: #3b82f6;
   --color-blue-fill: #2563eb;
   --color-navy: #1e40af;
+  --color-navy-dark: #1c2b62;
   --color-focus: #a9c8ff;
 
   // Text on coloured fills: light on blue, navy and red; dark on green and yellow
@@ -37,6 +40,7 @@
   --font-size-body: 1rem; // 16px
   --font-size-card-title: 1.5rem; // 24px
   --font-size-section-title: 2rem; // 32px
+  --font-size-greeting: 2.125rem; // 34px, 26px on tablet
   --font-size-page-title: 2.25rem; // 36px
   --font-size-metric: 3.375rem; // 54px
   --font-weight-light: 300;
@@ -60,4 +64,15 @@
   --radius-card: 24px;
   --radius-nested-card: 30px;
   --radius-full: 9999px;
+
+  // Layout
+  --page-max-width: 1736px;
+  --page-gutter: 40px;
+  --size-control: 48px; // Height of the controls in the header and navigation
+
+  // Tablet and narrower
+  @media (max-width: 1023.98px) {
+    --font-size-greeting: 1.625rem; // 26px
+    --page-gutter: 24px;
+  }
 }
