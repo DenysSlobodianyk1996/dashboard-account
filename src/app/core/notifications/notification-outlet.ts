@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 
+import { keepFocus } from '../../shared/focus/keep-focus';
 import { NotificationCard } from './notification-card';
 import { Notifications } from './notifications';
 
@@ -23,10 +24,15 @@ import { Notifications } from './notifications';
     </div>
   `,
   styleUrl: './notification-outlet.scss',
+  host: { tabindex: '-1' },
 })
 export class NotificationOutlet {
   private readonly list = inject(Notifications).list;
 
   protected readonly polite = computed(() => this.list().filter(({ kind }) => kind !== 'error'));
   protected readonly errors = computed(() => this.list().filter(({ kind }) => kind === 'error'));
+
+  constructor() {
+    keepFocus(this.list);
+  }
 }

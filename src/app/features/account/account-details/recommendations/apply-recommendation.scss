@@ -1,0 +1,50 @@
+.button,
+.applied {
+  min-width: 150px;
+  min-height: 52px;
+}
+
+.button {
+  border-color: var(--color-green);
+  border-radius: 29px;
+  background: var(--color-green);
+  color: var(--color-on-fill-dark);
+
+  &[aria-disabled] {
+    cursor: progress;
+  }
+}
+
+.applied {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-green);
+  font-weight: var(--font-weight-medium);
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.applied svg {
+  stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: turn 1s linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -1,3 +1,49 @@
-h4 {
+.heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
   color: var(--color-green);
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h4 {
+  min-width: 0;
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) 40px;
+  align-items: center;
+}
+
+.recommendation {
+  flex: 1 1 420px;
+  min-width: 0;
+  font-size: var(--font-size-item-title);
+}
+
+.description {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
 }

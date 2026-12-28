@@ -4,6 +4,7 @@ import { screen, within } from '@testing-library/angular';
 import { atlas, maritime } from './testing/accounts';
 import { block, broken, openAccount, reply } from './testing/open-account';
 import { cargo } from './testing/policies';
+import { discount } from './testing/recommendations';
 
 const detail = (label: string) => screen.getByText(label).nextElementSibling?.textContent?.trim();
 const headings = () =>
@@ -97,7 +98,10 @@ describe('AccountPage', () => {
   });
 
   it('has its blocks in the order of the design', async () => {
-    await openAccount(maritime, { policies: reply([cargo]) });
+    await openAccount(maritime, {
+      policies: reply([cargo]),
+      recommendations: reply([discount]),
+    });
 
     expect(headings()).toEqual([
       'H1 Maritime Logistics Corp',

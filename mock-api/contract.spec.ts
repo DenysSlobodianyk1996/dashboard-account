@@ -253,6 +253,16 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await (await send('/policies/11')).json()).toEqual(changed);
     });
 
+    it('applies a recommendation and keeps it applied', async () => {
+      const response = await send('/recommendations/31', 'PATCH', { applied: true });
+      const applied = { id: 31, accountId: 2, title: 'Offer a discount', applied: true };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(applied);
+      const reloaded = await send('/recommendations?accountId=2');
+      expect(await reloaded.json()).toEqual([applied, seed['recommendations'][2]]);
+    });
+
     it('replaces every field but the id with PUT', async () => {
       const response = await send('/policies/11', 'PUT', { id: 77, policyNo: 'PL-2' });
 

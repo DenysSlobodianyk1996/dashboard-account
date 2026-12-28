@@ -54,6 +54,18 @@ describe('Notifications', () => {
     expect(screen.getByText('Second')).toBeVisible();
   });
 
+  it('keeps the keyboard focus when a notification closes', async () => {
+    const { notifications } = await setup();
+    const user = userEvent.setup();
+    notifications.error('Not saved');
+    (await screen.findByRole('button', { name: 'Dismiss' })).focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByText('Not saved')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveFocus();
+  });
+
   it('runs the action and closes', async () => {
     const { notifications } = await setup();
     const user = userEvent.setup();
