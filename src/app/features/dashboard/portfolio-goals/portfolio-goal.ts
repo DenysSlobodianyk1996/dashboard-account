@@ -1,3 +1,5 @@
+import { formatShortMoney } from '../../../shared/format/short-money';
+
 export type RangeColour = 'green' | 'yellow' | 'red';
 
 /** A percentage to keep inside a range, or below a limit when `targetFrom` is null. */
@@ -28,13 +30,6 @@ const RATINGS: Record<RangeColour, string> = {
   yellow: 'needs attention',
   red: 'poor',
 };
-
-const shortMoney = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
 
 /** What the bar of a goal shows. Widths and positions are percentages of the bar. */
 export function describeRangeGoal(goal: RangeGoal) {
@@ -78,8 +73,8 @@ export function describeRangeGoal(goal: RangeGoal) {
 
 export function describeAmountGoal({ value, targetFrom }: AmountGoal) {
   return {
-    value: shortMoney.format(value),
-    target: shortMoney.format(targetFrom),
+    value: formatShortMoney(value),
+    target: formatShortMoney(targetFrom),
     percent: Math.round((value / targetFrom) * 100),
   };
 }
