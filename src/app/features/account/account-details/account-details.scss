@@ -1,3 +1,28 @@
 .card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
   padding: var(--space-32) var(--space-24);
+
+  // From here on there is room for the section list beside the section.
+  @media (min-width: 1200px) {
+    flex-direction: row;
+  }
+}
+
+app-section-list,
+app-winnability {
+  min-width: 0;
+
+  @media (min-width: 1200px) {
+    flex: 1 1 300px;
+  }
+}
+
+app-winnability {
+  @media (min-width: 1200px) {
+    flex: 5 1 709px;
+    padding-left: 28px;
+    border-left: 1px dashed var(--color-text-muted);
+  }
 }

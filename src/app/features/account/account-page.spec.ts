@@ -113,6 +113,11 @@ describe('AccountPage', () => {
       'H2 Compliance & Documentation',
       'H2 Account Details',
       'H3 Winnability',
+      'H4 Overall Score',
+      'H4 Historical trend',
+      'H4 Position',
+      'H4 Increasing Winnability',
+      'H4 Decreasing Winnability',
       'H4 AI-Powered Recommendations',
     ]);
   });

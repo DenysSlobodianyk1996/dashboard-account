@@ -1,0 +1,66 @@
+.open-group {
+  padding: 20px 28px;
+  border-radius: var(--radius-menu);
+  background: var(--color-raised);
+}
+
+button {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-link-hover);
+  }
+}
+
+.group {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 1.25rem; // 20px
+  text-transform: uppercase;
+}
+
+button.group {
+  // The space above is a margin, so that the focus outline stays close to the text.
+  margin-top: 22px;
+  padding: 0 28px;
+}
+
+.count {
+  flex-shrink: 0;
+  padding: 3px 11px;
+  border-radius: 9px;
+  background: var(--color-raised);
+  text-transform: none;
+
+  .open-group & {
+    padding: 2px 10px;
+    border: 1px solid var(--color-text);
+  }
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: var(--font-size-item-title);
+  list-style: none;
+
+  @media (min-width: 1200px) {
+    padding-left: 28px;
+  }
+}
+
+li > * {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+}
