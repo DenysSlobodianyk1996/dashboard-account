@@ -6,11 +6,13 @@
     "start": "ng serve",
     "start:api": "tsx mock-api/start-server.ts",
     "build": "ng build",
+    "build:pages": "ng build && node -e \"fs.copyFileSync('dist/dashboard-account/browser/index.html', 'dist/dashboard-account/browser/404.html')\"",
     "watch": "ng build --watch --configuration development",
     "lint": "eslint . --max-warnings 0",
     "test": "npm run test:app && npm run test:api",
     "test:app": "ng test --watch=false",
-    "test:api": "tsc -p mock-api/tsconfig.json && vitest run --config mock-api/vitest.config.mts"
+    "test:api": "tsc -p mock-api/tsconfig.json && vitest run --config mock-api/vitest.config.mts",
+    "e2e": "tsc -p e2e/tsconfig.json && playwright test"
   },
   "private": true,
   "packageManager": "npm@11.16.0",
@@ -32,6 +34,7 @@
     "@angular/cli": "^22.0.8",
     "@angular/compiler-cli": "^22.0.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@testing-library/angular": "^19.7.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
