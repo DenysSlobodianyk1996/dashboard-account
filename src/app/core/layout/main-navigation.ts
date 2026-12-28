@@ -60,6 +60,14 @@ export class MainNavigation {
     this.atEnd.set(scrollLeft + clientWidth >= scrollWidth - 1);
   }
 
+  /** Browsers leave an item that is only partly visible where it is. */
+  protected showFocusedItem({ target }: FocusEvent): void {
+    // Not for a mouse press, which would move the item away from under the pointer.
+    if (target instanceof HTMLElement && target.matches(':focus-visible')) {
+      target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
   protected scroll(direction: 1 | -1): void {
     const scroller = this.scroller().nativeElement;
     scroller.scrollLeft += direction * scroller.clientWidth * SCROLL_STEP;

@@ -137,6 +137,20 @@ describe('MainNavigation', () => {
       expect(arrow('right')).not.toBeInTheDocument();
     });
 
+    it('shows the whole item that the keyboard focus moves to', async () => {
+      const { user } = await openWithWidths({ available: 786, items: 1100 });
+      const item = screen.getByRole('link', { name: 'Accounts' });
+      item.scrollIntoView = vi.fn();
+      // jsdom only guesses at `:focus-visible`, which browsers apply to keyboard focus.
+      vi.spyOn(item, 'matches').mockReturnValue(true);
+      screen.getByRole('link', { name: 'Dashboard' }).focus();
+
+      await user.tab();
+
+      expect(item).toHaveFocus();
+      expect(item.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    });
+
     it('scrolls with the arrow buttons and tells which end is reached', async () => {
       const { user, settle, nav, resize } = await openWithWidths({ available: 786, items: 1100 });
       await resize({ available: 786, items: 1100 });

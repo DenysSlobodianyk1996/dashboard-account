@@ -1,4 +1,4 @@
-<nav #scroller aria-label="Main" (scroll)="measure()">
+<nav #scroller aria-label="Main" (scroll)="measure()" (focusin)="showFocusedItem($event)">
   <ul #list>
     @for (item of items; track item.label) {
       <li>

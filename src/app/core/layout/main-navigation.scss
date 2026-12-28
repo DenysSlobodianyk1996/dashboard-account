@@ -9,8 +9,10 @@ $outline-room: var(--space-4);
 nav {
   flex: 1;
   min-width: 0;
-  margin: calc(-1 * #{$outline-room});
+  // Not on the right, where the items are cut off at the arrow buttons.
+  margin: calc(-1 * #{$outline-room}) 0 calc(-1 * #{$outline-room}) calc(-1 * #{$outline-room});
   padding: $outline-room;
+  scroll-padding: $outline-room;
   overflow-x: auto;
   scrollbar-width: none;
 }
