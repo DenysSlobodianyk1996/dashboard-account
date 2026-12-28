@@ -47,7 +47,6 @@
   background: var(--color-on-fill-dark);
 }
 
-// Dark on red too: beside the marker, the text can lie on the range next to the value's own.
 .value {
   position: absolute;
   top: 50%;
@@ -59,6 +58,14 @@
 
   &.at-start {
     transform: translate(7px, -50%);
+  }
+
+  // Dark text is hard to read on red, and white on yellow, which the text can touch as well.
+  &.on-red {
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-on-fill-dark);
+    color: var(--color-on-fill);
   }
 }
 

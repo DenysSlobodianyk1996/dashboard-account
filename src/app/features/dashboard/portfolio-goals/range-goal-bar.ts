@@ -1,9 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import { describeRangeGoal, type RangeGoal } from './portfolio-goal';
-
-/** Closer to an end of the bar than this, in percent, a centred label could leave the card. */
-const LABEL_ROOM = 24;
+import { describeRangeGoal, labelSide, type RangeGoal } from './portfolio-goal';
 
 /** A percentage on a bar with coloured ranges. Screen readers get all of it as one sentence. */
 @Component({
@@ -21,9 +18,12 @@ const LABEL_ROOM = 24;
           }
         </div>
         <span class="marker" [style.--at.%]="shown.position"></span>
-        <span [class]="['value', side(shown.position)]" [style.--at.%]="shown.position">{{
-          shown.value
-        }}</span>
+        <span
+          [class]="['value', side(shown.position)]"
+          [class.on-red]="shown.valueOnRed"
+          [style.--at.%]="shown.position"
+          >{{ shown.value }}</span
+        >
       </div>
       <div
         [class]="['label', 'comparison', shown.colour + '-text', side(shown.position)]"
@@ -38,8 +38,5 @@ const LABEL_ROOM = 24;
 export class RangeGoalBar {
   readonly goal = input.required<RangeGoal>();
   protected readonly view = computed(() => describeRangeGoal(this.goal()));
-
-  protected side(position: number): 'at-start' | 'at-end' | '' {
-    return position < LABEL_ROOM ? 'at-start' : position > 100 - LABEL_ROOM ? 'at-end' : '';
-  }
+  protected readonly side = labelSide;
 }

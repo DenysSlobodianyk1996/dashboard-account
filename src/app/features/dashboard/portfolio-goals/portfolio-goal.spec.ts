@@ -97,6 +97,19 @@ describe('describeRangeGoal', () => {
     expect(describeRangeGoal(lossRatio).targetPosition).toBe(55);
   });
 
+  // The value is written before its place on the bar, or after it near the start.
+  it.each([
+    [lossRatio, 48.2, false],
+    [lossRatio, 69, false],
+    [lossRatio, 72, true],
+    [lossRatio, 100, true],
+    [retention, 61, true],
+    [retention, 72, true],
+    [retention, 88, false],
+  ] as const)('knows whether $0.name of $1% is written on red', (goal, value, valueOnRed) => {
+    expect(describeRangeGoal({ ...goal, value }).valueOnRed).toBe(valueOnRed);
+  });
+
   it('keeps a value beyond the bar at its end', () => {
     expect(describeRangeGoal({ ...retention, value: 40 })).toMatchObject({
       position: 0,

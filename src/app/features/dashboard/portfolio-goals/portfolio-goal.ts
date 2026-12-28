@@ -25,6 +25,12 @@ export interface AmountGoal {
 
 export type PortfolioGoal = RangeGoal | AmountGoal;
 
+/**
+ * Room for a label, in percent of the narrowest bar. A centred label closer than this to an end
+ * could leave the card.
+ */
+const LABEL_ROOM = 24;
+
 const RATINGS: Record<RangeColour, string> = {
   green: 'good',
   yellow: 'needs attention',
@@ -46,6 +52,11 @@ export function describeRangeGoal(goal: RangeGoal) {
   const share = (length: number) => (length * 100) / (lastRange.to - bar.from);
   const positionOf = (point: number) => Math.min(Math.max(share(point - bar.from), 0), 100);
 
+  const position = positionOf(value);
+  // The value is written before its place on the bar, but near the start after it.
+  const valueFrom = labelSide(position) === 'at-start' ? position : position - LABEL_ROOM;
+  const valueTo = valueFrom + LABEL_ROOM;
+
   // A value on the border of two ranges belongs to the target when it meets it.
   const colour = isMet ? 'green' : (bar.ranges.find(({ to }) => value <= to) ?? lastRange).colour;
   const [comparison, comparisonInWords] = side
@@ -66,9 +77,21 @@ export function describeRangeGoal(goal: RangeGoal) {
       colour: range.colour,
       width: share(range.to - starts[index]),
     })),
-    position: positionOf(value),
+    position,
+    /** Whether the text of the value could touch a red range. */
+    valueOnRed: bar.ranges.some(
+      (range, index) =>
+        range.colour === 'red' &&
+        valueFrom < positionOf(range.to) &&
+        valueTo > positionOf(starts[index]),
+    ),
     targetPosition: positionOf((lowest + targetTo) / 2),
   };
+}
+
+/** Where a label starts or ends when it is too close to an end of the bar to be centred. */
+export function labelSide(position: number): 'at-start' | 'at-end' | '' {
+  return position < LABEL_ROOM ? 'at-start' : position > 100 - LABEL_ROOM ? 'at-end' : '';
 }
 
 export function describeAmountGoal({ value, targetFrom }: AmountGoal) {
