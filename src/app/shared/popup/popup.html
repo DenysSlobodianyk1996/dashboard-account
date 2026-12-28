@@ -1,8 +1,14 @@
+<!--
+  A click on something that takes no focus moves it to the closest element around that does. This is
+  the panel, thanks to its `tabindex`, and not a part of the page, which would close the panel. In
+  Safari it also applies to the controls inside, and to a button without a `tabindex`.
+-->
 <button
   #trigger
   #origin="cdkOverlayOrigin"
   cdkOverlayOrigin
   type="button"
+  tabindex="0"
   aria-haspopup="dialog"
   [class]="triggerClass()"
   [attr.aria-label]="triggerLabel()"
@@ -27,6 +33,7 @@
     #panel
     class="menu panel"
     role="dialog"
+    tabindex="-1"
     [attr.aria-label]="panelLabel()"
     (focusout)="closeWhenFocusLeaves($event)"
   >
