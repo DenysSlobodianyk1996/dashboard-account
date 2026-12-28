@@ -1,0 +1,13 @@
+.goals {
+  display: grid;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+h3 {
+  margin-bottom: var(--space-8);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-badge);
+  line-height: var(--line-height-body);
+  text-transform: uppercase;
+}

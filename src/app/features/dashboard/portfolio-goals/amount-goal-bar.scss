@@ -1,0 +1,39 @@
+.progress {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.track {
+  flex: 1;
+  height: 25px;
+  overflow: hidden;
+  border-radius: 0 13px 13px 0;
+  background: var(--color-track);
+}
+
+.fill {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  // Keeps the amount readable when the bar is nearly empty.
+  min-width: max-content;
+  height: 100%;
+  padding: 0 var(--space-8);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-track), var(--color-blue-fill));
+  color: var(--color-on-fill);
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-bold);
+}
+
+.target {
+  font-size: var(--font-size-secondary);
+  font-weight: 600;
+}
+
+p {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-table-header);
+}
