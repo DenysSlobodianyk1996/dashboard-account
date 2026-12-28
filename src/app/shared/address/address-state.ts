@@ -1,6 +1,6 @@
-import { computed, inject, Signal } from '@angular/core';
+import { computed, inject, Signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+import { ActivatedRoute, Navigation, ParamMap, Params, Router } from '@angular/router';
 
 export interface AddressState<T> {
   /** Changes only when this block's own part of the address does. */
@@ -25,15 +25,30 @@ export function injectAddressState<T>(
   return {
     value: computed(() => read(params()), { equal: (a, b) => key(a) === key(b) }),
     change: (value, { replace = false } = {}) => {
+      // Another block may have changed the address a moment ago. This navigation cancels that one,
+      // so it has to make both changes.
+      const pending = pendingOnSamePage(router);
+      const { queryParams, fragment } = pending?.extractedUrl ?? router.parseUrl(router.url);
+      const pendingAddsStep = !!pending && !pending.extras.replaceUrl;
+
       void router.navigate([], {
         relativeTo: route,
-        queryParams: write(value),
-        queryParamsHandling: 'merge',
-        preserveFragment: true,
-        replaceUrl: replace,
+        queryParams: { ...queryParams, ...write(value) },
+        fragment: fragment ?? undefined,
+        replaceUrl: replace && !pendingAddsStep,
         // The router would otherwise scroll to the top, or to the kept fragment.
         scroll: 'manual',
       });
     },
   };
+}
+
+/** The unfinished navigation, unless it leaves the page or goes through the browser history. */
+function pendingOnSamePage(router: Router): Navigation | null {
+  const pending = untracked(router.currentNavigation);
+  const path = (url: string) => url.split(/[?#]/)[0];
+  return pending?.trigger === 'imperative' &&
+    path(router.serializeUrl(pending.extractedUrl)) === path(router.url)
+    ? pending
+    : null;
 }
