@@ -10,6 +10,7 @@ const everyAccount: MyAccountsView = {
   statuses: [],
   appetites: [],
   sort: null,
+  group: null,
 };
 const everythingSet: MyAccountsView = {
   page: 3,
@@ -17,6 +18,7 @@ const everythingSet: MyAccountsView = {
   statuses: ['Under Review'],
   appetites: ['High', 'Cautious'],
   sort: { field: 'lossRatio', order: 'desc' },
+  group: 'lineOfBusiness',
 };
 const addressOfEverything = {
   page: 3,
@@ -25,6 +27,7 @@ const addressOfEverything = {
   appetite: ['high', 'cautious'],
   sort: 'loss-ratio',
   order: 'desc',
+  group: 'line-of-business',
 };
 
 describe('My Accounts address', () => {
@@ -45,6 +48,7 @@ describe('My Accounts address', () => {
       appetite: null,
       sort: null,
       order: null,
+      group: null,
     });
   });
 
@@ -73,5 +77,14 @@ describe('My Accounts address', () => {
     expect(read({ sort: 'broker', order: 'desc' }).sort).toBeNull();
     expect(read({ order: 'desc' }).sort).toBeNull();
     expect(read({ sort: 'premium', order: 'up' }).sort).toEqual({ field: 'premium', order: 'asc' });
+  });
+
+  it.each([
+    ['status', 'status'],
+    ['broker', 'broker'],
+    ['line-of-business', 'lineOfBusiness'],
+    ['premium', null],
+  ])('reads the grouping "%s"', (inAddress, group) => {
+    expect(read({ group: inAddress }).group).toBe(group);
   });
 });

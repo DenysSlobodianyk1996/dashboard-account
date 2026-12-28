@@ -1,11 +1,13 @@
-/** What My Accounts can be filtered and sorted by, in the order of the menus. */
+/** What My Accounts can be filtered, sorted and grouped by, in the order of the menus. */
 export const ACCOUNT_STATUSES = ['Active', 'Under Review'] as const;
 export const ACCOUNT_APPETITES = ['High', 'Medium', 'Cautious'] as const;
 export const ACCOUNT_SORT_FIELDS = ['renewalDate', 'premium', 'lossRatio', 'triageScore'] as const;
+export const ACCOUNT_GROUPINGS = ['status', 'broker', 'lineOfBusiness'] as const;
 
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export type AccountAppetite = (typeof ACCOUNT_APPETITES)[number];
 export type AccountSortField = (typeof ACCOUNT_SORT_FIELDS)[number];
+export type AccountGrouping = (typeof ACCOUNT_GROUPINGS)[number];
 
 export interface AccountFilters {
   /** Any of these. Empty for every status. */
@@ -30,4 +32,9 @@ export const SORT_LABELS: Record<AccountSortField, string> = {
   premium: 'Premium',
   lossRatio: 'Loss ratio',
   triageScore: 'Triage',
+};
+export const GROUPING_LABELS: Record<AccountGrouping, string> = {
+  status: 'Status',
+  broker: 'Broker',
+  lineOfBusiness: 'Line',
 };
