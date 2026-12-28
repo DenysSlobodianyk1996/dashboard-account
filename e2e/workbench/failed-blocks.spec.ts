@@ -33,3 +33,23 @@ for (const failing of BLOCKS) {
     await expect(page.locator('body')).not.toBeFocused();
   });
 }
+
+test('"Try again" in the Work Queue also brings the open task count back', async ({ page }) => {
+  let isBroken = true;
+  await page.route(
+    ({ port, pathname }) => port === '3101' && pathname === '/workQueue',
+    (route) => (isBroken ? route.abort() : route.continue()),
+  );
+  const header = page.getByRole('banner');
+
+  await page.goto('dashboard');
+  await expect(page.getByRole('region', { name: 'Work Queue' })).toContainText(
+    'could not be loaded',
+  );
+  await expect(header).not.toContainText('open tasks');
+
+  isBroken = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+
+  await expect(header).toContainText('You have 12 open tasks.');
+});

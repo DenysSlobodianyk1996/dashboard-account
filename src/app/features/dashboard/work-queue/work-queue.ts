@@ -1,7 +1,9 @@
+import { hasModifierKey } from '@angular/cdk/keycodes';
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, viewChildren } from '@angular/core';
+import { Component, computed, ElementRef, inject, viewChildren } from '@angular/core';
 
 import { CURRENT_USER } from '../../../core/current-user';
+import { OpenTasks } from '../../../core/open-tasks';
 import { injectAddressState } from '../../../shared/address/address-state';
 import { LoadState } from '../../../shared/load/load-state';
 import { lastPage } from '../../../shared/paging/page';
@@ -37,6 +39,7 @@ const EMPTY_HEADINGS: Record<WorkQueueTab, string> = {
 })
 export class WorkQueue {
   protected readonly store = inject(DashboardStore);
+  private readonly openTasks = inject(OpenTasks);
   private readonly address = injectAddressState(readWorkQueueView, writeWorkQueueView);
 
   protected readonly view = this.address.value;
@@ -69,12 +72,12 @@ export class WorkQueue {
     this.store.loadWorkQueueCounts();
 
     // Corrects a page in the address that is too high.
-    effect(() => {
+    this.address.correct(() => {
       const shown = this.shown();
       const { tab, page } = this.view();
-      if (shown?.tab === tab && page > lastPage(shown)) {
-        this.address.change({ tab, page: lastPage(shown) }, { replace: true });
-      }
+      return shown?.tab === tab && page > lastPage(shown)
+        ? { tab, page: lastPage(shown) }
+        : undefined;
     });
   }
 
@@ -89,10 +92,14 @@ export class WorkQueue {
   protected retry(): void {
     this.store.loadWorkQueue(this.view());
     this.store.loadWorkQueueCounts();
+    // The count in the header has most likely failed too, and has no button of its own.
+    this.openTasks.load();
   }
 
   /** The arrow keys only move the focus: opening each tab on the way would fill the history. */
   protected moveFocus(event: KeyboardEvent): void {
+    // Such as Alt+Left, which goes back in the browser history.
+    if (hasModifierKey(event)) return;
     const buttons = this.tabButtons().map(({ nativeElement }) => nativeElement);
     const current = buttons.findIndex((button) => button === event.target);
     const targets: Record<string, number> = {

@@ -215,3 +215,75 @@ test.describe('on a tablet', () => {
     expect(await pageWidth()).toBe(834);
   });
 });
+
+test('Filter and Sort stay open for clicks beside their controls, and close when the keyboard leaves', async ({
+  page,
+}) => {
+  const myAccounts = page.getByRole('region', { name: 'My accounts' });
+  const filterButton = myAccounts.getByRole('button', { name: 'Filter' });
+  const filter = page.getByRole('dialog', { name: 'Filter accounts' });
+  const sort = page.getByRole('dialog', { name: 'Sort accounts' });
+
+  await page.goto('dashboard');
+  await filterButton.click();
+  await expect(filter.getByRole('checkbox', { name: 'Active' })).toBeFocused();
+  await filter.getByText('Status').click();
+  await filter.getByText('Under review').click();
+  // The empty space inside the edge of the panel.
+  await filter.click({ position: { x: 4, y: 4 } });
+  await filter.getByText('Medium').click();
+  await expect(filter.getByRole('checkbox', { name: 'Under review' })).toBeChecked();
+  await expect(filter.getByRole('checkbox', { name: 'Medium' })).toBeChecked();
+
+  await filter.getByText('Status').click();
+  await page.keyboard.press('Escape');
+  await expect(filter).toBeHidden();
+  await expect(filterButton).toBeFocused();
+
+  await myAccounts.getByRole('button', { name: 'Sort' }).click();
+  await sort.getByText('Premium').click();
+  await sort.getByText('Descending').click();
+  await sort.getByRole('button', { name: 'Apply' }).click();
+  await expect(page).toHaveURL('/dashboard?sort=premium&order=desc');
+
+  await filterButton.click();
+  await filter.getByRole('button', { name: 'Apply' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(filter).toBeHidden();
+  await expect(myAccounts.getByRole('button', { name: 'Sort' })).toBeFocused();
+});
+
+test('a click on a link counts while a page that is too high is about to be corrected', async ({
+  page,
+}) => {
+  const hold = async (url: Parameters<typeof page.route>[0]) => {
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(url, async (route) => {
+      await released;
+      await route.continue();
+    });
+    return release;
+  };
+  const answerAccounts = await hold(
+    ({ port, pathname }) => port === '3101' && pathname === '/accounts',
+  );
+  await page.goto('dashboard?queue=pending-review&page=99');
+  const menu = page.getByRole('region', { name: 'Work Queue' }).getByRole('button', {
+    name: 'Actions for Acme GmbH',
+  });
+  await menu.press('Enter');
+  // The file of the account page.
+  const openAccount = await hold(
+    ({ port, pathname }) => port === '4300' && pathname.endsWith('.js'),
+  );
+  const fileRequested = page.waitForRequest((request) => request.url().includes(':4300/'));
+  await page.keyboard.press('Enter');
+  await fileRequested;
+
+  answerAccounts();
+  await expect(page.getByText('9–12 of 12')).toBeVisible();
+  openAccount();
+
+  await expect(page).toHaveURL('/accounts/101');
+});

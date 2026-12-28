@@ -165,6 +165,20 @@ describe('WorkQueue', () => {
       expect(accounts()).toEqual(['Pending']);
     });
 
+    it('leaves keys with a modifier, such as Alt+Left for Back, to the browser', async () => {
+      const { answer } = await openAt('/dashboard');
+      await answer(page(ASSIGNED, 1), reply(about('Assigned'), 12));
+      tab(/^Assigned/).focus();
+
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+        for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+          // False when the default action was prevented.
+          expect(fireEvent.keyDown(document.activeElement!, { key, [modifier]: true })).toBe(true);
+          expect(tab(/^Assigned/)).toHaveFocus();
+        }
+      }
+    });
+
     it('shows a tab without its count when the count could not be loaded', async () => {
       const { answer } = await openAt('/dashboard?queue=referrals', { answerCounts: false });
 
