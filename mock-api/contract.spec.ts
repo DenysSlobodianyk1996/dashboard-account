@@ -21,6 +21,12 @@ const seed: Database = {
     { id: 3, title: 'Newest', publishedAt: '2025-09-03T09:00:00Z' },
     { id: 4, title: 'Third', publishedAt: '2025-09-02T08:15:00Z' },
   ],
+  workQueue: [
+    { id: 21, assignee: 'Arthur', type: 'Email', status: 'New' },
+    { id: 22, assignee: 'Jane Doe', type: 'Underwriter Referral', status: 'Pending Review' },
+    { id: 23, assignee: 'Arthur', type: 'Email', status: 'Pending Review' },
+    { id: 24, assignee: 'Arthur', type: 'Underwriter Referral', status: 'Completed' },
+  ],
 };
 
 describe.each(targets)('$name', ({ start }) => {
@@ -129,6 +135,17 @@ describe.each(targets)('$name', ({ start }) => {
         status: 200,
         total: '4',
         ids: [3, 1, 4],
+      });
+    });
+
+    it.each([
+      ['assignee=Arthur', 2, { total: '3', ids: [24] }],
+      ['status=Pending%20Review', 1, { total: '2', ids: [23] }],
+      ['type=Underwriter%20Referral', 1, { total: '2', ids: [24] }],
+    ])('returns the second page of the work items with %s', async (filter, size, expected) => {
+      expect(await list(`/workQueue?${filter}&_page=2&_limit=${size}`)).toEqual({
+        status: 200,
+        ...expected,
       });
     });
 

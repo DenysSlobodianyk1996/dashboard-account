@@ -3,6 +3,12 @@
   container-type: inline-size;
 }
 
+// Not at once, so that a quick answer does not flicker.
+:host(.refreshing) {
+  opacity: 0.6;
+  transition: opacity 0.1s 0.2s;
+}
+
 .skeleton {
   display: grid;
   gap: 20px;

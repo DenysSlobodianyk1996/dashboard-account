@@ -42,6 +42,8 @@ async function openDashboardPage(url: string) {
   answerOpenTaskCount();
   await TestBed.inject(Router).navigateByUrl(url);
   await vi.waitFor(() => screen.getByRole('heading', { level: 1, name: 'Dashboard' }));
+  // The blocks that follow the address ask for their data in an effect.
+  fixture.detectChanges();
   for (const request of TestBed.inject(HttpTestingController).match(() => true)) request.flush([]);
   await fixture.whenStable();
 }

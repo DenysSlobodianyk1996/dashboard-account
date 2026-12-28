@@ -1,0 +1,88 @@
+<section class="card" aria-labelledby="work-queue-heading">
+  <h2 id="work-queue-heading">Work Queue</h2>
+
+  <div class="tabs" role="tablist" aria-labelledby="work-queue-heading">
+    @for (tab of tabs(); track tab.id) {
+      <button
+        #tabButton
+        type="button"
+        role="tab"
+        aria-controls="work-queue-panel"
+        [id]="'work-queue-tab-' + tab.id"
+        [attr.aria-selected]="tab.id === view().tab"
+        [tabindex]="tab.id === view().tab ? 0 : -1"
+        (click)="openTab(tab.id)"
+        (keydown)="moveFocus($event)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <app-load-state
+    id="work-queue-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'work-queue-tab-' + view().tab"
+    [load]="store.workQueueLoad()"
+    [isEmpty]="shown()?.total === 0"
+    [skeletonRows]="pageSize"
+    loadingText="Loading work queue"
+    failedText="Work queue could not be loaded"
+    (retry)="retry()"
+  >
+    <app-state-panel
+      whenEmpty
+      inBlock
+      kind="empty"
+      [heading]="emptyHeading()"
+      detail="New work items appear here."
+    />
+    @if (shown(); as page) {
+      <div class="table-scroll">
+        <table class="table" aria-labelledby="work-queue-heading">
+          <thead>
+            <tr>
+              <th scope="col" class="originator-column">Originator</th>
+              <th scope="col" class="account-column">Client / line</th>
+              <th scope="col" class="type-column">Type</th>
+              <th scope="col" class="status-column">Status</th>
+              <th scope="col" class="created-column">Created</th>
+              <th scope="col" class="menu-column"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of page.items; track item.id) {
+              @let originator = describePerson(item.originator);
+              <tr>
+                <th scope="row">
+                  <span class="originator">
+                    <span class="avatar" aria-hidden="true">{{ originator.initials }}</span>
+                    {{ originator.name }}
+                  </span>
+                </th>
+                <td>
+                  <div class="table-main">{{ item.account }}</div>
+                  <div class="table-detail">{{ item.lob }}</div>
+                </td>
+                <td>{{ item.type }}</td>
+                <td>
+                  <span [class]="['status', statusColors[item.status]]">{{ item.status }}</span>
+                </td>
+                <td>{{ item.created | date: 'MM/dd/yyyy' }}</td>
+                <td>
+                  <app-account-menu [accountId]="item.accountId" [accountName]="item.account" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paging
+        label="Work Queue pages"
+        [shown]="page"
+        [page]="view().page"
+        (pageChange)="openPage($event)"
+      />
+    }
+  </app-load-state>
+</section>

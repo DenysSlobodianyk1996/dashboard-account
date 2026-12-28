@@ -1,0 +1,29 @@
+// The panel and the choices of a menu that opens from a button.
+.menu {
+  min-width: 200px;
+  padding: var(--space-12);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-menu);
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--space-8);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-highlight);
+  }
+}

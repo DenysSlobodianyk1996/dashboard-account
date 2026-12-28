@@ -24,7 +24,7 @@
         [heading]="failedText()"
         detail="The rest of the page still works."
       >
-        <button class="button" type="button" (click)="tryAgain()">Try again</button>
+        <button class="button" type="button" (click)="retry.emit()">Try again</button>
       </app-state-panel>
     }
     @case ('loaded') {

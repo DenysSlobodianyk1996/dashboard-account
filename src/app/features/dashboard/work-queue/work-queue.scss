@@ -1,0 +1,69 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-16) 0 20px;
+
+  button {
+    min-height: 36px;
+    padding: 0 var(--space-16);
+    border: 0;
+    border-radius: 18px;
+    background: var(--color-well);
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+      background: var(--color-blue-fill);
+      color: var(--color-on-fill);
+    }
+  }
+}
+
+.table {
+  min-width: 700px;
+}
+
+.originator-column {
+  width: 21%;
+}
+
+.account-column {
+  width: 26%;
+}
+
+.type-column {
+  width: 20%;
+}
+
+.status-column {
+  width: 15%;
+}
+
+.created-column {
+  width: 12%;
+}
+
+.menu-column {
+  width: 6%;
+}
+
+.originator {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(215deg, var(--color-navy), var(--color-navy-dark));
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-medium);
+}
