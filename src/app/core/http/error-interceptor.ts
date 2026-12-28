@@ -22,7 +22,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   );
 };
 
-function describeError(error: unknown): { title: string; detail: string } {
+export function describeError(error: unknown): { title: string; detail: string } {
   const status = error instanceof HttpErrorResponse ? error.status : undefined;
 
   // HttpClient reports status 0 when no answer arrived at all.

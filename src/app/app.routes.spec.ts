@@ -1,0 +1,190 @@
+import { Location } from '@angular/common';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+
+import { App } from './app';
+import { appConfig } from './app.config';
+import { RoleStore } from './core/role/role-store';
+
+type Answer = (request: TestRequest) => void;
+
+const acme: Answer = (request) => request.flush({ id: 101, name: 'Acme GmbH' });
+const missing: Answer = (request) => request.flush({}, { status: 404, statusText: 'Not Found' });
+const broken: Answer = (request) =>
+  request.flush({}, { status: 500, statusText: 'Internal Server Error' });
+
+/** Opens the address and answers the request for its account, when it has one. */
+async function openApp(url: string, answer?: Answer) {
+  const { fixture } = await render(App, {
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  await goTo(url, answer);
+  return { settle: () => fixture.whenStable() };
+}
+
+async function goTo(url: string, answer?: Answer) {
+  const opened = TestBed.inject(Router).navigateByUrl(url);
+  if (answer) await answerAccount(answer);
+  await opened;
+  await TestBed.inject(ApplicationRef).whenStable();
+}
+
+async function answerAccount(answer: Answer) {
+  const http = TestBed.inject(HttpTestingController);
+  answer(await vi.waitFor(() => http.expectOne(({ url }) => url.includes('/accounts/'))));
+}
+
+function currentAddress(): string {
+  return TestBed.inject(Location).path(true);
+}
+
+describe('routes', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('opens the Dashboard from the root address', async () => {
+    await openApp('/');
+
+    expect(currentAddress()).toBe('/dashboard');
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+    expect(document.title).toBe('Dashboard | Underwriting Workbench');
+  });
+
+  it('has a My Accounts section on the Dashboard for links to lead to', async () => {
+    await openApp('/dashboard#my-accounts');
+
+    expect(currentAddress()).toBe('/dashboard#my-accounts');
+    expect(screen.getByRole('region', { name: 'My Accounts' })).toHaveAttribute(
+      'id',
+      'my-accounts',
+    );
+  });
+
+  it.each(['/unknown', '/accounts', '/dashboard/unknown'])(
+    'shows a not found page with a link to the Dashboard at %s',
+    async (url) => {
+      await openApp(url);
+
+      expect(currentAddress()).toBe(url);
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'This page does not exist' }),
+      ).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toHaveAttribute(
+        'href',
+        '/dashboard',
+      );
+      expect(document.title).toBe('Page not found | Underwriting Workbench');
+    },
+  );
+
+  describe('account', () => {
+    it('loads the account before it opens the page', async () => {
+      await openApp('/accounts/101', acme);
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+      expect(document.title).toBe('Acme GmbH | Underwriting Workbench');
+    });
+
+    it.each(['/accounts/999', '/accounts/999/policies/new', '/accounts/999/policies/5001/edit'])(
+      'says that an unknown account does not exist at %s',
+      async (url) => {
+        await openApp(url, missing);
+
+        expect(currentAddress()).toBe(url);
+        expect(
+          screen.getByRole('heading', { level: 1, name: 'This account does not exist' }),
+        ).toBeVisible();
+        expect(screen.getAllByRole('heading')).toHaveLength(1);
+        expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toBeVisible();
+        expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+        expect(document.title).toBe('Account not found | Underwriting Workbench');
+      },
+    );
+
+    it('explains any other failure and can try again', async () => {
+      const { settle } = await openApp('/accounts/101/policies/new', broken);
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'This account could not be loaded' }),
+      ).toBeVisible();
+      expect(screen.getByText(/The server has a problem/)).toBeVisible();
+      expect(document.title).toBe('Account not loaded | Underwriting Workbench');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await answerAccount(acme);
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Add policy' })).toBeVisible();
+      await settle();
+      expect(document.title).toBe('Add policy | Underwriting Workbench');
+      expect(currentAddress()).toBe('/accounts/101/policies/new');
+    });
+
+    it('replaces the account when the address changes to another one', async () => {
+      await openApp('/accounts/999', missing);
+
+      await goTo('/accounts/101', acme);
+      expect(screen.getByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+
+      await goTo('/accounts/998', missing);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('does not exist');
+    });
+  });
+
+  describe('adding and editing policies', () => {
+    const addresses = [
+      ['/accounts/101/policies/new', 'Add policy'],
+      ['/accounts/101/policies/5001/edit', 'Edit policy'],
+    ];
+
+    it.each(addresses)('opens %s for an Underwriter', async (url, heading) => {
+      await openApp(url, acme);
+
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      expect(document.title).toBe(`${heading} | Underwriting Workbench`);
+    });
+
+    it.each(addresses)('sends a Viewer from %s to the account with a warning', async (url) => {
+      localStorage.setItem('dashboard-account.role', 'Viewer');
+
+      await openApp(url, acme);
+
+      expect(currentAddress()).toBe('/accounts/101');
+      expect(screen.getByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+      expect(screen.getByRole('status')).toHaveTextContent('You have read-only access');
+    });
+
+    it.each(addresses)('does the same when the role changes to Viewer on %s', async (url) => {
+      const { settle } = await openApp(url, acme);
+
+      TestBed.inject(RoleStore).setRole('Viewer');
+      await settle();
+
+      await vi.waitFor(() => expect(currentAddress()).toBe('/accounts/101'));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+      expect(screen.getAllByText('You have read-only access')).toHaveLength(1);
+    });
+
+    it('leaves a Viewer on the account page without a warning', async () => {
+      const { settle } = await openApp('/accounts/101', acme);
+
+      TestBed.inject(RoleStore).setRole('Viewer');
+      await settle();
+
+      expect(currentAddress()).toBe('/accounts/101');
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('shows the not found page at an incomplete policy address', async () => {
+      await openApp('/accounts/101/policies');
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('page does not exist');
+    });
+  });
+});
