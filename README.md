@@ -70,6 +70,7 @@ Calculated values win over drawn ones, and typos are corrected.
 | --- | --- | --- |
 | Exposure Distribution with three lines: 71.4%, 20% and 8.6% | Five lines: 51.4%, 22.6%, 14.4%, 6.2% and 5.3% | The page shows five policies, so all of them count |
 | Bars of exposure and of the winnability factors not to scale | Drawn to scale, with one scale for both lists of factors | Their lengths can be compared |
+| A check mark on every stage of Account Status | Only on complete stages; the circle of the others is empty | Colour alone does not tell them apart |
 | Historical trend with uneven spacing | Spaced by the dates of the scores | The line follows the data |
 | Premium Growth of $123M against a target of $150M | The same, although the policies total $1.2M | Premium growth is a stored value, not calculated from the policies |
 | `6/30/2026`, `13/03/2026` and "---" | `06/30/2026`, `03/13/2026` and "Pending" | One date format, and the word that the policies table uses |

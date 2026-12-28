@@ -54,6 +54,20 @@ describe('AccountStatus', () => {
     expect(stages()).toEqual(expected);
   });
 
+  it('draws a check only on complete stages, so that they differ by more than colour', async () => {
+    await openAccount({ ...maritime, lifecycleStage: 'Quote' });
+
+    const checked = block('Account Status')
+      .getAllByRole('listitem')
+      .filter((stage) => within(stage).getByRole('img').querySelector('path'));
+
+    expect(checked.map(({ textContent }) => textContent?.trim())).toEqual([
+      'Submitted',
+      'Review',
+      'Quote',
+    ]);
+  });
+
   it('marks the stage that the account has reached', async () => {
     await openAccount({ ...maritime, lifecycleStage: 'Quote' });
 

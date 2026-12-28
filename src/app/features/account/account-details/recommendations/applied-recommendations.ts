@@ -9,7 +9,11 @@ import { RoleStore } from '../../../../core/role/role-store';
 import type { Account } from '../../account';
 import type { Recommendation } from './with-recommendations';
 
-const initialState: { savingIds: number[]; appliedIds: number[] } = {
+const initialState: {
+  savingIds: number[];
+  /** In the order in which the saves ended. An id is there again when it was applied again. */
+  appliedIds: number[];
+} = {
   savingIds: [],
   appliedIds: [],
 };

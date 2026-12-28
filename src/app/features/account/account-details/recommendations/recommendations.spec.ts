@@ -1,3 +1,4 @@
+import type { TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { screen, within } from '@testing-library/angular';
 
@@ -195,9 +196,34 @@ describe('Recommendations', () => {
 
     expect(screen.getByRole('region', { name: 'Account Details' }).innerHTML).toBe(before);
     expect(screen.getByText(`Maritime Logistics Corp: ${discount.title}`)).toBeVisible();
+  });
 
-    // Requested before the save ended, so the answer is out of date.
+  it('stays applied when an answer requested before the save ended arrives after it', async () => {
+    const { user, answer, goTo, settle } = await openAccount(maritime, both);
+    let request!: TestRequest;
+
+    await user.click(applyButton(discount.title));
+    await goTo(atlas);
+    await goTo(maritime, { recommendations: (sent) => (request = sent) });
+    await answer(saveUrl(1), reply(applied));
+    both.recommendations(request);
+    settle();
+
+    expect(row(discount.title).getByText('Applied')).toBeVisible();
+    expect(applyButton(riskControl.title)).toBeVisible();
+  });
+
+  it('believes an answer requested after the save ended, such as when the data was reset', async () => {
+    const { user, answer, goTo } = await openAccount(maritime, both);
+    await user.click(applyButton(discount.title));
+    await answer(saveUrl(1), reply(applied));
+
+    await goTo(atlas);
     await goTo(maritime, both);
+    expect(applyButton(discount.title)).toBeVisible();
+
+    await user.click(applyButton(discount.title));
+    await answer(saveUrl(1), reply(applied));
     expect(row(discount.title).getByText('Applied')).toBeVisible();
   });
 

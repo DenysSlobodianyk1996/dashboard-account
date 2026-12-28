@@ -5,6 +5,7 @@ import {
   signalStoreFeature,
   withComputed,
   withMethods,
+  withProps,
   withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -23,22 +24,29 @@ export interface Recommendation {
   applied: boolean;
 }
 
-const initialState: { recommendationsLoad: Load<Recommendation[]> } = {
+const initialState: {
+  recommendationsLoad: Load<Recommendation[]>;
+  /** How many of `appliedIds` were there when the recommendations were requested. */
+  appliedBefore: number;
+} = {
   recommendationsLoad: { status: 'loading' },
+  appliedBefore: 0,
 };
 
 /** The recommendations of the account, for the block inside Winnability. */
 export function withRecommendations() {
   return signalStoreFeature(
     withState(initialState),
-    withComputed(({ recommendationsLoad }, { appliedIds } = inject(AppliedRecommendations)) => ({
+    withProps(() => ({ _appliedIds: inject(AppliedRecommendations).appliedIds })),
+    withComputed(({ recommendationsLoad, appliedBefore, _appliedIds }) => ({
       /** Empty until they are loaded. */
       recommendations: computed(() => {
         const load = recommendationsLoad();
         if (load.status !== 'loaded') return [];
-        // Applied since they were requested.
+        // The answer may not know of these yet. It does know of the earlier ones, and wins over them.
+        const appliedSince = _appliedIds().slice(appliedBefore());
         return load.value.map((recommendation) =>
-          appliedIds().includes(recommendation.id)
+          appliedSince.includes(recommendation.id)
             ? { ...recommendation, applied: true }
             : recommendation,
         );
@@ -47,6 +55,7 @@ export function withRecommendations() {
     withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
       loadRecommendations: rxMethod<number>(
         pipe(
+          tap(() => patchState(store, { appliedBefore: store._appliedIds().length })),
           switchMap((accountId) =>
             toLoad(
               http.get<Recommendation[]>(`${apiBaseUrl}/recommendations`, {

@@ -23,7 +23,9 @@ const STAGES: LifecycleStage[] = ['Submitted', 'Review', 'Quote', 'Bind', 'Issue
                   height="16"
                   viewBox="0 0 24 24"
                 >
-                  <path d="M5 12l5 5 9-10" />
+                  @if (stage.complete) {
+                    <path d="M5 12l5 5 9-10" />
+                  }
                 </svg>
               </span>
               {{ stage.name }}
