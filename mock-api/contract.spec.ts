@@ -81,6 +81,12 @@ describe.each(targets)('$name', ({ start }) => {
       expect((await list('/accounts?q=aon')).ids).toEqual([1, 3]);
     });
 
+    it('searches only the named fields', async () => {
+      expect((await list('/accounts?q=m&_searchIn=broker')).ids).toEqual([2]);
+      expect((await list('/accounts?q=aon&_searchIn=name,status')).ids).toEqual([]);
+      expect((await list('/accounts?q=ACTIVE&_searchIn=name,status')).ids).toEqual([1, 2]);
+    });
+
     it('treats search text literally', async () => {
       expect((await list('/accounts?q=.*')).ids).toEqual([]);
     });
@@ -127,6 +133,17 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
         total: '2',
         ids: [3],
+      });
+    });
+
+    it('answers a request of My Accounts with every control in use', async () => {
+      const query =
+        'q=risk&_searchIn=name,broker&status=Active&status=Under%20Review&_sort=premium&_order=desc';
+
+      expect(await list(`/accounts?${query}&_page=1&_limit=4`)).toEqual({
+        status: 200,
+        total: '2',
+        ids: [3, 1],
       });
     });
 
