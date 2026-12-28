@@ -1,0 +1,50 @@
+@let shown = account();
+<section aria-labelledby="performance-metrics-heading">
+  <div class="section-heading">
+    <h2 id="performance-metrics-heading">Performance Metrics</h2>
+  </div>
+  <div class="metrics">
+    <div class="card">
+      <h3>Winnability<app-winnability-dots [rating]="shown.winnabilityRating" /></h3>
+      <p class="rating">{{ shown.winnabilityRating }}</p>
+      <div class="link">
+        <a class="text-link" [routerLink]="[]" fragment="winnability">
+          See all factors
+          <app-arrow-icon />
+        </a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Loss Ratio</h3>
+      <p class="metric">
+        <span class="value">{{ shown.lossRatio }}%</span>
+        <span class="note">vs {{ shown.lossRatioTarget }}% target</span>
+      </p>
+      <div class="link">
+        <button
+          class="text-link"
+          type="button"
+          (click)="notifications.notAvailable('View history')"
+        >
+          View history
+          <app-arrow-icon />
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Premium Growth</h3>
+      <p class="metric">
+        <span class="value">{{ growth().change }}</span>
+        <span class="note">{{ growth().direction }}</span>
+      </p>
+      <p class="note">{{ growth().premiums }}</p>
+      <div class="link">
+        <button class="text-link" type="button" (click)="notifications.notAvailable('View trend')">
+          View trend
+          <app-arrow-icon />
+        </button>
+      </div>
+    </div>
+    <app-exposure-distribution [account]="shown" />
+  </div>
+</section>
