@@ -2,7 +2,8 @@ import type { TestRequest } from '@angular/common/http/testing';
 import { screen, within } from '@testing-library/angular';
 
 import { atlas, maritime } from './testing/accounts';
-import { block, broken, openAccount } from './testing/open-account';
+import { block, broken, openAccount, reply } from './testing/open-account';
+import { cargo } from './testing/policies';
 
 const detail = (label: string) => screen.getByText(label).nextElementSibling?.textContent?.trim();
 const headings = () =>
@@ -96,7 +97,7 @@ describe('AccountPage', () => {
   });
 
   it('has its blocks in the order of the design', async () => {
-    await openAccount(maritime);
+    await openAccount(maritime, { policies: reply([cargo]) });
 
     expect(headings()).toEqual([
       'H1 Maritime Logistics Corp',
@@ -109,10 +110,16 @@ describe('AccountPage', () => {
       'H3 Premium Growth',
       'H3 Exposure Distribution',
       'H2 Policies',
+      'H3 Marine Cargo',
       'H2 Account Status',
       'H2 Compliance & Documentation',
       'H2 Account Details',
       'H3 Winnability',
+      'H4 Overall Score',
+      'H4 Historical trend',
+      'H4 Position',
+      'H4 Increasing Winnability',
+      'H4 Decreasing Winnability',
       'H4 AI-Powered Recommendations',
     ]);
   });
