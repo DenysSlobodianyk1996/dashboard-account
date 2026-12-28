@@ -1,0 +1,63 @@
+:root {
+  // Surfaces
+  --color-background: #121622;
+  --color-well: #0c0f17;
+  --color-card: #1e2233;
+  --color-raised: #252a3d;
+  --color-line: #313b54;
+  --color-track: #313853;
+
+  // Text and blue
+  --color-text: #e5e7eb;
+  --color-text-muted: #9aa8bc;
+  --color-link: #6ba3ff;
+  --color-link-hover: #a9c8ff;
+  --color-blue: #3b82f6;
+  --color-blue-fill: #2563eb;
+  --color-navy: #1e40af;
+  --color-focus: #a9c8ff;
+
+  // Text on coloured fills: light on blue, navy and red; dark on green and yellow
+  --color-on-fill: #fff;
+  --color-on-fill-dark: #0c0f17;
+
+  // Status
+  --color-green: #3bb979;
+  --color-yellow: #fdd261;
+  --color-red: #b93b3b;
+  --color-red-text: #f58a8a;
+  --color-bar-red: #cc0101;
+  --color-violet: #6a3bf6;
+
+  // Type. Sizes are in rem so that they follow the browser's text size setting.
+  --font-family: 'Manrope Variable', system-ui, sans-serif;
+  --font-size-table-header: 0.75rem; // 12px
+  --font-size-badge: 0.8125rem; // 13px
+  --font-size-secondary: 0.875rem; // 14px
+  --font-size-body: 1rem; // 16px
+  --font-size-card-title: 1.5rem; // 24px
+  --font-size-section-title: 2rem; // 32px
+  --font-size-page-title: 2.25rem; // 36px
+  --font-size-metric: 3.375rem; // 54px
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.4;
+
+  // Spacing
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  // Corners
+  --radius-menu: 12px;
+  --radius-card: 24px;
+  --radius-nested-card: 30px;
+  --radius-full: 9999px;
+}
