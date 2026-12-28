@@ -97,6 +97,54 @@ test('an account is found by searching, filtering and sorting, with a shareable 
   await expect(myAccounts.getByText('1–4 of 12')).toBeVisible();
 });
 
+test('accounts are grouped with the keyboard, and a group continues on the next page', async ({
+  page,
+}) => {
+  const myAccounts = page.getByRole('region', { name: 'My accounts' });
+  const names = myAccounts.getByRole('rowheader').getByRole('link');
+  const headings = myAccounts.locator('th[scope="rowgroup"]');
+  const groupButton = myAccounts.getByRole('button', { name: 'Group' });
+
+  await page.goto('dashboard');
+  await groupButton.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'No grouping' })).toBeFocused();
+  await expect(page.getByRole('menuitemradio', { name: 'No grouping' })).toBeChecked();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL('/dashboard?group=status');
+  await expect(groupButton).toBeFocused();
+  await expect(headings).toHaveText([/Active\s+7 accounts/]);
+  // In the order of the design.
+  await expect(names).toHaveText([
+    'NAMEX Tech Solutions',
+    'Maritime Logistics Corp',
+    'Acme GmbH',
+    'QuantumTech Industries',
+  ]);
+
+  await myAccounts.getByRole('button', { name: 'Next page' }).click();
+  await expect(headings).toHaveText([/Active\s+7 accounts/, /Under review\s+5 accounts/]);
+  await expect(names).toHaveText([
+    'Real Estate Group, LLC',
+    'Harborview Hospitality',
+    'BlueRiver Foods',
+    'Alliance Healthcare Systems',
+  ]);
+
+  await page.reload();
+  await expect(headings).toHaveText([/Active\s+7 accounts/, /Under review\s+5 accounts/]);
+
+  // Grouped by status, filtered by one status, searched and sorted.
+  await page.goto('dashboard?group=status&status=under-review&q=marsh&sort=premium&order=desc');
+  await expect(headings).toHaveText([/Under review\s+3 accounts/]);
+  await expect(names).toHaveText([
+    'NorthStar Financial Group',
+    'Summit Construction Partners',
+    'Atlas Freight Services',
+  ]);
+});
+
 test('a search for something invisible in the table finds nothing, and is cleared', async ({
   page,
 }) => {

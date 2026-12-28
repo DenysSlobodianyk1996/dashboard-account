@@ -23,7 +23,8 @@
   cursor: pointer;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &[aria-checked='true'] {
     background: var(--color-highlight);
   }
 }

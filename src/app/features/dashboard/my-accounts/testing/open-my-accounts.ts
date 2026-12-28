@@ -43,9 +43,9 @@ export const named = (...names: string[]) =>
 const SEARCHED_FIELDS = 'name,segment,lob,broker,appetite,status,winnabilityRating';
 
 /** The address of a request, such as `accountsUrl({ search: 'aon', query: 'status=Active' })`. */
-export function accountsUrl({ page = 1, search = '', query = '' } = {}): string {
+export function accountsUrl({ page = 1, size = 4, search = '', query = '' } = {}): string {
   const searched = search && `q=${encodeURIComponent(search)}&_searchIn=${SEARCHED_FIELDS}&`;
-  return `api/accounts?${searched}${query && `${query}&`}_page=${page}&_limit=4`;
+  return `api/accounts?${searched}${query && `${query}&`}_page=${page}&_limit=${size}`;
 }
 
 export const reply =

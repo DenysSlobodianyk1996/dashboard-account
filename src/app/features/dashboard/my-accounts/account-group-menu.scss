@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.button {
+  min-width: 100px;
+}
+
+// As wide as the Filter and Sort panels.
+.menu {
+  width: 360px;
+  max-width: 100%;
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

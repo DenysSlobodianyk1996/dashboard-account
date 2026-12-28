@@ -15,6 +15,7 @@
     />
     <app-account-filter-menu #filter [filters]="view()" (filtersChange)="filterBy($event)" />
     <app-account-sort-menu [sort]="view().sort" (sortChange)="sortBy($event)" />
+    <app-account-group-menu [group]="view().group" (groupChange)="groupBy($event)" />
     <button
       class="button button-primary"
       type="button"
@@ -106,51 +107,65 @@
               <th scope="col" class="menu-column"><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>
-          <tbody>
-            @for (account of page.items; track account.id) {
-              @let status = statuses[account.status];
-              <tr>
-                <th scope="row">
-                  <div class="table-main">
-                    <a class="name" [routerLink]="['/accounts', account.id]">{{ account.name }}</a>
-                  </div>
-                  <div class="table-detail">{{ account.segment }}</div>
-                </th>
-                <td>{{ account.lob }}</td>
-                <td>{{ account.broker }}</td>
-                <td>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
-                <td class="amount premium">{{ formatShortMoney(account.premium) }}</td>
-                <td class="amount">{{ formatShortMoney(account.ratedPremium) }}</td>
-                <td class="centered">
-                  <span [class]="['badge', 'loss-ratio', lossRatioColour(account.lossRatio)]"
-                    >{{ account.lossRatio }}%</span
-                  >
-                </td>
-                <td>
-                  <span class="badge appetite">{{ account.appetite }}</span>
-                </td>
-                <td>
-                  <span [class]="['status', status.color]">{{ status.label }}</span>
-                </td>
-                <td>
-                  <span class="triage">{{ account.triageScore }}</span>
-                </td>
-                <td>
-                  <span class="winnability">
-                    <span class="dots" aria-hidden="true">
-                      @for (filled of winnabilityDots[account.winnabilityRating]; track $index) {
-                        <span class="dot" [class.filled]="filled"></span>
-                      }
+          @for (section of sections(); track section.name) {
+            <tbody>
+              @if (section.name !== null) {
+                <tr class="table-group">
+                  <th scope="rowgroup" colspan="12">
+                    <div class="group">
+                      {{ section.name }}
+                      <span class="table-detail">{{ section.count }}</span>
+                    </div>
+                  </th>
+                </tr>
+              }
+              @for (account of section.accounts; track account.id) {
+                @let status = statuses[account.status];
+                <tr>
+                  <th scope="row">
+                    <div class="table-main">
+                      <a class="name" [routerLink]="['/accounts', account.id]">{{
+                        account.name
+                      }}</a>
+                    </div>
+                    <div class="table-detail">{{ account.segment }}</div>
+                  </th>
+                  <td>{{ account.lob }}</td>
+                  <td>{{ account.broker }}</td>
+                  <td>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
+                  <td class="amount premium">{{ formatShortMoney(account.premium) }}</td>
+                  <td class="amount">{{ formatShortMoney(account.ratedPremium) }}</td>
+                  <td class="centered">
+                    <span [class]="['badge', 'loss-ratio', lossRatioColour(account.lossRatio)]"
+                      >{{ account.lossRatio }}%</span
+                    >
+                  </td>
+                  <td>
+                    <span class="badge appetite">{{ account.appetite }}</span>
+                  </td>
+                  <td>
+                    <span [class]="['status', status.color]">{{ status.label }}</span>
+                  </td>
+                  <td>
+                    <span class="triage">{{ account.triageScore }}</span>
+                  </td>
+                  <td>
+                    <span class="winnability">
+                      <span class="dots" aria-hidden="true">
+                        @for (filled of winnabilityDots[account.winnabilityRating]; track $index) {
+                          <span class="dot" [class.filled]="filled"></span>
+                        }
+                      </span>
+                      {{ account.winnabilityRating }}
                     </span>
-                    {{ account.winnabilityRating }}
-                  </span>
-                </td>
-                <td>
-                  <app-account-menu [accountId]="account.id" [accountName]="account.name" />
-                </td>
-              </tr>
-            }
-          </tbody>
+                  </td>
+                  <td>
+                    <app-account-menu [accountId]="account.id" [accountName]="account.name" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
         </table>
       </div>
       <app-paging

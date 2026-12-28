@@ -92,6 +92,15 @@
   width: 4%;
 }
 
+// Stays in view while a narrow table scrolls sideways.
+.group {
+  display: inline-flex;
+  position: sticky;
+  left: var(--space-8);
+  gap: var(--space-8);
+  align-items: baseline;
+}
+
 .name:not(:hover) {
   color: inherit;
 }

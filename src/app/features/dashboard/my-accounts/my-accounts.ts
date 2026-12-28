@@ -13,12 +13,14 @@ import { StatePanel } from '../../../shared/state-panel/state-panel';
 import { AccountMenu } from '../account-menu/account-menu';
 import { DashboardStore } from '../dashboard-store';
 import { AccountFilterMenu } from './account-filter-menu';
+import { AccountGroupMenu } from './account-group-menu';
 import { AccountSortMenu } from './account-sort-menu';
 import { ActiveFilters } from './active-filters';
 import { lossRatioColour } from './loss-ratio';
 import { MyAccountsView, readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
 import {
   AccountFilters,
+  AccountGrouping,
   AccountSort,
   AccountSortField,
   NO_FILTERS,
@@ -30,6 +32,7 @@ import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
   selector: 'app-my-accounts',
   imports: [
     AccountFilterMenu,
+    AccountGroupMenu,
     AccountMenu,
     AccountSortMenu,
     ActiveFilters,
@@ -53,6 +56,16 @@ export class MyAccounts {
     const load = this.store.myAccountsLoad();
     return load.status === 'loaded' ? load.value : undefined;
   });
+  /** One for each group, or a single one without a name. */
+  protected readonly sections = computed(() => {
+    const page = this.shown();
+    if (!page?.groups) return [{ name: null, count: '', accounts: page?.items ?? [] }];
+    return page.groups.map(({ name, total, accounts }) => ({
+      name: page.view.group === 'status' ? STATUS_LABELS[accounts[0].status] : name,
+      count: countAccounts(total),
+      accounts,
+    }));
+  });
   /** Whether the shown answer is that to a search or filter. */
   protected readonly isNarrowed = computed(() => {
     const view = this.shown()?.view;
@@ -62,7 +75,7 @@ export class MyAccounts {
   protected readonly announcement = computed(() => {
     const total = this.shown()?.total;
     if (!total) return '';
-    const count = `${total} ${total === 1 ? 'account' : 'accounts'}`;
+    const count = countAccounts(total);
     if (!this.isNarrowed()) return count;
     return `${count} ${total === 1 ? 'matches' : 'match'}`;
   });
@@ -108,6 +121,10 @@ export class MyAccounts {
     this.change({ sort, page: 1 });
   }
 
+  protected groupBy(group: AccountGrouping | null): void {
+    this.change({ group, page: 1 });
+  }
+
   protected clearSearchAndFilters(): void {
     this.change({ ...NO_FILTERS, search: '', page: 1 });
   }
@@ -127,4 +144,8 @@ export class MyAccounts {
     // Not from `view`, which misses a search that is still on its way to the address.
     this.address.change({ ...this.address.latest(), ...changes }, options);
   }
+}
+
+function countAccounts(total: number): string {
+  return `${total} ${total === 1 ? 'account' : 'accounts'}`;
 }

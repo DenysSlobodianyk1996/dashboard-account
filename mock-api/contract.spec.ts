@@ -147,6 +147,24 @@ describe.each(targets)('$name', ({ start }) => {
       });
     });
 
+    it('keeps a group together across pages, sorted inside or in seed order', async () => {
+      const grouped = '_sort=broker&_order=asc&_limit=2';
+      expect((await list(`/accounts?${grouped}&_page=1`)).ids).toEqual([1, 3]);
+      expect((await list(`/accounts?${grouped}&_page=2`)).ids).toEqual([2, 4]);
+
+      const sorted = '_sort=status,premium&_order=asc,desc&_limit=3';
+      expect((await list(`/accounts?${sorted}&_page=1`)).ids).toEqual([2, 1, 4]);
+    });
+
+    it('counts one group of a search with filters', async () => {
+      const query = 'q=risk&_searchIn=name,broker&status=Active&broker=Aon%20Risk';
+
+      expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
+        total: '1',
+        ids: [1],
+      });
+    });
+
     it('returns the three newest news items, newest first', async () => {
       expect(await list('/news?_sort=publishedAt&_order=desc&_limit=3')).toEqual({
         status: 200,

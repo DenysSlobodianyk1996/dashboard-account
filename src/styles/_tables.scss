@@ -30,13 +30,19 @@
     white-space: nowrap;
   }
 
-  tbody tr:nth-child(even) {
+  tbody tr:nth-child(even of :not(.table-group)) {
     background: var(--color-row-even);
   }
 
   // An open row menu holds the focus outside the row.
-  tbody tr:is(:hover, :has(:focus-visible), :has([aria-expanded='true'])) {
+  tbody tr:not(.table-group):is(:hover, :has(:focus-visible), :has([aria-expanded='true'])) {
     background: var(--color-highlight);
+  }
+
+  // The heading of a group of rows.
+  .table-group th {
+    padding-top: var(--space-16);
+    font-weight: var(--font-weight-medium);
   }
 }
 

@@ -2,13 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { filter, map, pipe, switchMap, tap } from 'rxjs';
+import { filter, forkJoin, map, Observable, of, pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { keepLoaded, type Load, toLoad } from '../../../shared/load/load';
-import { fetchPage, type ListFilter, type Page } from '../../../shared/paging/page';
+import { fetchPage, type ListFilter, type ListSort, type Page } from '../../../shared/paging/page';
 import { type MyAccountsView, writeMyAccountsView } from './my-accounts-address';
-import type { AccountAppetite, AccountStatus } from './my-accounts-options';
+import type { AccountAppetite, AccountGrouping, AccountStatus } from './my-accounts-options';
 
 /** The fields of an account that the table shows. */
 export interface AccountSummary {
@@ -42,9 +42,26 @@ const SEARCHED_FIELDS = [
   'winnabilityRating',
 ] satisfies (keyof AccountSummary)[];
 
+const GROUPED_FIELDS = {
+  status: 'status',
+  broker: 'broker',
+  lineOfBusiness: 'lob',
+} satisfies Record<AccountGrouping, keyof AccountSummary>;
+
+/** The accounts on the page that belong together. */
+export interface AccountGroup {
+  /** What they have in common, such as "Aon Risk". */
+  name: string;
+  /** How many matching accounts there are on all pages together. */
+  total: number;
+  accounts: AccountSummary[];
+}
+
 export interface MyAccountsPage extends Page<AccountSummary> {
   /** What was asked for. Its page may have been too high. */
   view: MyAccountsView;
+  /** `null` without a grouping. */
+  groups: AccountGroup[] | null;
 }
 
 interface MyAccountsState {
@@ -61,16 +78,7 @@ export function withMyAccounts() {
         pipe(
           // True when a page that was too high has been corrected in the address.
           filter((view) => !isShown(store.myAccountsLoad(), view)),
-          switchMap((view) =>
-            toLoad(
-              fetchPage<AccountSummary>(http, `${apiBaseUrl}/accounts`, {
-                filter: toListFilter(view),
-                sort: view.sort ? [view.sort] : [],
-                page: view.page,
-                size: MY_ACCOUNTS_PAGE_SIZE,
-              }).pipe(map((result): MyAccountsPage => ({ ...result, view }))),
-            ),
-          ),
+          switchMap((view) => toLoad(fetchMyAccounts(http, `${apiBaseUrl}/accounts`, view))),
           tap((load) =>
             patchState(store, ({ myAccountsLoad }) => ({
               myAccountsLoad: keepLoaded(myAccountsLoad, load),
@@ -80,6 +88,62 @@ export function withMyAccounts() {
       ),
     })),
   );
+}
+
+/** The rows and the counts of their groups arrive or fail together, so that they always agree. */
+function fetchMyAccounts(
+  http: HttpClient,
+  url: string,
+  view: MyAccountsView,
+): Observable<MyAccountsPage> {
+  return fetchPage<AccountSummary>(http, url, {
+    filter: toListFilter(view),
+    sort: toListSort(view),
+    page: view.page,
+    size: MY_ACCOUNTS_PAGE_SIZE,
+  }).pipe(
+    switchMap((page) =>
+      fetchGroups(http, url, view, page.items).pipe(
+        map((groups): MyAccountsPage => ({ ...page, view, groups })),
+      ),
+    ),
+  );
+}
+
+function fetchGroups(
+  http: HttpClient,
+  url: string,
+  view: MyAccountsView,
+  accounts: AccountSummary[],
+): Observable<AccountGroup[] | null> {
+  if (!view.group) return of(null);
+  if (accounts.length === 0) return of([]);
+  const field = GROUPED_FIELDS[view.group];
+  const names = [...new Set(accounts.map((account) => account[field]))];
+  return forkJoin(
+    names.map((name) =>
+      // One account is requested, because only the total is needed. When the accounts are also
+      // filtered by this field, the name replaces the chosen values, of which it is one.
+      fetchPage(http, url, {
+        filter: { ...toListFilter(view), [field]: name },
+        page: 1,
+        size: 1,
+      }).pipe(
+        map(({ total }) => ({
+          name,
+          total,
+          accounts: accounts.filter((account) => account[field] === name),
+        })),
+      ),
+    ),
+  );
+}
+
+function toListSort({ group, sort }: MyAccountsView): ListSort[] {
+  return [
+    ...(group ? [{ field: GROUPED_FIELDS[group], order: 'asc' } as const] : []),
+    ...(sort ? [sort] : []),
+  ];
 }
 
 function toListFilter({ search, statuses, appetites }: MyAccountsView): ListFilter {
