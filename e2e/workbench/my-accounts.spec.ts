@@ -52,6 +52,9 @@ test.describe('on a tablet', () => {
     const lastMenu = page
       .getByRole('region', { name: 'My accounts' })
       .getByRole('button', { name: 'Actions for GreenField Energy Ltd' });
+    await expect(lastMenu).toBeAttached();
+    // The blocks above still move this one while they load.
+    await expect(page.getByText(/^Loading/)).toHaveCount(0);
     await expect(lastMenu).not.toBeInViewport();
 
     await lastMenu.focus();

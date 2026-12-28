@@ -15,6 +15,7 @@
   </div>
 
   <app-load-state
+    [class.loading]="store.myAccountsLoad().status === 'loading'"
     [load]="store.myAccountsLoad()"
     [isEmpty]="shown()?.total === 0"
     [skeletonRows]="pageSize"

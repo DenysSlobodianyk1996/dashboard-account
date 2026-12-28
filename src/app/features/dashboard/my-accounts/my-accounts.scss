@@ -22,6 +22,12 @@
   }
 }
 
+// As high as a full page of rows with its paging. This block ends the Dashboard, so that otherwise
+// a link to it, followed while it loads, could not scroll far enough.
+.loading {
+  min-height: 335px;
+}
+
 .table {
   min-width: 1480px;
 
