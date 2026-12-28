@@ -82,13 +82,13 @@ describe('Header', () => {
       return { user, settle };
     }
 
-    it('opens the Dashboard with the text when Enter is pressed', async () => {
+    it('opens My Accounts with the text when Enter is pressed', async () => {
       const { user } = await openAndSettle('/accounts/101');
 
       await user.type(field(), ' Goals & Co {Enter}');
 
       await vi.waitFor(() =>
-        expect(TestBed.inject(Router).url).toBe('/dashboard?q=Goals%20%26%20Co'),
+        expect(TestBed.inject(Router).url).toBe('/dashboard?q=Goals%20%26%20Co#my-accounts'),
       );
       expect(field()).toHaveValue('Goals & Co');
     });
@@ -100,7 +100,7 @@ describe('Header', () => {
       await user.type(field(), 'Aon{Enter}');
 
       await vi.waitFor(() =>
-        expect(TestBed.inject(Router).url).toBe('/dashboard?queue=referrals&q=Aon'),
+        expect(TestBed.inject(Router).url).toBe('/dashboard?queue=referrals&q=Aon#my-accounts'),
       );
     });
 
@@ -125,7 +125,7 @@ describe('Header', () => {
       await user.clear(field());
       await user.type(field(), '{Enter}');
 
-      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard'));
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard#my-accounts'));
     });
   });
 });

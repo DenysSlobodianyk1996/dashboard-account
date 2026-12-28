@@ -1,10 +1,19 @@
 import { computed, inject, Signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Navigation, ParamMap, Params, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  Navigation,
+  ParamMap,
+  Params,
+  Router,
+} from '@angular/router';
 
 export interface AddressState<T> {
   /** Changes only when this block's own part of the address does. */
   value: Signal<T>;
+  /** Also includes a change that the router is still working on. Not a signal. */
+  latest(): T;
   /** Adds a step to the browser history, or with `replace` changes the current one. */
   change(value: T, options?: { replace?: boolean }): void;
 }
@@ -24,18 +33,17 @@ export function injectAddressState<T>(
 
   return {
     value: computed(() => read(params()), { equal: (a, b) => key(a) === key(b) }),
+    latest: () => read(convertToParamMap(latestAddress(router).queryParams)),
     change: (value, { replace = false } = {}) => {
       // Another block may have changed the address a moment ago. This navigation cancels that one,
       // so it has to make both changes.
-      const pending = pendingOnSamePage(router);
-      const { queryParams, fragment } = pending?.extractedUrl ?? router.parseUrl(router.url);
-      const pendingAddsStep = !!pending && !pending.extras.replaceUrl;
+      const { queryParams, fragment, addsStep } = latestAddress(router);
 
       void router.navigate([], {
         relativeTo: route,
         queryParams: { ...queryParams, ...write(value) },
         fragment: fragment ?? undefined,
-        replaceUrl: replace && !pendingAddsStep,
+        replaceUrl: replace && !addsStep,
         // The router would otherwise scroll to the top, or to the kept fragment.
         scroll: 'manual',
       });
@@ -43,12 +51,24 @@ export function injectAddressState<T>(
   };
 }
 
+/** The address of this page, with a change that the router is still working on. */
+export function latestAddress(router: Router) {
+  const pending = pendingOnSamePage(router);
+  const { queryParams, fragment } = pending?.extractedUrl ?? router.parseUrl(router.url);
+  /** Whether the unfinished change adds a step to the history, which its successor must keep. */
+  const addsStep = !!pending && !pending.extras.replaceUrl;
+  return { queryParams, fragment, addsStep };
+}
+
+export function pathOf(url: string): string {
+  return url.split(/[?#]/)[0];
+}
+
 /** The unfinished navigation, unless it leaves the page or goes through the browser history. */
 function pendingOnSamePage(router: Router): Navigation | null {
   const pending = untracked(router.currentNavigation);
-  const path = (url: string) => url.split(/[?#]/)[0];
   return pending?.trigger === 'imperative' &&
-    path(router.serializeUrl(pending.extractedUrl)) === path(router.url)
+    pathOf(router.serializeUrl(pending.extractedUrl)) === pathOf(router.url)
     ? pending
     : null;
 }

@@ -3,6 +3,7 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Notifications } from '../../../core/notifications/notifications';
+import { AccountSearch } from '../../../core/search/account-search';
 import { injectAddressState } from '../../../shared/address/address-state';
 import { formatShortMoney } from '../../../shared/format/short-money';
 import { LoadState } from '../../../shared/load/load-state';
@@ -12,7 +13,7 @@ import { StatePanel } from '../../../shared/state-panel/state-panel';
 import { AccountMenu } from '../account-menu/account-menu';
 import { DashboardStore } from '../dashboard-store';
 import { lossRatioColour } from './loss-ratio';
-import { readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
+import { MyAccountsView, readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
 import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
 
 @Component({
@@ -23,6 +24,7 @@ import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
 })
 export class MyAccounts {
   protected readonly store = inject(DashboardStore);
+  protected readonly search = inject(AccountSearch);
   protected readonly notifications = inject(Notifications);
   private readonly address = injectAddressState(readMyAccountsView, writeMyAccountsView);
 
@@ -56,16 +58,21 @@ export class MyAccounts {
     effect(() => {
       const load = this.store.myAccountsLoad();
       if (load.status !== 'loaded' || load.refreshing) return;
-      const last = lastPage(load.value);
-      if (this.view().page > last) this.address.change({ page: last }, { replace: true });
+      const page = lastPage(load.value);
+      if (this.view().page > page) this.change({ page }, { replace: true });
     });
   }
 
   protected openPage(page: number): void {
-    this.address.change({ page });
+    this.change({ page });
   }
 
   protected retry(): void {
     this.store.loadMyAccounts(this.view());
+  }
+
+  private change(changes: Partial<MyAccountsView>, options?: { replace?: boolean }): void {
+    // Not from `view`, which misses a search that is still on its way to the address.
+    this.address.change({ ...this.address.latest(), ...changes }, options);
   }
 }

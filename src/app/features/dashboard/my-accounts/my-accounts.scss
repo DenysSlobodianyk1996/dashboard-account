@@ -22,6 +22,22 @@
   }
 }
 
+.search {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 250px;
+  height: 40px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+  color: var(--color-text);
+
+  @media (max-width: 1023.98px) {
+    max-width: none;
+  }
+}
+
 // As high as a full page of rows with its paging. This block ends the Dashboard, so that otherwise
 // a link to it, followed while it loads, could not scroll far enough.
 .loading {

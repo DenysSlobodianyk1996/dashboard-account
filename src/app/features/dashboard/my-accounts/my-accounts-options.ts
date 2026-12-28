@@ -1,0 +1,33 @@
+/** What My Accounts can be filtered and sorted by, in the order of the menus. */
+export const ACCOUNT_STATUSES = ['Active', 'Under Review'] as const;
+export const ACCOUNT_APPETITES = ['High', 'Medium', 'Cautious'] as const;
+export const ACCOUNT_SORT_FIELDS = ['renewalDate', 'premium', 'lossRatio', 'triageScore'] as const;
+
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+export type AccountAppetite = (typeof ACCOUNT_APPETITES)[number];
+export type AccountSortField = (typeof ACCOUNT_SORT_FIELDS)[number];
+
+export interface AccountFilters {
+  /** Any of these. Empty for every status. */
+  statuses: readonly AccountStatus[];
+  /** Any of these. Empty for every appetite. */
+  appetites: readonly AccountAppetite[];
+}
+
+export interface AccountSort {
+  field: AccountSortField;
+  order: 'asc' | 'desc';
+}
+
+export const NO_FILTERS: AccountFilters = { statuses: [], appetites: [] };
+
+export const STATUS_LABELS: Record<AccountStatus, string> = {
+  Active: 'Active',
+  'Under Review': 'Under review',
+};
+export const SORT_LABELS: Record<AccountSortField, string> = {
+  renewalDate: 'Renewal date',
+  premium: 'Premium',
+  lossRatio: 'Loss ratio',
+  triageScore: 'Triage',
+};

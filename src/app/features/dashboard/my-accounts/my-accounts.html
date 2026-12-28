@@ -2,6 +2,17 @@
 <section id="my-accounts" class="card" aria-labelledby="my-accounts-heading" tabindex="-1">
   <div class="toolbar">
     <h2 id="my-accounts-heading">My accounts</h2>
+    <input
+      #field
+      class="search"
+      type="search"
+      aria-label="Search my accounts"
+      placeholder="Search"
+      [value]="search.text()"
+      (input)="search.type(field.value)"
+      (keydown.enter)="search.finish()"
+      (blur)="search.finish()"
+    />
     <button
       class="button button-primary"
       type="button"

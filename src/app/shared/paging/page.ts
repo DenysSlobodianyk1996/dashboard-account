@@ -15,6 +15,11 @@ export interface Page<T> {
 
 export type ListFilter = Record<string, string | number | readonly string[]>;
 
+export interface ListSort {
+  field: string;
+  order: 'asc' | 'desc';
+}
+
 export function lastPage({ total, size }: Pick<Page<unknown>, 'total' | 'size'>): number {
   return Math.max(1, Math.ceil(total / size));
 }
@@ -23,12 +28,30 @@ export function lastPage({ total, size }: Pick<Page<unknown>, 'total' | 'size'>)
 export function fetchPage<T>(
   http: HttpClient,
   url: string,
-  { filter, page, size }: { filter: ListFilter; page: number; size: number },
+  {
+    filter,
+    sort = [],
+    page,
+    size,
+  }: {
+    filter: ListFilter;
+    /** Each next one decides where those before are equal. */
+    sort?: readonly ListSort[];
+    page: number;
+    size: number;
+  },
 ): Observable<Page<T>> {
+  const sorted: ListFilter =
+    sort.length > 0
+      ? {
+          _sort: sort.map(({ field }) => field).join(),
+          _order: sort.map(({ order }) => order).join(),
+        }
+      : {};
   const request = (number: number) =>
     http
       .get<T[]>(url, {
-        params: { ...filter, _page: number, _limit: size },
+        params: { ...filter, ...sorted, _page: number, _limit: size },
         context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
         observe: 'response',
       })

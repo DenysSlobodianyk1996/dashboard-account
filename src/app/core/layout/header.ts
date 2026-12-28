@@ -1,11 +1,9 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { Component, computed, inject } from '@angular/core';
 
 import { API_BASE_URL } from '../api/api-base-url';
 import { CURRENT_USER } from '../current-user';
+import { AccountSearch } from '../search/account-search';
 import { AvatarMenu } from './avatar-menu';
 
 @Component({
@@ -15,7 +13,7 @@ import { AvatarMenu } from './avatar-menu';
   styleUrl: './header.scss',
 })
 export class Header {
-  private readonly router = inject(Router);
+  protected readonly accountSearch = inject(AccountSearch);
   private readonly apiBaseUrl = inject(API_BASE_URL);
 
   /** One work item is requested, because only the total in the response headers is needed. */
@@ -34,20 +32,8 @@ export class Header {
     return `${welcome} You have ${total} open ${total === '1' ? 'task' : 'tasks'}.`;
   });
 
-  private readonly searchedText = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('q') ?? '')),
-    { requireSync: true },
-  );
-  /** What is typed. It starts again from the address whenever the search there changes. */
-  protected readonly searchText = linkedSignal(() => this.searchedText());
-
   protected search(event: Event): void {
     event.preventDefault();
-    const text = this.searchText().trim();
-    this.searchText.set(text);
-    void this.router.navigate(['/dashboard'], {
-      queryParams: { q: text || null },
-      queryParamsHandling: 'merge',
-    });
+    this.accountSearch.openMyAccounts();
   }
 }

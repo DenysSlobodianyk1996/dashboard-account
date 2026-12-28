@@ -1,39 +1,19 @@
 import { Location } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-  TestRequest,
-} from '@angular/common/http/testing';
-import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, RouterOutlet } from '@angular/router';
-import { render, screen, within } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
+import { screen } from '@testing-library/angular';
 
-import { API_BASE_URL } from '../../../core/api/api-base-url';
-import { NotificationOutlet } from '../../../core/notifications/notification-outlet';
-import { DashboardStore } from '../dashboard-store';
-import { MyAccounts } from './my-accounts';
+import {
+  accounts,
+  accountsUrl,
+  block,
+  broken,
+  button,
+  named,
+  namex,
+  openAt,
+  reply,
+} from './testing/open-my-accounts';
 
-@Component({ template: '<h1>Account page</h1>' })
-class AccountPage {}
-
-const namex = {
-  id: 102,
-  name: 'NAMEX Tech Solutions',
-  status: 'Active',
-  segment: 'Large Enterprise',
-  lob: 'D&O Liability',
-  broker: 'Willis Towers',
-  renewalDate: '2025-04-16',
-  premium: 2_300_000,
-  ratedPremium: 2_800_000,
-  lossRatio: 32,
-  appetite: 'High',
-  triageScore: 180,
-  winnabilityRating: 'Very Strong',
-};
 const greenField = {
   id: 105,
   name: 'GreenField Energy Ltd',
@@ -49,54 +29,11 @@ const greenField = {
   triageScore: 158,
   winnabilityRating: 'Medium',
 };
-/** Accounts with only a name of their own, enough to tell pages apart. */
-const named = (...names: string[]) =>
-  names.map((name, index) => ({ ...namex, id: 200 + index, name }));
 
-const page = (number: number) => `api/accounts?_page=${number}&_limit=4`;
-const reply =
-  (items: unknown[], total = 12) =>
-  (request: TestRequest) =>
-    request.flush(items, { headers: { 'X-Total-Count': String(total) } });
-const broken = (request: TestRequest) =>
-  request.flush({}, { status: 500, statusText: 'Internal Server Error' });
-
-async function openAt(url: string) {
-  const { fixture } = await render('<router-outlet /><app-notification-outlet />', {
-    imports: [NotificationOutlet, RouterOutlet],
-    providers: [
-      provideRouter([
-        { path: 'dashboard', component: MyAccounts, providers: [DashboardStore] },
-        { path: 'accounts/:id', component: AccountPage },
-      ]),
-      provideHttpClient(),
-      provideHttpClientTesting(),
-      { provide: API_BASE_URL, useValue: 'api' },
-    ],
-  });
-  const router = TestBed.inject(Router);
-  router.setUpLocationChangeListener();
-  const http = TestBed.inject(HttpTestingController);
-  const settle = () => fixture.whenStable();
-  const answer = async (address: string, respond: (request: TestRequest) => void) => {
-    respond(await vi.waitFor(() => http.expectOne(address)));
-    await settle();
-  };
-
-  await router.navigateByUrl(url);
-  await settle();
-  return { user: userEvent.setup(), router, http, settle, answer };
-}
-
-const block = () => within(screen.getByRole('region', { name: 'My accounts' }));
-const button = (name: string) => block().getByRole('button', { name });
+const page = (number: number) => accountsUrl({ page: number });
 const bodyRows = () => block().getAllByRole('row').slice(1);
 const cellTexts = (row: HTMLElement) =>
   [...row.children].slice(0, 11).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
-const accounts = () =>
-  block()
-    .getAllByRole('link')
-    .map((link) => link.textContent?.trim());
 
 describe('MyAccounts', () => {
   it('shows the accounts in the order of the API, with the columns of the design', async () => {
