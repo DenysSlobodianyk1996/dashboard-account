@@ -1,6 +1,12 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
+import { computed, inject } from '@angular/core';
+import {
+  patchState,
+  signalStoreFeature,
+  withComputed,
+  withMethods,
+  withState,
+} from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
@@ -23,6 +29,13 @@ const initialState: { policiesLoad: Load<Policy[]> } = { policiesLoad: { status:
 export function withPolicies() {
   return signalStoreFeature(
     withState(initialState),
+    withComputed(({ policiesLoad }) => ({
+      /** Empty until they are loaded. */
+      policies: computed(() => {
+        const load = policiesLoad();
+        return load.status === 'loaded' ? load.value : [];
+      }),
+    })),
     withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
       loadPolicies: rxMethod<number>(
         pipe(

@@ -3,3 +3,38 @@ h3 {
   font-weight: var(--font-weight-light);
   line-height: var(--line-height-body);
 }
+
+ul {
+  display: grid;
+  grid-template-columns: minmax(60px, 1fr) auto;
+  gap: 10px var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Shares the columns of the list, so that all bars have the same length.
+li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.track,
+.fill {
+  display: block;
+  border-radius: 0 12px 12px 0;
+}
+
+.track {
+  height: 20px;
+  overflow: hidden;
+  background: var(--color-track);
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-track), var(--color-blue));
+}
