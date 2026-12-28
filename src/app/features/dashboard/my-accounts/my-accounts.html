@@ -1,0 +1,106 @@
+<!-- Focusable, so that a link to this section also moves the keyboard here. -->
+<section id="my-accounts" class="card" aria-labelledby="my-accounts-heading" tabindex="-1">
+  <div class="toolbar">
+    <h2 id="my-accounts-heading">My accounts</h2>
+    <button
+      class="button button-primary"
+      type="button"
+      (click)="notifications.notAvailable('New account')"
+    >
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      New
+    </button>
+  </div>
+
+  <app-load-state
+    [load]="store.myAccountsLoad()"
+    [isEmpty]="shown()?.total === 0"
+    [skeletonRows]="pageSize"
+    loadingText="Loading accounts"
+    failedText="Accounts could not be loaded"
+    (retry)="retry()"
+  >
+    <app-state-panel
+      whenEmpty
+      inBlock
+      kind="empty"
+      heading="No accounts yet"
+      detail="New accounts appear here."
+    />
+    @if (shown(); as page) {
+      <div class="table-scroll">
+        <table class="table" aria-labelledby="my-accounts-heading">
+          <thead>
+            <tr>
+              <th scope="col" class="name-column">Account name / type</th>
+              <th scope="col" class="line-column">Line</th>
+              <th scope="col" class="broker-column">Broker</th>
+              <th scope="col" class="renewal-column">Renewal date</th>
+              <th scope="col" class="premium-column amount">Premium</th>
+              <th scope="col" class="rated-premium-column amount">Rated premium</th>
+              <th scope="col" class="loss-ratio-column centered">Loss ratio</th>
+              <th scope="col" class="appetite-column">Appetite</th>
+              <th scope="col" class="status-column">Status</th>
+              <th scope="col" class="triage-column">Triage</th>
+              <th scope="col" class="winnability-column">Winnability</th>
+              <th scope="col" class="menu-column"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (account of page.items; track account.id) {
+              @let status = statuses[account.status];
+              <tr>
+                <th scope="row">
+                  <div class="table-main">
+                    <a class="name" [routerLink]="['/accounts', account.id]">{{ account.name }}</a>
+                  </div>
+                  <div class="table-detail">{{ account.segment }}</div>
+                </th>
+                <td>{{ account.lob }}</td>
+                <td>{{ account.broker }}</td>
+                <td>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
+                <td class="amount premium">{{ formatShortMoney(account.premium) }}</td>
+                <td class="amount">{{ formatShortMoney(account.ratedPremium) }}</td>
+                <td class="centered">
+                  <span [class]="['badge', 'loss-ratio', lossRatioColour(account.lossRatio)]"
+                    >{{ account.lossRatio }}%</span
+                  >
+                </td>
+                <td>
+                  <span class="badge appetite">{{ account.appetite }}</span>
+                </td>
+                <td>
+                  <span [class]="['status', status.color]">{{ status.label }}</span>
+                </td>
+                <td>
+                  <span class="triage">{{ account.triageScore }}</span>
+                </td>
+                <td>
+                  <span class="winnability">
+                    <span class="dots" aria-hidden="true">
+                      @for (filled of winnabilityDots[account.winnabilityRating]; track $index) {
+                        <span class="dot" [class.filled]="filled"></span>
+                      }
+                    </span>
+                    {{ account.winnabilityRating }}
+                  </span>
+                </td>
+                <td>
+                  <app-account-menu [accountId]="account.id" [accountName]="account.name" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paging
+        label="My accounts pages"
+        [shown]="page"
+        [page]="view().page"
+        (pageChange)="openPage($event)"
+      />
+    }
+  </app-load-state>
+</section>
