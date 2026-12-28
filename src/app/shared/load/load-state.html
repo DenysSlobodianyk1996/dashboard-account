@@ -1,0 +1,39 @@
+<!-- Always on the page: screen readers announce only changes inside a region they already know. -->
+<div role="status">
+  @switch (load().status) {
+    @case ('loading') {
+      <span class="visually-hidden">{{ loadingText() }}</span>
+      <div class="skeleton" aria-hidden="true">
+        @for (row of rows(); track $index) {
+          <div class="row">
+            <span class="circle"></span>
+            <div class="lines">
+              <span class="line"></span>
+              <span class="line short"></span>
+            </div>
+            <div class="column"><span class="line"></span></div>
+            <span class="badge"></span>
+          </div>
+        }
+      </div>
+    }
+    @case ('failed') {
+      <app-state-panel
+        inBlock
+        kind="error"
+        [heading]="failedText()"
+        detail="The rest of the page still works."
+      >
+        <button class="button" type="button" (click)="tryAgain()">Try again</button>
+      </app-state-panel>
+    }
+    @case ('loaded') {
+      @if (isEmpty()) {
+        <ng-content select="[whenEmpty]" />
+      }
+    }
+  }
+</div>
+@if (load().status === 'loaded' && !isEmpty()) {
+  <ng-content />
+}

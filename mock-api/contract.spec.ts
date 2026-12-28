@@ -15,6 +15,12 @@ const seed: Database = {
     { id: 12, accountId: 2, policyNo: null, lossRatio: null },
     { id: 13, accountId: 3, policyNo: '4631092', lossRatio: 9 },
   ],
+  news: [
+    { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
+    { id: 2, title: 'Oldest', publishedAt: '2025-08-31T10:00:00Z' },
+    { id: 3, title: 'Newest', publishedAt: '2025-09-03T09:00:00Z' },
+    { id: 4, title: 'Third', publishedAt: '2025-09-02T08:15:00Z' },
+  ],
 };
 
 describe.each(targets)('$name', ({ start }) => {
@@ -115,6 +121,14 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
         total: '2',
         ids: [3],
+      });
+    });
+
+    it('returns the three newest news items, newest first', async () => {
+      expect(await list('/news?_sort=publishedAt&_order=desc&_limit=3')).toEqual({
+        status: 200,
+        total: '4',
+        ids: [3, 1, 4],
       });
     });
 

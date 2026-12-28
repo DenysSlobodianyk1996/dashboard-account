@@ -34,6 +34,18 @@ async function openApp(url: string, answer?: Answer) {
   return { settle: () => fixture.whenStable() };
 }
 
+/** Opens the Dashboard and leaves its blocks empty. Their own tests cover their data. */
+async function openDashboardPage(url: string) {
+  const { fixture } = await render(App, {
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  answerOpenTaskCount();
+  await TestBed.inject(Router).navigateByUrl(url);
+  await vi.waitFor(() => screen.getByRole('heading', { level: 1, name: 'Dashboard' }));
+  for (const request of TestBed.inject(HttpTestingController).match(() => true)) request.flush([]);
+  await fixture.whenStable();
+}
+
 /** The header asks for the count on every page. */
 function answerOpenTaskCount() {
   TestBed.inject(HttpTestingController)
@@ -62,7 +74,7 @@ describe('routes', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('opens the Dashboard from the root address', async () => {
-    await openApp('/');
+    await openDashboardPage('/');
 
     expect(currentAddress()).toBe('/dashboard');
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
@@ -70,10 +82,10 @@ describe('routes', () => {
   });
 
   it('has a My Accounts section on the Dashboard for links to lead to', async () => {
-    await openApp('/dashboard#my-accounts');
+    await openDashboardPage('/dashboard#my-accounts');
 
     expect(currentAddress()).toBe('/dashboard#my-accounts');
-    expect(screen.getByRole('region', { name: 'My Accounts' })).toHaveAttribute(
+    expect(screen.getByRole('region', { name: 'My accounts' })).toHaveAttribute(
       'id',
       'my-accounts',
     );

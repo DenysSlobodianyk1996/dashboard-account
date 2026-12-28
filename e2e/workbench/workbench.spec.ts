@@ -21,7 +21,7 @@ test.describe('in a window too low for the whole Dashboard', () => {
   test.use({ viewport: { width: 1280, height: 200 } });
 
   test('"Accounts" scrolls to My Accounts', async ({ page }) => {
-    const myAccounts = page.getByRole('region', { name: 'My Accounts' });
+    const myAccounts = page.getByRole('region', { name: 'My accounts' });
     await page.goto('dashboard');
     await expect(myAccounts).toBeVisible();
     await expect(myAccounts).not.toBeInViewport();
