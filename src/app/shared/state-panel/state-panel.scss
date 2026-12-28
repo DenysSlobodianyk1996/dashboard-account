@@ -12,6 +12,13 @@
   text-align: center;
 }
 
+:host(.in-block) {
+  min-height: 0;
+  padding: var(--space-24);
+  border: 0;
+  background: none;
+}
+
 svg {
   flex-shrink: 0;
   fill: none;
@@ -19,6 +26,11 @@ svg {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.empty,
+.noMatch {
+  color: var(--color-text-muted);
 }
 
 .warning {
@@ -29,7 +41,8 @@ svg {
   color: var(--color-red-text);
 }
 
-h1 {
+h1,
+h3 {
   margin-top: var(--space-8);
   font-size: 1.25rem;
   font-weight: var(--font-weight-medium);

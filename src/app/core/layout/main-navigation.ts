@@ -74,8 +74,6 @@ export class MainNavigation {
   }
 
   protected warnNoScreen(label: string): void {
-    this.notifications.warning('Not available in this demo', {
-      detail: `${label} has no screen yet.`,
-    });
+    this.notifications.notAvailable(label);
   }
 }

@@ -1,0 +1,85 @@
+// For a table wider than its block. The position keeps visually hidden text, which is absolute,
+// from widening the page instead.
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+// Each table sets its own minimum width and column widths.
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding: 10px var(--space-8);
+    border-bottom: 1px solid var(--color-line);
+    font-weight: var(--font-weight-regular);
+    text-align: left;
+  }
+
+  thead th {
+    padding: 9px var(--space-8);
+    border-bottom: 0;
+    background: var(--color-raised);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-table-header);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody tr:nth-child(even of :not(.table-group)) {
+    background: var(--color-row-even);
+  }
+
+  // An open row menu holds the focus outside the row.
+  tbody tr:not(.table-group):is(:hover, :has(:focus-visible), :has([aria-expanded='true'])) {
+    background: var(--color-highlight);
+  }
+
+  // The heading of a group of rows.
+  .table-group th {
+    padding-top: var(--space-16);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+// Two lines in one cell, such as an account and its line of business.
+.table-main {
+  line-height: var(--line-height-heading);
+}
+
+.table-detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-heading);
+}
+
+.status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+
+  &::before {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    content: '';
+  }
+}
+
+.status-blue::before {
+  background: var(--color-blue);
+}
+
+.status-yellow::before {
+  background: var(--color-yellow);
+}
+
+.status-green::before {
+  background: var(--color-green);
+}

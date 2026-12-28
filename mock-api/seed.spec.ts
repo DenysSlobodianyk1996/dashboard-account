@@ -69,6 +69,21 @@ describe('seed', () => {
     expect(total('policies', `accountId=${id}`)).toBe(5);
   });
 
+  it('draws the target of each portfolio goal in green', () => {
+    const drawn = seed['portfolioGoals']
+      .filter(({ bar }) => bar)
+      .map(({ targetFrom, targetTo, bar }) => {
+        const { from, ranges } = bar as { from: number; ranges: { to: number; colour: string }[] };
+        const green = ranges.findIndex(({ colour }) => colour === 'green');
+        return [targetFrom ?? from, targetTo, ranges[green - 1]?.to ?? from, ranges[green].to];
+      });
+
+    expect(drawn).toEqual([
+      [0, 55, 0, 55],
+      [85, 90, 85, 90],
+    ]);
+  });
+
   it('uses every id and policy number once', () => {
     for (const records of Object.values(seed)) {
       expect(new Set(records.map(({ id }) => id)).size).toBe(records.length);

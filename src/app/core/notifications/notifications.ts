@@ -41,6 +41,11 @@ export class Notifications {
     this.show({ ...options, kind: 'error', title });
   }
 
+  /** For a control that the design draws but the demo has no screen for. */
+  notAvailable(label: string): void {
+    this.warning('Not available in this demo', { detail: `${label} has no screen yet.` });
+  }
+
   dismiss(id: number): void {
     this.shown.update((shown) => shown.filter((notification) => notification.id !== id));
   }

@@ -14,13 +14,14 @@ const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
  * Answers a list request. Both APIs call this, so they cannot drift apart.
  *
  * - `field=value` keeps equal records; repeating a field accepts any of its values
- * - `q` searches the text fields of the record itself, not of objects inside it
+ * - `q` searches the text fields of the record itself, not of objects inside it; `_searchIn` limits
+ *   it to a comma-separated list of fields
  * - `_sort` and `_order` take comma-separated lists
  * - `_page` starts at 1; without `_page` and `_limit` every match is returned
  */
 export function queryRecords(records: ApiRecord[], params: URLSearchParams): QueryResult {
   const matches = records.filter(
-    (record) => matchesFilters(record, params) && matchesSearch(record, params.get('q') ?? ''),
+    (record) => matchesFilters(record, params) && matchesSearch(record, params),
   );
   return { items: paginate(sort(matches, params), params), total: matches.length };
 }
@@ -33,13 +34,15 @@ function matchesFilters(record: ApiRecord, params: URLSearchParams): boolean {
   });
 }
 
-function matchesSearch(record: ApiRecord, search: string): boolean {
-  const text = search.trim().toLowerCase();
+function matchesSearch(record: ApiRecord, params: URLSearchParams): boolean {
+  const text = (params.get('q') ?? '').trim().toLowerCase();
+  const fields = params.get('_searchIn')?.split(',') ?? Object.keys(record);
   return (
     text === '' ||
-    Object.values(record).some(
-      (value) => typeof value === 'string' && value.toLowerCase().includes(text),
-    )
+    fields.some((field) => {
+      const value = record[field];
+      return typeof value === 'string' && value.toLowerCase().includes(text);
+    })
   );
 }
 

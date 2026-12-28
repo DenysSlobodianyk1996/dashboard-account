@@ -1,35 +1,6 @@
-<button
-  #trigger
-  #origin="cdkOverlayOrigin"
-  cdkOverlayOrigin
-  class="trigger"
-  type="button"
-  aria-haspopup="dialog"
-  [attr.aria-label]="triggerLabel()"
-  [attr.aria-expanded]="open()"
-  (click)="toggle()"
-  (focusout)="closeWhenFocusLeaves($event)"
->
+<app-popup panelLabel="Account menu" [triggerLabel]="triggerLabel()" triggerClass="bare" edge="end">
   <span class="avatar" aria-hidden="true">{{ user.initials }}</span>
-</button>
-
-<!-- `inline` puts the panel right after the button, so that Tab goes from one into the other. -->
-<ng-template
-  cdkConnectedOverlay
-  cdkConnectedOverlayUsePopover="inline"
-  [cdkConnectedOverlayOrigin]="origin"
-  [cdkConnectedOverlayPositions]="positions"
-  [cdkConnectedOverlayOpen]="open()"
-  (overlayOutsideClick)="open.set(false)"
-  (detach)="closed()"
->
-  <div
-    #panel
-    class="panel"
-    role="dialog"
-    aria-label="Account menu"
-    (focusout)="closeWhenFocusLeaves($event)"
-  >
+  <ng-template>
     <div class="user">
       <span class="avatar" aria-hidden="true">{{ user.initials }}</span>
       <div>
@@ -38,10 +9,10 @@
       </div>
     </div>
 
-    <fieldset>
+    <fieldset class="menu-options">
       <legend>Role</legend>
       @for (option of roleOptions; track option.role) {
-        <label class="row">
+        <label>
           <input
             type="radio"
             name="role"
@@ -54,12 +25,12 @@
     </fieldset>
 
     @if (canReset()) {
-      <button class="row reset" type="button" (click)="resetDemoData()">
+      <button class="reset" type="button" (click)="resetDemoData()">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
           <path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 4" />
         </svg>
         Reset demo data
       </button>
     }
-  </div>
-</ng-template>
+  </ng-template>
+</app-popup>

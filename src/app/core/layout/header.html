@@ -9,8 +9,9 @@
           name="q"
           aria-label="Search the workbench"
           placeholder="Search"
-          [value]="searchText()"
-          (input)="searchText.set(field.value)"
+          [value]="accountSearch.text()"
+          (input)="accountSearch.type(field.value)"
+          (blur)="accountSearch.finish()"
         />
       </form>
       <app-avatar-menu />

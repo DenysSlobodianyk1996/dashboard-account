@@ -1,0 +1,184 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: center;
+  margin-bottom: 20px;
+
+  h2 {
+    margin-right: var(--space-16);
+  }
+
+  .button {
+    min-width: 100px;
+  }
+
+  svg {
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+}
+
+.search {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 250px;
+  height: 40px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
+  color: var(--color-text);
+
+  @media (max-width: 1023.98px) {
+    max-width: none;
+  }
+}
+
+// As high as a full page of rows with its paging. This block ends the Dashboard, so that otherwise
+// a link to it, followed while it loads, could not scroll far enough.
+.loading {
+  min-height: 335px;
+}
+
+.table {
+  min-width: 1480px;
+
+  .amount {
+    text-align: right;
+  }
+
+  .centered {
+    text-align: center;
+  }
+}
+
+.name-column {
+  width: 16%;
+}
+
+.line-column {
+  width: 12%;
+}
+
+.broker-column,
+.winnability-column {
+  width: 10%;
+}
+
+.renewal-column,
+.appetite-column,
+.status-column {
+  width: 8%;
+}
+
+.rated-premium-column {
+  width: 7%;
+}
+
+.premium-column,
+.loss-ratio-column {
+  width: 6%;
+}
+
+.triage-column {
+  width: 5%;
+}
+
+.menu-column {
+  width: 4%;
+}
+
+// Stays in view while a narrow table scrolls sideways.
+.group {
+  display: inline-flex;
+  position: sticky;
+  left: var(--space-8);
+  gap: var(--space-8);
+  align-items: baseline;
+}
+
+.name:not(:hover) {
+  color: inherit;
+}
+
+.table .premium {
+  color: var(--color-link);
+  font-weight: var(--font-weight-bold);
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--space-4) 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.loss-ratio {
+  min-width: 52px;
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-bold);
+}
+
+.green {
+  background: var(--color-green);
+  color: var(--color-on-fill-dark);
+}
+
+.yellow {
+  background: var(--color-yellow);
+  color: var(--color-on-fill-dark);
+}
+
+.red {
+  background: var(--color-red);
+  color: var(--color-on-fill);
+}
+
+.appetite {
+  min-width: 84px;
+  background: var(--color-tag);
+  font-size: var(--font-size-table-header);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.triage,
+.winnability {
+  border: 1px solid var(--color-blue);
+  color: var(--color-link);
+  font-size: var(--font-size-badge);
+}
+
+.triage {
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.winnability {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-4) 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--color-blue);
+  border-radius: 50%;
+}
+
+.filled {
+  background: var(--color-blue);
+}

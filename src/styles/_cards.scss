@@ -1,0 +1,8 @@
+// The surface of a block, such as Work Queue.
+.card {
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}

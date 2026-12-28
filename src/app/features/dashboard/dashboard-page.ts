@@ -1,19 +1,28 @@
 import { Component } from '@angular/core';
 
+import { DashboardStore } from './dashboard-store';
+import { MarketIntelligence } from './market-intelligence/market-intelligence';
+import { MyAccounts } from './my-accounts/my-accounts';
+import { PortfolioGoals } from './portfolio-goals/portfolio-goals';
+import { QuickActions } from './quick-actions/quick-actions';
+import { WorkQueue } from './work-queue/work-queue';
+
 @Component({
   selector: 'app-dashboard-page',
+  imports: [MarketIntelligence, MyAccounts, PortfolioGoals, QuickActions, WorkQueue],
+  providers: [DashboardStore],
   template: `
-    <h1>Dashboard</h1>
-    <!-- Focusable, so that a link to this section also moves the keyboard here. -->
-    <section id="my-accounts" aria-labelledby="my-accounts-heading" tabindex="-1">
-      <h2 id="my-accounts-heading">My Accounts</h2>
-    </section>
+    <h1 class="visually-hidden">Dashboard</h1>
+    <div class="overview">
+      <app-work-queue />
+      <app-portfolio-goals />
+      <div class="side">
+        <app-quick-actions />
+        <app-market-intelligence />
+      </div>
+    </div>
+    <app-my-accounts />
   `,
-  styles: `
-    :host {
-      display: grid;
-      gap: var(--space-24);
-    }
-  `,
+  styleUrl: './dashboard-page.scss',
 })
 export class DashboardPage {}

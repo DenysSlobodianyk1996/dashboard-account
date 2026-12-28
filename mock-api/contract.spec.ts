@@ -15,6 +15,18 @@ const seed: Database = {
     { id: 12, accountId: 2, policyNo: null, lossRatio: null },
     { id: 13, accountId: 3, policyNo: '4631092', lossRatio: 9 },
   ],
+  news: [
+    { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
+    { id: 2, title: 'Oldest', publishedAt: '2025-08-31T10:00:00Z' },
+    { id: 3, title: 'Newest', publishedAt: '2025-09-03T09:00:00Z' },
+    { id: 4, title: 'Third', publishedAt: '2025-09-02T08:15:00Z' },
+  ],
+  workQueue: [
+    { id: 21, assignee: 'Arthur', type: 'Email', status: 'New' },
+    { id: 22, assignee: 'Jane Doe', type: 'Underwriter Referral', status: 'Pending Review' },
+    { id: 23, assignee: 'Arthur', type: 'Email', status: 'Pending Review' },
+    { id: 24, assignee: 'Arthur', type: 'Underwriter Referral', status: 'Completed' },
+  ],
 };
 
 describe.each(targets)('$name', ({ start }) => {
@@ -69,6 +81,12 @@ describe.each(targets)('$name', ({ start }) => {
       expect((await list('/accounts?q=aon')).ids).toEqual([1, 3]);
     });
 
+    it('searches only the named fields', async () => {
+      expect((await list('/accounts?q=m&_searchIn=broker')).ids).toEqual([2]);
+      expect((await list('/accounts?q=aon&_searchIn=name,status')).ids).toEqual([]);
+      expect((await list('/accounts?q=ACTIVE&_searchIn=name,status')).ids).toEqual([1, 2]);
+    });
+
     it('treats search text literally', async () => {
       expect((await list('/accounts?q=.*')).ids).toEqual([]);
     });
@@ -115,6 +133,54 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
         total: '2',
         ids: [3],
+      });
+    });
+
+    it('answers a request of My Accounts with every control in use', async () => {
+      const query =
+        'q=risk&_searchIn=name,broker&status=Active&status=Under%20Review&_sort=premium&_order=desc';
+
+      expect(await list(`/accounts?${query}&_page=1&_limit=4`)).toEqual({
+        status: 200,
+        total: '2',
+        ids: [3, 1],
+      });
+    });
+
+    it('keeps a group together across pages, sorted inside or in seed order', async () => {
+      const grouped = '_sort=broker&_order=asc&_limit=2';
+      expect((await list(`/accounts?${grouped}&_page=1`)).ids).toEqual([1, 3]);
+      expect((await list(`/accounts?${grouped}&_page=2`)).ids).toEqual([2, 4]);
+
+      const sorted = '_sort=status,premium&_order=asc,desc&_limit=3';
+      expect((await list(`/accounts?${sorted}&_page=1`)).ids).toEqual([2, 1, 4]);
+    });
+
+    it('counts one group of a search with filters', async () => {
+      const query = 'q=risk&_searchIn=name,broker&status=Active&broker=Aon%20Risk';
+
+      expect(await list(`/accounts?${query}&_page=1&_limit=1`)).toMatchObject({
+        total: '1',
+        ids: [1],
+      });
+    });
+
+    it('returns the three newest news items, newest first', async () => {
+      expect(await list('/news?_sort=publishedAt&_order=desc&_limit=3')).toEqual({
+        status: 200,
+        total: '4',
+        ids: [3, 1, 4],
+      });
+    });
+
+    it.each([
+      ['assignee=Arthur', 2, { total: '3', ids: [24] }],
+      ['status=Pending%20Review', 1, { total: '2', ids: [23] }],
+      ['type=Underwriter%20Referral', 1, { total: '2', ids: [24] }],
+    ])('returns the second page of the work items with %s', async (filter, size, expected) => {
+      expect(await list(`/workQueue?${filter}&_page=2&_limit=${size}`)).toEqual({
+        status: 200,
+        ...expected,
       });
     });
 
