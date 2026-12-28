@@ -1,0 +1,87 @@
+.goal {
+  display: grid;
+  gap: 5px;
+}
+
+.label {
+  position: relative;
+  left: var(--at);
+  width: max-content;
+  transform: translateX(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-table-header);
+
+  &.at-start {
+    left: 0;
+    transform: none;
+  }
+
+  &.at-end {
+    left: 100%;
+    transform: translateX(-100%);
+  }
+}
+
+.comparison {
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.bar {
+  position: relative;
+}
+
+.ranges {
+  display: flex;
+  height: 25px;
+  overflow: hidden;
+  border-radius: 13px;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: min(var(--at), 100% - 2px);
+  width: 2px;
+  background: var(--color-on-fill-dark);
+}
+
+// Dark on red too: beside the marker, the text can lie on the range next to the value's own.
+.value {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  transform: translate(calc(-100% - 5px), -50%);
+  color: var(--color-on-fill-dark);
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-bold);
+
+  &.at-start {
+    transform: translate(7px, -50%);
+  }
+}
+
+.green {
+  background: var(--color-green);
+}
+
+.yellow {
+  background: var(--color-yellow);
+}
+
+.red {
+  background: var(--color-bar-red);
+}
+
+.green-text {
+  color: var(--color-green);
+}
+
+.yellow-text {
+  color: var(--color-yellow);
+}
+
+.red-text {
+  color: var(--color-red-text);
+}
