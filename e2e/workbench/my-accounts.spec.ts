@@ -36,6 +36,104 @@ test('My Accounts is paged beside the Work Queue, restored from its address and 
   await expect(page).toHaveURL('/accounts/101');
 });
 
+test('an account is found by searching, filtering and sorting, with a shareable address', async ({
+  page,
+  browser,
+}) => {
+  const myAccounts = page.getByRole('region', { name: 'My accounts' });
+  const names = myAccounts.getByRole('rowheader').getByRole('link');
+  const ownSearch = myAccounts.getByRole('searchbox');
+  const headerSearch = page.getByRole('banner').getByRole('searchbox');
+
+  await page.goto('dashboard');
+  await myAccounts.getByRole('button', { name: 'Filter' }).press('Enter');
+  await expect(page.getByRole('checkbox', { name: 'Active' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  await expect(myAccounts.getByText('1–4 of 7')).toBeVisible();
+  await expect(myAccounts.getByRole('button', { name: 'Filter (1)' })).toBeFocused();
+
+  await myAccounts.getByRole('button', { name: 'Sort' }).click();
+  await page.getByRole('radio', { name: 'Premium' }).check();
+  await page.getByRole('radio', { name: 'Descending' }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(names).toHaveText([
+    'NAMEX Tech Solutions',
+    'Maritime Logistics Corp',
+    'QuantumTech Industries',
+    'BlueRiver Foods',
+  ]);
+  await myAccounts.getByRole('button', { name: 'Next page' }).click();
+  await expect(names.first()).toHaveText('Harborview Hospitality');
+
+  await page.reload();
+  await expect(myAccounts.getByText('5–7 of 7')).toBeVisible();
+  await expect(names.first()).toHaveText('Harborview Hospitality');
+
+  await ownSearch.pressSequentially('willis');
+  await expect(headerSearch).toHaveValue('willis');
+  await expect(names).toHaveText([
+    'NAMEX Tech Solutions',
+    'QuantumTech Industries',
+    'Harborview Hospitality',
+  ]);
+  await expect(page).toHaveURL('/dashboard?status=active&sort=premium&order=desc&q=willis');
+
+  const other = await browser.newPage();
+  await other.goto(page.url());
+  await expect(other.getByRole('rowheader').getByRole('link')).toHaveText([
+    'NAMEX Tech Solutions',
+    'QuantumTech Industries',
+    'Harborview Hospitality',
+  ]);
+  await other.close();
+
+  await page.goBack();
+  await expect(ownSearch).toHaveValue('');
+  await expect(myAccounts.getByText('5–7 of 7')).toBeVisible();
+
+  await myAccounts.getByRole('button', { name: 'Remove filter Status: Active' }).press('Enter');
+  await expect(myAccounts.getByRole('button', { name: 'Filter', exact: true })).toBeFocused();
+  await expect(myAccounts.getByText('1–4 of 12')).toBeVisible();
+});
+
+test('a search for something invisible in the table finds nothing, and is cleared', async ({
+  page,
+}) => {
+  const myAccounts = page.getByRole('region', { name: 'My accounts' });
+  await page.goto('dashboard');
+
+  // The street of Acme GmbH, which only its account page shows.
+  await myAccounts.getByRole('searchbox').fill('Lindenstrasse');
+  await expect(myAccounts.getByRole('heading', { name: 'No accounts match' })).toBeVisible();
+  await myAccounts.getByRole('button', { name: 'Clear filters' }).press('Enter');
+
+  await expect(myAccounts.getByText('1–4 of 12')).toBeVisible();
+  await expect(myAccounts.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('body')).not.toBeFocused();
+});
+
+test.describe('in a window too low for the whole Dashboard', () => {
+  test.use({ viewport: { width: 1280, height: 560 } });
+
+  test('Enter in the header moves to My Accounts, also from an account page', async ({ page }) => {
+    const myAccounts = page.getByRole('region', { name: 'My accounts' });
+    const headerSearch = page.getByRole('banner').getByRole('searchbox');
+
+    await page.goto('accounts/101');
+    await headerSearch.fill('marine');
+    await headerSearch.press('Enter');
+    await expect(page).toHaveURL('/dashboard?q=marine#my-accounts');
+    await expect(myAccounts.getByText('1–2 of 2')).toBeInViewport();
+    await expect(myAccounts).toBeFocused();
+
+    // The same search again, after scrolling away.
+    await headerSearch.press('Enter');
+    await expect(myAccounts).toBeFocused();
+    await expect(myAccounts.getByText('1–2 of 2')).toBeInViewport();
+  });
+});
+
 test('pages that are too high in both tables are corrected together', async ({ page }) => {
   await page.goto('dashboard?queuePage=99&page=99');
 

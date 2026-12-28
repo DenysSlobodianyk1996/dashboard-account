@@ -5,6 +5,7 @@ const ICONS = {
   warning: EXCLAMATION,
   error: EXCLAMATION,
   empty: 'M3 13l3-9h12l3 9v7H3zM3 13h5l1.5 3h5l1.5-3h5',
+  noMatch: 'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5',
 };
 
 /**

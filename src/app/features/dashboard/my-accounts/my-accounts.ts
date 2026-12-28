@@ -12,13 +12,33 @@ import { Paging } from '../../../shared/paging/paging';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
 import { AccountMenu } from '../account-menu/account-menu';
 import { DashboardStore } from '../dashboard-store';
+import { AccountFilterMenu } from './account-filter-menu';
+import { AccountSortMenu } from './account-sort-menu';
+import { ActiveFilters } from './active-filters';
 import { lossRatioColour } from './loss-ratio';
 import { MyAccountsView, readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
+import {
+  AccountFilters,
+  AccountSort,
+  AccountSortField,
+  NO_FILTERS,
+  STATUS_LABELS,
+} from './my-accounts-options';
 import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
 
 @Component({
   selector: 'app-my-accounts',
-  imports: [AccountMenu, DatePipe, LoadState, Paging, RouterLink, StatePanel],
+  imports: [
+    AccountFilterMenu,
+    AccountMenu,
+    AccountSortMenu,
+    ActiveFilters,
+    DatePipe,
+    LoadState,
+    Paging,
+    RouterLink,
+    StatePanel,
+  ],
   templateUrl: './my-accounts.html',
   styleUrl: './my-accounts.scss',
 })
@@ -33,12 +53,25 @@ export class MyAccounts {
     const load = this.store.myAccountsLoad();
     return load.status === 'loaded' ? load.value : undefined;
   });
+  /** Whether the shown answer is that to a search or filter. */
+  protected readonly isNarrowed = computed(() => {
+    const view = this.shown()?.view;
+    return !!view && !!(view.search || view.statuses.length || view.appetites.length);
+  });
+  /** Nothing is said when no account is left, because the message in place of the table is. */
+  protected readonly announcement = computed(() => {
+    const total = this.shown()?.total;
+    if (!total) return '';
+    const count = `${total} ${total === 1 ? 'account' : 'accounts'}`;
+    if (!this.isNarrowed()) return count;
+    return `${count} ${total === 1 ? 'matches' : 'match'}`;
+  });
 
   protected readonly pageSize = MY_ACCOUNTS_PAGE_SIZE;
   protected readonly statuses: Record<AccountSummary['status'], { label: string; color: string }> =
     {
-      Active: { label: 'Active', color: 'status-green' },
-      'Under Review': { label: 'Under review', color: 'status-blue' },
+      Active: { label: STATUS_LABELS['Active'], color: 'status-green' },
+      'Under Review': { label: STATUS_LABELS['Under Review'], color: 'status-blue' },
     };
   /** One entry per dot, true for a filled one. */
   protected readonly winnabilityDots: Record<AccountSummary['winnabilityRating'], boolean[]> = {
@@ -65,6 +98,25 @@ export class MyAccounts {
 
   protected openPage(page: number): void {
     this.change({ page });
+  }
+
+  protected filterBy({ statuses, appetites }: AccountFilters): void {
+    this.change({ statuses, appetites, page: 1 });
+  }
+
+  protected sortBy(sort: AccountSort | null): void {
+    this.change({ sort, page: 1 });
+  }
+
+  protected clearSearchAndFilters(): void {
+    this.change({ ...NO_FILTERS, search: '', page: 1 });
+  }
+
+  /** Describes the rows on the page, which stay in the old order until the new ones arrive. */
+  protected sortDirection(field: AccountSortField): 'ascending' | 'descending' | null {
+    const sort = this.shown()?.view.sort;
+    if (sort?.field !== field) return null;
+    return sort.order === 'asc' ? 'ascending' : 'descending';
   }
 
   protected retry(): void {

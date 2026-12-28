@@ -44,7 +44,7 @@ describe('MyAccounts', () => {
     expect(
       block()
         .getAllByRole('columnheader')
-        .map((header) => header.textContent),
+        .map((header) => header.textContent?.trim()),
     ).toEqual([
       'Account name / type',
       'Line',
@@ -209,6 +209,54 @@ describe('MyAccounts', () => {
       expect(block().getByRole('status')).toHaveTextContent('No accounts yet');
       expect(block().queryByRole('table')).not.toBeInTheDocument();
       expect(block().queryByRole('navigation')).not.toBeInTheDocument();
+    });
+
+    it('says that no accounts match, and clears the search and the filters but not the sort', async () => {
+      const { user, router, answer } = await openAt(
+        '/dashboard?q=aon&status=active&appetite=high&sort=premium',
+      );
+      await answer(
+        accountsUrl({
+          search: 'aon',
+          query: 'status=Active&appetite=High&_sort=premium&_order=asc',
+        }),
+        reply([], 0),
+      );
+      expect(block().getByText('No accounts match')).toBeVisible();
+      expect(block().queryByRole('table')).not.toBeInTheDocument();
+
+      button('Clear filters').focus();
+      await user.keyboard('{Enter}');
+      await answer(accountsUrl({ query: '_sort=premium&_order=asc' }), reply(named('Smallest')));
+
+      expect(accounts()).toEqual(['Smallest']);
+      expect(router.url).toBe('/dashboard?sort=premium');
+      expect(screen.getByRole('searchbox', { name: 'Search my accounts' })).toHaveValue('');
+      expect(document.body).not.toHaveFocus();
+    });
+
+    it('announces how many accounts match when the number changes', async () => {
+      const { user, router, answer } = await openAt('/dashboard');
+      const announced = () => screen.getByTestId('matching-accounts').textContent?.trim();
+      expect(announced()).toBe('');
+      await answer(page(1), reply(named('Any account')));
+      expect(announced()).toBe('12 accounts');
+
+      await router.navigateByUrl('/dashboard?status=active');
+      await answer(accountsUrl({ query: 'status=Active' }), reply(named('A', 'B', 'C', 'D'), 7));
+      expect(announced()).toBe('7 accounts match');
+      await user.click(button('Next page'));
+      expect(announced()).toBe('7 accounts match');
+
+      await router.navigateByUrl('/dashboard?q=acme');
+      await answer(accountsUrl({ search: 'acme' }), reply(named('Acme'), 1));
+      expect(announced()).toBe('1 account matches');
+
+      // "No accounts match" is announced instead.
+      await router.navigateByUrl('/dashboard?q=nobody');
+      await answer(accountsUrl({ search: 'nobody' }), reply([], 0));
+      expect(announced()).toBe('');
+      expect(block().getByRole('status')).toHaveTextContent('No accounts match');
     });
 
     it('says that the accounts could not be loaded, and tries the same page again', async () => {

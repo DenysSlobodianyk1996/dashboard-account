@@ -24,3 +24,8 @@
     color: var(--color-on-fill);
   }
 }
+
+.button-quiet {
+  border-color: var(--color-line);
+  color: var(--color-text);
+}

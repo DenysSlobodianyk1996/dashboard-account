@@ -28,7 +28,8 @@ svg {
   stroke-linejoin: round;
 }
 
-.empty {
+.empty,
+.noMatch {
   color: var(--color-text-muted);
 }
 

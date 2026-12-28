@@ -1,0 +1,35 @@
+<button
+  #trigger
+  #origin="cdkOverlayOrigin"
+  cdkOverlayOrigin
+  type="button"
+  aria-haspopup="dialog"
+  [class]="triggerClass()"
+  [attr.aria-label]="triggerLabel()"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()"
+  (focusout)="closeWhenFocusLeaves($event)"
+>
+  <ng-content />
+</button>
+
+<!-- `inline` puts the panel right after the button, so that Tab goes from one into the other. -->
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayUsePopover="inline"
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayOpen]="open()"
+  (overlayOutsideClick)="close()"
+  (detach)="closed()"
+>
+  <div
+    #panel
+    class="menu panel"
+    role="dialog"
+    [attr.aria-label]="panelLabel()"
+    (focusout)="closeWhenFocusLeaves($event)"
+  >
+    <ng-container [ngTemplateOutlet]="content()" />
+  </div>
+</ng-template>

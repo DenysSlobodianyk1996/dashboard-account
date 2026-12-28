@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.button {
+  min-width: 100px;
+}
+
+// For content that already looks like a button.
+.bare {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.panel {
+  width: 360px;
+  max-width: 100%;
+}

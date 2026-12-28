@@ -13,6 +13,8 @@
       (keydown.enter)="search.finish()"
       (blur)="search.finish()"
     />
+    <app-account-filter-menu #filter [filters]="view()" (filtersChange)="filterBy($event)" />
+    <app-account-sort-menu [sort]="view().sort" (sortChange)="sortBy($event)" />
     <button
       class="button button-primary"
       type="button"
@@ -24,6 +26,16 @@
       New
     </button>
   </div>
+  <app-active-filters
+    [filters]="view()"
+    (filtersChange)="filterBy($event)"
+    (focusLost)="filter.focus()"
+  />
+
+  <!-- Always on the page, so that screen readers notice the change. -->
+  <p class="visually-hidden" aria-live="polite" data-testid="matching-accounts">
+    {{ announcement() }}
+  </p>
 
   <app-load-state
     [class.loading]="store.myAccountsLoad().status === 'loading'"
@@ -34,13 +46,27 @@
     failedText="Accounts could not be loaded"
     (retry)="retry()"
   >
-    <app-state-panel
-      whenEmpty
-      inBlock
-      kind="empty"
-      heading="No accounts yet"
-      detail="New accounts appear here."
-    />
+    @if (isNarrowed()) {
+      <app-state-panel
+        whenEmpty
+        inBlock
+        kind="noMatch"
+        heading="No accounts match"
+        detail="Try fewer filters or a different search."
+      >
+        <button class="button" type="button" (click)="clearSearchAndFilters()">
+          Clear filters
+        </button>
+      </app-state-panel>
+    } @else {
+      <app-state-panel
+        whenEmpty
+        inBlock
+        kind="empty"
+        heading="No accounts yet"
+        detail="New accounts appear here."
+      />
+    }
     @if (shown(); as page) {
       <div class="table-scroll">
         <table class="table" aria-labelledby="my-accounts-heading">
@@ -49,13 +75,33 @@
               <th scope="col" class="name-column">Account name / type</th>
               <th scope="col" class="line-column">Line</th>
               <th scope="col" class="broker-column">Broker</th>
-              <th scope="col" class="renewal-column">Renewal date</th>
-              <th scope="col" class="premium-column amount">Premium</th>
+              <th
+                scope="col"
+                class="renewal-column"
+                [attr.aria-sort]="sortDirection('renewalDate')"
+              >
+                Renewal date
+              </th>
+              <th
+                scope="col"
+                class="premium-column amount"
+                [attr.aria-sort]="sortDirection('premium')"
+              >
+                Premium
+              </th>
               <th scope="col" class="rated-premium-column amount">Rated premium</th>
-              <th scope="col" class="loss-ratio-column centered">Loss ratio</th>
+              <th
+                scope="col"
+                class="loss-ratio-column centered"
+                [attr.aria-sort]="sortDirection('lossRatio')"
+              >
+                Loss ratio
+              </th>
               <th scope="col" class="appetite-column">Appetite</th>
               <th scope="col" class="status-column">Status</th>
-              <th scope="col" class="triage-column">Triage</th>
+              <th scope="col" class="triage-column" [attr.aria-sort]="sortDirection('triageScore')">
+                Triage
+              </th>
               <th scope="col" class="winnability-column">Winnability</th>
               <th scope="col" class="menu-column"><span class="visually-hidden">Actions</span></th>
             </tr>
