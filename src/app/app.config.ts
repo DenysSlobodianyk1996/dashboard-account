@@ -9,6 +9,7 @@ import {
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/http/auth-interceptor';
+import { demoApiInterceptor } from './core/http/demo-api-interceptor';
 import { errorInterceptor } from './core/http/error-interceptor';
 import { PageTitleStrategy } from './core/routing/page-title-strategy';
 
@@ -21,6 +22,6 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideHttpClient(withInterceptors([demoApiInterceptor, authInterceptor, errorInterceptor])),
   ],
 };

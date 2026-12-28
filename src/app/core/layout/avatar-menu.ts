@@ -6,7 +6,6 @@ import {
   DOCUMENT,
   ElementRef,
   inject,
-  InjectionToken,
   signal,
   viewChild,
 } from '@angular/core';
@@ -14,13 +13,7 @@ import {
 import { DemoApi } from '../api/demo-api';
 import { CURRENT_USER } from '../current-user';
 import { Role, RoleStore, ROLES } from '../role/role-store';
-
-export const RELOAD_PAGE = new InjectionToken<() => void>('RELOAD_PAGE', {
-  factory: () => {
-    const { location } = inject(DOCUMENT);
-    return () => location.reload();
-  },
-});
+import { RELOAD_PAGE } from '../routing/reload-page';
 
 const ROLE_RIGHTS: Record<Role, string> = {
   Underwriter: 'can edit',
