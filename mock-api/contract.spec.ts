@@ -21,6 +21,11 @@ const seed: Database = {
     { id: 3, title: 'Newest', publishedAt: '2025-09-03T09:00:00Z' },
     { id: 4, title: 'Third', publishedAt: '2025-09-02T08:15:00Z' },
   ],
+  recommendations: [
+    { id: 31, accountId: 2, title: 'Offer a discount', applied: false },
+    { id: 32, accountId: 3, title: 'Offer risk control', applied: false },
+    { id: 33, accountId: 2, title: 'Add a line', applied: true },
+  ],
   workQueue: [
     { id: 21, assignee: 'Arthur', type: 'Email', status: 'New' },
     { id: 22, assignee: 'Jane Doe', type: 'Underwriter Referral', status: 'Pending Review' },
@@ -184,6 +189,19 @@ describe.each(targets)('$name', ({ start }) => {
       });
     });
 
+    it.each([
+      ['policies', 2, [11, 12]],
+      ['recommendations', 2, [31, 33]],
+      ['policies', 1, []],
+      ['recommendations', 1, []],
+    ])('returns only the %s of account %i', async (collection, accountId, ids) => {
+      expect(await list(`/${collection}?accountId=${accountId}`)).toEqual({
+        status: 200,
+        total: String(ids.length),
+        ids,
+      });
+    });
+
     it('answers 404 for an unknown collection', async () => {
       expect((await send('/invoices')).status).toBe(404);
     });
@@ -233,6 +251,16 @@ describe.each(targets)('$name', ({ start }) => {
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual(changed);
       expect(await (await send('/policies/11')).json()).toEqual(changed);
+    });
+
+    it('applies a recommendation and keeps it applied', async () => {
+      const response = await send('/recommendations/31', 'PATCH', { applied: true });
+      const applied = { id: 31, accountId: 2, title: 'Offer a discount', applied: true };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(applied);
+      const reloaded = await send('/recommendations?accountId=2');
+      expect(await reloaded.json()).toEqual([applied, seed['recommendations'][2]]);
     });
 
     it('replaces every field but the id with PUT', async () => {

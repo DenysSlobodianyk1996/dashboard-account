@@ -1,0 +1,130 @@
+import { expect, type Page, test } from '@playwright/test';
+
+const API = 'http://localhost:3101';
+const DISCOUNT = 'Offer 5% premium discount in exchange for 3-year commitment';
+
+const block = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
+test('"See all factors" takes the keyboard to Winnability', async ({ page }) => {
+  await page.goto('accounts/104');
+  await page.getByRole('link', { name: 'See all factors' }).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL('/accounts/104#winnability');
+  const winnability = page.getByRole('region', { name: 'Winnability' });
+  await expect(winnability).toBeFocused();
+  await expect(winnability).toBeInViewport();
+});
+
+test.describe('applying a recommendation', () => {
+  // All tests share one mock API, which keeps the change until it stops.
+  test.afterEach(async ({ request }) => {
+    const response = await request.get(`${API}/recommendations?accountId=104`);
+    for (const { id } of (await response.json()) as { id: number }[]) {
+      await request.patch(`${API}/recommendations/${id}`, { data: { applied: false } });
+    }
+  });
+
+  test('is done with the keyboard, survives a reload and is not offered to a Viewer', async ({
+    page,
+  }) => {
+    const recommendations = block(page, 'AI-Powered Recommendations');
+    const discount = recommendations.getByRole('listitem').filter({ hasText: DISCOUNT });
+    const apply = recommendations.getByRole('button', { name: /^Apply/ });
+
+    await page.goto('dashboard');
+    await block(page, 'My accounts')
+      .getByRole('link', { name: 'Maritime Logistics Corp' })
+      .press('Enter');
+    await expect(page).toHaveURL('/accounts/104');
+    await expect(apply).toHaveCount(2);
+
+    await discount.getByRole('button', { name: `Apply: ${DISCOUNT}` }).press('Enter');
+    await expect(discount.getByText('Applied', { exact: true })).toBeVisible();
+    await expect(page.getByText('Recommendation applied')).toBeVisible();
+    await expect(page.locator('body')).not.toBeFocused();
+
+    await page.reload();
+    await expect(discount.getByText('Applied', { exact: true })).toBeVisible();
+    await expect(apply).toHaveCount(1);
+
+    await page.getByRole('button', { name: /Open account menu$/ }).click();
+    await page.getByRole('radio', { name: 'Viewer: read only' }).check();
+    await expect(apply).toHaveCount(0);
+    await expect(discount.getByText('Applied', { exact: true })).toBeVisible();
+  });
+});
+
+const BLOCKS = [
+  { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
+  { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },
+  { path: '/recommendations', name: 'AI-Powered Recommendations', content: DISCOUNT },
+];
+
+for (const failing of BLOCKS) {
+  test(`${failing.name} fails without the other data and is loaded again with the keyboard`, async ({
+    page,
+  }) => {
+    let isBroken = true;
+    await page.route(
+      ({ port, pathname }) => port === '3101' && pathname === failing.path,
+      (route) => (isBroken ? route.abort() : route.continue()),
+    );
+    const affected = BLOCKS.filter(({ path }) => path === failing.path);
+    const others = BLOCKS.filter(({ path }) => path !== failing.path);
+    const tryAgain = page.getByRole('button', { name: 'Try again' });
+
+    await page.goto('accounts/104');
+    for (const { name } of affected) {
+      await expect(block(page, name)).toContainText('could not be loaded');
+    }
+    for (const { name, content } of others) {
+      await expect(block(page, name)).toContainText(content);
+    }
+    await expect(block(page, 'Account Status')).toContainText('Submitted');
+    await expect(tryAgain).toHaveCount(affected.length);
+    await expect(page.getByRole('alert')).toBeEmpty();
+
+    isBroken = false;
+    await block(page, failing.name).getByRole('button', { name: 'Try again' }).press('Enter');
+
+    for (const { name, content } of affected) {
+      await expect(block(page, name)).toContainText(content);
+    }
+    await expect(tryAgain).toHaveCount(0);
+    await expect(page.locator('body')).not.toBeFocused();
+  });
+}
+
+test.describe('on a tablet', () => {
+  test.use({ viewport: { width: 834, height: 1112 } });
+
+  test('all accounts open without errors and without scrolling sideways', async ({
+    page,
+    request,
+  }) => {
+    const accounts = (await (await request.get(`${API}/accounts`)).json()) as {
+      id: number;
+      name: string;
+    }[];
+    expect(accounts).toHaveLength(12);
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+
+    for (const { id, name } of accounts) {
+      await page.goto(`accounts/${id}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+      await expect(block(page, 'Exposure Distribution')).toContainText('%');
+      await expect(block(page, 'Policies').getByText('Premium:').first()).toBeVisible();
+      await expect(block(page, 'AI-Powered Recommendations')).toContainText(
+        id === 101 || id === 104 ? /Offer/ : 'No recommendations',
+      );
+      await expect(page.locator('main')).not.toContainText(/undefined|null|NaN|Invalid/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(834);
+    }
+    expect(problems).toEqual([]);
+  });
+});

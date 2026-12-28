@@ -1,14 +1,6 @@
-import {
-  afterRenderEffect,
-  Component,
-  computed,
-  DOCUMENT,
-  ElementRef,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
+import { keepFocus } from '../focus/keep-focus';
 import { StatePanel } from '../state-panel/state-panel';
 import type { Load } from './load';
 
@@ -25,7 +17,6 @@ import type { Load } from './load';
     tabindex: '-1',
     '[class.refreshing]': 'refreshing()',
     '[attr.aria-busy]': 'refreshing()',
-    '(focusin)': 'focused = $event.target',
   },
 })
 export class LoadState {
@@ -37,6 +28,8 @@ export class LoadState {
   readonly failedText = input.required<string>();
   /** About as many as the content will have, so that little moves when it arrives. */
   readonly skeletonRows = input(4);
+  /** Of the heading in the error state. One below the heading of the block. */
+  readonly headingLevel = input(3);
   readonly retry = output();
 
   protected readonly rows = computed(() => Array.from({ length: this.skeletonRows() }));
@@ -44,19 +37,8 @@ export class LoadState {
     const load = this.load();
     return load.status === 'loaded' && !!load.refreshing;
   });
-  /** The last element inside that had the keyboard focus. */
-  protected focused: EventTarget | null = null;
 
   constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const document = inject(DOCUMENT);
-    afterRenderEffect(() => {
-      this.load();
-      // An element that disappears, such as "Try again", would take the focus with it.
-      const wasRemoved = this.focused instanceof Node && !this.focused.isConnected;
-      if (wasRemoved && document.activeElement === document.body) {
-        host.focus({ preventScroll: true });
-      }
-    });
+    keepFocus(this.load);
   }
 }

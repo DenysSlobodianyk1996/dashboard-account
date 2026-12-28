@@ -166,19 +166,3 @@
   border-radius: 20px;
   white-space: nowrap;
 }
-
-.dots {
-  display: flex;
-  gap: var(--space-4);
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--color-blue);
-  border-radius: 50%;
-}
-
-.filled {
-  background: var(--color-blue);
-}

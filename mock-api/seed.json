@@ -249,6 +249,7 @@
     {
       "id": 104,
       "name": "Maritime Logistics Corp",
+      "logo": "logos/maritime-logistics-corp.webp",
       "status": "Active",
       "segment": "Shipping/Logistics",
       "owner": "Kate Johnson",
@@ -259,8 +260,8 @@
       "lob": "Marine Cargo",
       "broker": "Marsh McLennan",
       "renewalDate": "2025-09-05",
-      "premium": 875000,
-      "ratedPremium": 920000,
+      "premium": 1214830,
+      "ratedPremium": 1277307,
       "lossRatio": 25,
       "lossRatioTarget": 42,
       "appetite": "High",
@@ -282,7 +283,7 @@
         },
         {
           "title": "Loss Control Complete",
-          "dateLabel": "Last inspection",
+          "dateLabel": "Last inspection:",
           "date": "2025-02-15",
           "action": "View report"
         },

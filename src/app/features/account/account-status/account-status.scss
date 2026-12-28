@@ -1,0 +1,72 @@
+section {
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  flex: 1;
+  padding: 36px var(--space-16) 28px;
+  container-type: inline-size;
+}
+
+ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  flex: 1;
+  color: var(--color-text-muted);
+  font-size: 1.375rem; // 22px
+  text-align: center;
+
+  // Depends on the card and not on the window, because the card may share its row with Compliance.
+  @container (max-width: 800px) {
+    font-size: var(--font-size-item-title);
+  }
+}
+
+// The line from the previous stage.
+li + li::before {
+  position: absolute;
+  top: 18px;
+  right: calc(50% + 24px);
+  width: calc(100% - 48px);
+  border-top: 1.5px dashed var(--color-text-muted);
+  content: '';
+}
+
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto var(--space-8);
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.complete {
+  color: var(--color-text);
+
+  .circle {
+    border-style: solid;
+    color: var(--color-green);
+  }
+}
+
+li + .complete::before {
+  border-color: var(--color-green);
+}

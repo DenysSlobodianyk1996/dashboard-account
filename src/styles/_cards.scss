@@ -6,3 +6,24 @@
   border-radius: var(--radius-card);
   background: var(--color-card);
 }
+
+// A card inside another one.
+.nested-card {
+  min-width: 0;
+  padding: var(--space-24);
+  border-radius: var(--radius-nested-card);
+  background: var(--color-raised);
+}
+
+// The heading above the cards of a section, with an optional link beside it.
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  align-items: baseline;
+  margin-bottom: var(--space-16);
+
+  h2 {
+    font-size: var(--font-size-section-title);
+  }
+}

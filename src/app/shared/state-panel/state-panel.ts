@@ -19,7 +19,7 @@ const ICONS = {
       <path [attr.d]="icons[kind()]" />
     </svg>
     @if (inBlock()) {
-      <h3>{{ heading() }}</h3>
+      <h3 [attr.aria-level]="headingLevel()">{{ heading() }}</h3>
     } @else {
       <h1>{{ heading() }}</h1>
     }
@@ -35,6 +35,9 @@ export class StatePanel {
   readonly detail = input.required<string>();
   /** Set inside a block, which already has its own card and heading. */
   readonly inBlock = input(false, { transform: booleanAttribute });
+
+  /** Of the heading inside a block. One below the heading of the block. */
+  readonly headingLevel = input(3);
 
   protected readonly icons = ICONS;
 }

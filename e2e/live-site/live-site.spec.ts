@@ -34,6 +34,27 @@ test('keeps an edit after a reload until the demo data is reset', async ({ page 
   await expect(accountName).toHaveText('Acme GmbH');
 });
 
+test('keeps an applied recommendation after a reload until the demo data is reset', async ({
+  page,
+}) => {
+  const recommendations = page.getByRole('region', { name: 'AI-Powered Recommendations' });
+  const apply = recommendations.getByRole('button', { name: /^Apply: Offer 5% premium discount/ });
+  const applied = recommendations.getByText('Applied', { exact: true });
+
+  await page.goto('accounts/104');
+  await apply.click();
+  await expect(applied).toBeVisible();
+
+  await page.reload();
+  await expect(applied).toBeVisible();
+  await expect(apply).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Open account menu$/ }).click();
+  await page.getByRole('button', { name: 'Reset demo data' }).click();
+  await expect(apply).toBeVisible();
+  await expect(applied).toHaveCount(0);
+});
+
 test('opens a copied Dashboard address, and the same view again after a reload', async ({
   page,
 }) => {

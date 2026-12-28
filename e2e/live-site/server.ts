@@ -9,6 +9,7 @@ const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.ico': 'image/x-icon',
   '.js': 'text/javascript',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 

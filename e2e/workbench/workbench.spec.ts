@@ -27,7 +27,8 @@ test.describe('in a window too low for the whole Dashboard', () => {
     await expect(myAccounts).not.toBeInViewport();
 
     await page.goto('accounts/101');
-    await page.getByRole('link', { name: 'Accounts' }).click();
+    const navigation = page.getByRole('navigation', { name: 'Main' });
+    await navigation.getByRole('link', { name: 'Accounts' }).click();
 
     await expect(page).toHaveURL('/dashboard#my-accounts');
     await expect(myAccounts).toBeInViewport({ ratio: 1 });

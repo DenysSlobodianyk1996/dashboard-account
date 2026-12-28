@@ -1,0 +1,56 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-16);
+}
+
+// Stretches its card over the whole cell.
+app-exposure-distribution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+h3 {
+  margin-bottom: 6px;
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+}
+
+app-winnability-dots {
+  margin-left: var(--space-12);
+}
+
+.rating {
+  font-size: 3.125rem; // 50px
+  line-height: 1.15;
+}
+
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  align-items: baseline;
+}
+
+.value {
+  font-size: var(--font-size-metric);
+  line-height: 1.1;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: 1.375rem; // 22px
+  font-weight: var(--font-weight-light);
+}
+
+// At the bottom of the card, so that the links of a row line up.
+.link {
+  margin-top: auto;
+  padding-top: 20px;
+}

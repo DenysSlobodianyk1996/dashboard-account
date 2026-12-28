@@ -1,0 +1,43 @@
+@let shown = account();
+<nav aria-label="Breadcrumb">
+  <ol>
+    <li><a routerLink="/dashboard">Dashboard</a></li>
+    <li><a routerLink="/dashboard" fragment="my-accounts">Accounts</a></li>
+    <li>
+      <span aria-current="page">{{ shown.name }}</span>
+    </li>
+  </ol>
+</nav>
+
+<div class="content">
+  <div class="identity">
+    @if (shown.logo) {
+      <img class="logo" [src]="shown.logo" [alt]="shown.name + ' logo'" width="102" height="102" />
+    } @else {
+      <span class="logo initials" aria-hidden="true">{{ initials() }}</span>
+    }
+    <div class="text">
+      <h1>{{ shown.name }}</h1>
+      <div class="facts">
+        <address>{{ shown.addressLine1 }}<br />{{ shown.addressLine2 }}</address>
+        <dl class="facts">
+          <div>
+            <dt>{{ shown.existing ? 'Existing account' : 'New account' }}</dt>
+            <dd>{{ shown.accountNumber }}</dd>
+          </div>
+          <div>
+            <dt>Broker</dt>
+            <dd>{{ shown.broker }}</dd>
+          </div>
+          <div>
+            <dt>Underwriter</dt>
+            <dd>{{ shown.owner }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  @if (shown.attentionItems.length > 0) {
+    <app-needs-attention [items]="shown.attentionItems" />
+  }
+</div>

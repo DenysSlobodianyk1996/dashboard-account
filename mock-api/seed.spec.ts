@@ -69,6 +69,17 @@ describe('seed', () => {
     expect(total('policies', `accountId=${id}`)).toBe(5);
   });
 
+  it('gives each account the total premium of its policies', () => {
+    const totals = new Map<unknown, number>();
+    for (const { accountId, premium } of seed['policies']) {
+      totals.set(accountId, (totals.get(accountId) ?? 0) + (premium as number));
+    }
+
+    expect(seed['accounts'].map(({ name, premium }) => [name, premium])).toEqual(
+      seed['accounts'].map(({ id, name }) => [name, totals.get(id)]),
+    );
+  });
+
   it('draws the target of each portfolio goal in green', () => {
     const drawn = seed['portfolioGoals']
       .filter(({ bar }) => bar)
