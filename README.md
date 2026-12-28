@@ -32,15 +32,24 @@ The e2e tests need a browser, installed once with `npx playwright install chromi
 
 ## Dashboard
 
-The Dashboard is complete. The account page is still a placeholder.
-
 - **Shareable views**: the address holds the Work Queue tab and page, and the search, filters, sort, grouping and page of My accounts. For example, add this to the address of the app: `/dashboard?status=active&sort=premium&order=desc&group=broker`.
 - **Independent blocks**: each block loads on its own. To see its error state locally, block its request (such as `/news`) in the browser's developer tools and reload.
 - **Demo limits**: controls that have no screen, such as "Quote Builder" and "New", show "Not available in this demo".
 
-### Deviations from the supplied designs
+## Account page
+
+Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data. The policies table, the policy form and Communication are not built yet.
+
+- **Shared data**: the policies are requested once, for both Exposure Distribution and the policy cards. If that request fails, "Try again" in either block loads them for both.
+- **Recommendations**: an Underwriter can apply one, and it stays applied after a reload. To undo it, use "Reset demo data" on the live site, or restart the mock API locally. Applying does not change the winnability score, because the data has no expected effect to calculate with.
+- **Roles**: switch to Viewer in the avatar menu, and "Apply" disappears.
+- **Demo limits**: the Needs Attention links, "View history", "View trend", "See history" and the Account Details sections other than Winnability show "Not available in this demo".
+
+## Deviations from the supplied designs
 
 Calculated values win over drawn ones, and typos are corrected.
+
+### Dashboard
 
 | In the supplied design | In the app | Why |
 | --- | --- | --- |
@@ -51,8 +60,23 @@ Calculated values win over drawn ones, and typos are corrected.
 | "Environmental" in the Work Queue, "Environmental Liability" in My accounts | Environmental Liability | One name for each line of business |
 | "Meduim", "Risks Models" | Medium, Risk Models | Typos |
 | "Admin" repeated in the navigation | Once | Filler |
+| Maritime Logistics Corp with a premium of $875K, rated $920K | $1.2M, rated $1.3M, which also changes the order by premium | $875K leaves out two of its five policies. The rated premium rises by the same proportion |
 | Tables without paging | Previous and next buttons | The tabs count more items than the tables show |
 | White text on green and yellow, darker blue dots, dimmed small text | Dark text, and lighter blue and grey | Contrast |
+
+### Account page
+
+| In the supplied design | In the app | Why |
+| --- | --- | --- |
+| Exposure Distribution with three lines: 71.4%, 20% and 8.6% | Five lines: 51.4%, 22.6%, 14.4%, 6.2% and 5.3% | The page shows five policies, so all of them count |
+| Bars of exposure and of the winnability factors not to scale | Drawn to scale, with one scale for both lists of factors | Their lengths can be compared |
+| Historical trend with uneven spacing | Spaced by the dates of the scores | The line follows the data |
+| Premium Growth of $123M against a target of $150M | The same, although the policies total $1.2M | Premium growth is a stored value, not calculated from the policies |
+| `6/30/2026`, `13/03/2026` and "---" | `06/30/2026`, `03/13/2026` and "Pending" | One date format, and the word that the policies table uses |
+| A premium of $64,829.83 | $64,830 | Whole dollars, as for the other policies |
+| No design for an applied recommendation | "Saving…" on the button, then "Applied" in its place | The result has to be visible |
+| A logo for the only account drawn | Initials for the other accounts | No logos were supplied |
+| "Prorerty", "Desicion Support", "Brokers relationship" | Property, Decision Support, Broker relationship | Typos |
 
 ## Mock API
 
