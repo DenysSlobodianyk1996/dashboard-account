@@ -6,9 +6,11 @@ import { map } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api-base-url';
 import { CURRENT_USER } from '../current-user';
+import { AvatarMenu } from './avatar-menu';
 
 @Component({
   selector: 'app-header',
+  imports: [AvatarMenu],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

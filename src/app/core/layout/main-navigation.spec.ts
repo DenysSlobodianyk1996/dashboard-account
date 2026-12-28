@@ -60,9 +60,7 @@ describe('MainNavigation', () => {
 
     await user.click(screen.getByRole('link', { name: 'Accounts' }));
 
-    await vi.waitFor(() =>
-      expect(TestBed.inject(Router).url).toBe('/dashboard#my-accounts'),
-    );
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard#my-accounts'));
   });
 
   it.each(['Brokers', 'Submissions', 'Organizations', 'Goals & Rules', 'Admin'])(

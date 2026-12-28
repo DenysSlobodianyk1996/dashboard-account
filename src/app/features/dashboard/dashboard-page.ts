@@ -13,7 +13,6 @@ import { Component } from '@angular/core';
     :host {
       display: grid;
       gap: var(--space-24);
-      padding: var(--space-24);
     }
   `,
 })
