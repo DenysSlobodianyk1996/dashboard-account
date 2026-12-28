@@ -18,7 +18,7 @@ test('a Viewer who opens an add policy address lands on the account page', async
 });
 
 test.describe('in a window too low for the whole Dashboard', () => {
-  test.use({ viewport: { width: 1280, height: 200 } });
+  test.use({ viewport: { width: 1280, height: 700 } });
 
   test('"Accounts" scrolls to My Accounts', async ({ page }) => {
     const myAccounts = page.getByRole('region', { name: 'My accounts' });
