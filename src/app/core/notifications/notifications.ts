@@ -11,6 +11,8 @@ export interface NotificationOptions {
   detail?: string;
   /** Shown as a button. Pressing it closes the notification and then calls `run`. */
   action?: NotificationAction;
+  /** Replaces the notification shown earlier with the same key, whatever that one says. */
+  key?: string;
 }
 
 export interface Notification extends NotificationOptions {
@@ -53,8 +55,9 @@ export class Notifications {
   }
 }
 
-/** Messages with an action are never repeats: each action may do something different. */
+/** Without a key, messages with an action are never repeats: each may do something different. */
 function isRepeat(a: Notification, b: Notification): boolean {
+  if (a.key || b.key) return a.key === b.key;
   return (
     a.kind === b.kind && a.title === b.title && a.detail === b.detail && !a.action && !b.action
   );

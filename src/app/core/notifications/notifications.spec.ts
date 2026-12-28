@@ -87,6 +87,16 @@ describe('Notifications', () => {
     expect(screen.getByRole('button', { name: 'Retry two' })).toBeVisible();
   });
 
+  it('replaces an earlier notification that has the same key', async () => {
+    const { notifications } = await setup();
+
+    notifications.error('Not saved', { key: 'save', action: { label: 'Retry one', run: vi.fn() } });
+    notifications.error('Not saved', { key: 'save', action: { label: 'Retry two', run: vi.fn() } });
+
+    expect(await screen.findByRole('button', { name: 'Retry two' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Retry one' })).not.toBeInTheDocument();
+  });
+
   describe('closing by itself', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());

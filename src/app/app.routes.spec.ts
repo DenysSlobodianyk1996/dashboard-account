@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event';
 
 import { App } from './app';
 import { appConfig } from './app.config';
+import { routes } from './app.routes';
 import { DemoApi, IN_BROWSER_API_LOADER } from './core/api/demo-api';
 import { RoleStore } from './core/role/role-store';
 import { RELOAD_PAGE } from './core/routing/reload-page';
@@ -257,6 +258,83 @@ describe('routes', () => {
       expect(await screen.findByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
       expect(screen.getByRole('banner')).toHaveTextContent('12 open tasks');
       expect(screen.queryByText('The demo data could not start')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('when the file of a page cannot be loaded', () => {
+    async function openWithoutDashboardFile(url: string, answer?: Answer) {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const reloadPage = vi.fn();
+      const loadComponent = () =>
+        Promise.reject(new TypeError('Failed to fetch dynamically imported module'));
+      const brokenRoutes = routes.map((route) =>
+        route.path === 'dashboard' ? { ...route, loadComponent } : route,
+      );
+      await render(App, {
+        providers: [
+          ...appConfig.providers,
+          provideHttpClientTesting(),
+          { provide: RELOAD_PAGE, useValue: reloadPage },
+        ],
+        configureTestBed: (testBed) => testBed.inject(Router).resetConfig(brokenRoutes),
+      });
+      answerOpenTaskCount();
+      await goTo(url, answer);
+      return { reloadPage };
+    }
+
+    async function openDashboard(query = '') {
+      await expect(goTo(`/dashboard${query}`)).rejects.toThrow('Failed to fetch');
+      await TestBed.inject(ApplicationRef).whenStable();
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the current page and offers to load the wanted one', async () => {
+      const { reloadPage } = await openWithoutDashboardFile('/accounts/101', acme);
+
+      await openDashboard('?q=marine');
+
+      expect(screen.getByRole('alert')).toHaveTextContent('The page could not be loaded');
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Acme GmbH');
+      expect(currentAddress()).toBe('/accounts/101');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+      expect(currentAddress()).toBe('/dashboard?q=marine');
+      expect(reloadPage).toHaveBeenCalledOnce();
+    });
+
+    it('shows one notification, for the page wanted last', async () => {
+      await openWithoutDashboardFile('/accounts/101', acme);
+
+      await openDashboard();
+      await openDashboard('?q=marine');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
+      expect(currentAddress()).toBe('/dashboard?q=marine');
+    });
+
+    it('says so in place of the first page, at its address', async () => {
+      const { reloadPage } = await openWithoutDashboardFile('/dashboard?q=marine');
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'This page could not be loaded',
+      );
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+      expect(currentAddress()).toBe('/dashboard?q=marine');
+      expect(document.title).toBe('Page not loaded | Underwriting Workbench');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Reload page' }));
+      expect(reloadPage).toHaveBeenCalledOnce();
+    });
+
+    it('still opens other pages after the first one failed', async () => {
+      await openWithoutDashboardFile('/dashboard');
+
+      await goTo('/accounts/101', acme);
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Acme GmbH');
     });
   });
 });
