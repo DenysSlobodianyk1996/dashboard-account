@@ -22,6 +22,7 @@ describe('DemoApi', () => {
     await demoApi.start();
 
     expect(demoApi.active()).toBe(false);
+    expect(demoApi.failed()).toBe(false);
     expect(() => demoApi.reset()).not.toThrow();
   });
 
@@ -32,6 +33,7 @@ describe('DemoApi', () => {
     await demoApi.start();
 
     expect(demoApi.active()).toBe(true);
+    expect(demoApi.failed()).toBe(false);
     expect(createInBrowserApi).toHaveBeenCalledWith('api');
   });
 
@@ -52,7 +54,60 @@ describe('DemoApi', () => {
     await expect(demoApi.start()).resolves.toBeUndefined();
 
     expect(demoApi.active()).toBe(false);
+    expect(demoApi.failed()).toBe(true);
     expect(logged).toHaveBeenCalledWith(expect.any(String), error);
     logged.mockRestore();
+  });
+
+  describe('when the in-browser API does not answer', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('lets the app open after 5 seconds and counts the start as failed', async () => {
+      const { demoApi } = setUp(() => new Promise(() => undefined));
+      const opened = vi.fn();
+      void demoApi.start().then(opened);
+
+      await vi.advanceTimersByTimeAsync(4_900);
+      expect(opened).not.toHaveBeenCalled();
+      expect(demoApi.failed()).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(200);
+      expect(opened).toHaveBeenCalledOnce();
+      expect(demoApi.failed()).toBe(true);
+      expect(demoApi.active()).toBe(false);
+    });
+
+    it('becomes active when the API still starts later', async () => {
+      const { demoApi, inBrowserApi } = setUp(
+        () => new Promise((resolve) => setTimeout(resolve, 8_000)),
+      );
+      void demoApi.start();
+      await vi.advanceTimersByTimeAsync(5_100);
+      expect(demoApi.failed()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(3_000);
+
+      expect(demoApi.failed()).toBe(false);
+      expect(demoApi.active()).toBe(true);
+      demoApi.reset();
+      expect(inBrowserApi.reset).toHaveBeenCalledOnce();
+    });
+
+    it('does not count a start in time as failed later', async () => {
+      const { demoApi } = setUp();
+      await demoApi.start();
+
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      expect(demoApi.active()).toBe(true);
+      expect(console.error).not.toHaveBeenCalled();
+    });
   });
 });

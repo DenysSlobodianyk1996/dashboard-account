@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 
 import { DemoApi } from '../api/demo-api';
 import { RoleStore } from '../role/role-store';
-import { AvatarMenu, RELOAD_PAGE } from './avatar-menu';
+import { RELOAD_PAGE } from '../routing/reload-page';
+import { AvatarMenu } from './avatar-menu';
 
 async function setUp({ demoApiActive = false } = {}) {
   const calls: string[] = [];
