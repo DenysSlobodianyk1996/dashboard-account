@@ -1,8 +1,9 @@
-import { httpResource } from '@angular/common/http';
+import { HttpContext, httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 
 import { API_BASE_URL } from '../api/api-base-url';
 import { CURRENT_USER } from '../current-user';
+import { SKIP_ERROR_NOTIFICATION } from '../http/error-interceptor';
 import { AccountSearch } from '../search/account-search';
 import { AvatarMenu } from './avatar-menu';
 
@@ -20,6 +21,8 @@ export class Header {
   private readonly openTasks = httpResource<unknown>(() => ({
     url: `${this.apiBaseUrl}/workQueue`,
     params: { assignee: CURRENT_USER.name, _limit: 1 },
+    // The greeting then has no count. When the Work Queue fails too, its block shows the error.
+    context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
   }));
 
   protected readonly greeting = computed(() => {

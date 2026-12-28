@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -7,16 +7,19 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { API_BASE_URL } from '../api/api-base-url';
+import { errorInterceptor } from '../http/error-interceptor';
+import { NotificationOutlet } from '../notifications/notification-outlet';
 import { Header } from './header';
 
 @Component({ template: '' })
 class Page {}
 
 async function openAt(url: string) {
-  const { fixture } = await render(Header, {
+  const { fixture } = await render('<app-header /><app-notification-outlet />', {
+    imports: [Header, NotificationOutlet],
     providers: [
       provideRouter([{ path: '**', component: Page }]),
-      provideHttpClient(),
+      provideHttpClient(withInterceptors([errorInterceptor])),
       provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: 'api' },
     ],
@@ -53,13 +56,14 @@ describe('Header', () => {
       expect(greeting()).toBe('Hi Arthur, welcome!');
     });
 
-    it('leaves the count out when it could not be loaded', async () => {
+    it('only leaves the count out when it could not be loaded', async () => {
       const { countRequest, settle } = await openAt('/dashboard');
 
       countRequest.flush({}, { status: 500, statusText: 'Internal Server Error' });
       await settle();
 
       expect(greeting()).toBe('Hi Arthur, welcome!');
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
     });
 
     it('leaves the count out when the answer has no total', async () => {
