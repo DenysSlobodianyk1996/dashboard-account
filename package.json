@@ -4,10 +4,13 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:api": "tsx mock-api/start-server.ts",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "lint": "eslint . --max-warnings 0",
-    "test": "ng test"
+    "test": "npm run test:app && npm run test:api",
+    "test:app": "ng test --watch=false",
+    "test:api": "tsc -p mock-api/tsconfig.json && vitest run --config mock-api/vitest.config.mts"
   },
   "private": true,
   "packageManager": "npm@11.16.0",
@@ -33,15 +36,25 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.15",
+    "@types/json-server": "^0.14.8",
+    "@types/node": "^24.19.5",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "jsdom": "^28.0.0",
+    "json-server": "^0.17.4",
+    "msw": "^3.0.13",
     "prettier": "^3.8.1",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

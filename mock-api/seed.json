@@ -1,0 +1,2154 @@
+{
+  "accounts": [
+    {
+      "id": 102,
+      "name": "NAMEX Tech Solutions",
+      "status": "Active",
+      "segment": "Large Enterprise",
+      "owner": "Kate Johnson",
+      "accountNumber": "54127",
+      "existing": true,
+      "addressLine1": "1200 Innovation Way",
+      "addressLine2": "Austin, TX 78701",
+      "lob": "D&O Liability",
+      "broker": "Willis Towers",
+      "renewalDate": "2025-04-16",
+      "premium": 2300000,
+      "ratedPremium": 2800000,
+      "lossRatio": 32,
+      "lossRatioTarget": 45,
+      "appetite": "High",
+      "triageScore": 180,
+      "winnabilityScore": 86,
+      "winnabilityRating": "Very Strong",
+      "lifecycleStage": "Renew",
+      "premiumGrowth": {
+        "ratePercent": 9.1,
+        "actual": 2300000,
+        "target": 2600000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 66,
+        "topCompetitor": 84,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 64
+          },
+          {
+            "date": "2025-01-15",
+            "score": 71
+          },
+          {
+            "date": "2025-02-01",
+            "score": 69
+          },
+          {
+            "date": "2025-02-15",
+            "score": 76
+          },
+          {
+            "date": "2025-03-01",
+            "score": 77
+          },
+          {
+            "date": "2025-03-15",
+            "score": 71
+          },
+          {
+            "date": "2025-04-01",
+            "score": 82
+          },
+          {
+            "date": "2025-04-15",
+            "score": 82
+          },
+          {
+            "date": "2025-05-01",
+            "score": 86
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 24
+          },
+          {
+            "name": "Loss history",
+            "impact": 18
+          },
+          {
+            "name": "Industry growth",
+            "impact": 13
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 8
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -20
+          },
+          {
+            "name": "Total exposure",
+            "impact": -15
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -9
+          },
+          {
+            "name": "Market competition",
+            "impact": -4
+          }
+        ]
+      }
+    },
+    {
+      "id": 103,
+      "name": "Alliance Healthcare Systems",
+      "status": "Under Review",
+      "segment": "Mid-Market",
+      "owner": "Jane Doe",
+      "accountNumber": "54209",
+      "existing": true,
+      "addressLine1": "88 Wellness Parkway",
+      "addressLine2": "Chicago, IL 60611",
+      "lob": "Medical Malpractice",
+      "broker": "Aon Risk",
+      "renewalDate": "2025-06-30",
+      "premium": 1700000,
+      "ratedPremium": 1900000,
+      "lossRatio": 38,
+      "lossRatioTarget": 45,
+      "appetite": "Medium",
+      "triageScore": 165,
+      "winnabilityScore": 71,
+      "winnabilityRating": "Strong",
+      "lifecycleStage": "Quote",
+      "premiumGrowth": {
+        "ratePercent": 5.6,
+        "actual": 1700000,
+        "target": 1900000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Pending"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 64,
+        "topCompetitor": 79,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 49
+          },
+          {
+            "date": "2025-01-15",
+            "score": 56
+          },
+          {
+            "date": "2025-02-01",
+            "score": 54
+          },
+          {
+            "date": "2025-02-15",
+            "score": 61
+          },
+          {
+            "date": "2025-03-01",
+            "score": 62
+          },
+          {
+            "date": "2025-03-15",
+            "score": 56
+          },
+          {
+            "date": "2025-04-01",
+            "score": 67
+          },
+          {
+            "date": "2025-04-15",
+            "score": 67
+          },
+          {
+            "date": "2025-05-01",
+            "score": 71
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 20
+          },
+          {
+            "name": "Loss history",
+            "impact": 14
+          },
+          {
+            "name": "Industry growth",
+            "impact": 9
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 4
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -22
+          },
+          {
+            "name": "Total exposure",
+            "impact": -17
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -11
+          },
+          {
+            "name": "Market competition",
+            "impact": -6
+          }
+        ]
+      }
+    },
+    {
+      "id": 104,
+      "name": "Maritime Logistics Corp",
+      "status": "Active",
+      "segment": "Shipping/Logistics",
+      "owner": "Kate Johnson",
+      "accountNumber": "54383",
+      "existing": true,
+      "addressLine1": "425 Harbor Boulevard, Suite 300",
+      "addressLine2": "Seattle, WA 98104",
+      "lob": "Marine Cargo",
+      "broker": "Marsh McLennan",
+      "renewalDate": "2025-09-05",
+      "premium": 875000,
+      "ratedPremium": 920000,
+      "lossRatio": 25,
+      "lossRatioTarget": 42,
+      "appetite": "High",
+      "triageScore": 182,
+      "winnabilityScore": 82,
+      "winnabilityRating": "Very Strong",
+      "lifecycleStage": "Issue",
+      "premiumGrowth": {
+        "ratePercent": 12.4,
+        "actual": 123000000,
+        "target": 150000000
+      },
+      "attentionItems": [
+        {
+          "title": "Marine Survey Required",
+          "dateLabel": "Scheduled for",
+          "date": "2025-06-12",
+          "action": "Review details"
+        },
+        {
+          "title": "Loss Control Complete",
+          "dateLabel": "Last inspection",
+          "date": "2025-02-15",
+          "action": "View report"
+        },
+        {
+          "title": "Claims Review Required",
+          "openClaims": 3,
+          "claimsAmount": 245000,
+          "action": "View claims"
+        }
+      ],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 68,
+        "topCompetitor": 88,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 60
+          },
+          {
+            "date": "2025-01-15",
+            "score": 67
+          },
+          {
+            "date": "2025-02-01",
+            "score": 65
+          },
+          {
+            "date": "2025-02-15",
+            "score": 72
+          },
+          {
+            "date": "2025-03-01",
+            "score": 73
+          },
+          {
+            "date": "2025-03-15",
+            "score": 67
+          },
+          {
+            "date": "2025-04-01",
+            "score": 78
+          },
+          {
+            "date": "2025-04-15",
+            "score": 78
+          },
+          {
+            "date": "2025-05-01",
+            "score": 82
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 28
+          },
+          {
+            "name": "Loss history",
+            "impact": 22
+          },
+          {
+            "name": "Industry growth",
+            "impact": 16
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 11
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -24
+          },
+          {
+            "name": "Total exposure",
+            "impact": -18
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -13
+          },
+          {
+            "name": "Market competition",
+            "impact": -5
+          }
+        ]
+      }
+    },
+    {
+      "id": 105,
+      "name": "GreenField Energy Ltd",
+      "status": "Under Review",
+      "segment": "Energy Sector",
+      "owner": "Jane Doe",
+      "accountNumber": "54416",
+      "existing": true,
+      "addressLine1": "3100 Prairie Wind Road",
+      "addressLine2": "Denver, CO 80202",
+      "lob": "Environmental Liability",
+      "broker": "Aon Risk",
+      "renewalDate": "2025-07-22",
+      "premium": 1200000,
+      "ratedPremium": 1400000,
+      "lossRatio": 67,
+      "lossRatioTarget": 50,
+      "appetite": "Cautious",
+      "triageScore": 158,
+      "winnabilityScore": 54,
+      "winnabilityRating": "Medium",
+      "lifecycleStage": "Review",
+      "premiumGrowth": {
+        "ratePercent": 2.3,
+        "actual": 1200000,
+        "target": 1500000
+      },
+      "attentionItems": [
+        {
+          "title": "Loss Control Required",
+          "dateLabel": "Scheduled for",
+          "date": "2025-05-20",
+          "action": "Review details"
+        }
+      ],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Pending"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Pending"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 61,
+        "topCompetitor": 77,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 32
+          },
+          {
+            "date": "2025-01-15",
+            "score": 39
+          },
+          {
+            "date": "2025-02-01",
+            "score": 37
+          },
+          {
+            "date": "2025-02-15",
+            "score": 44
+          },
+          {
+            "date": "2025-03-01",
+            "score": 45
+          },
+          {
+            "date": "2025-03-15",
+            "score": 39
+          },
+          {
+            "date": "2025-04-01",
+            "score": 50
+          },
+          {
+            "date": "2025-04-15",
+            "score": 50
+          },
+          {
+            "date": "2025-05-01",
+            "score": 54
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 16
+          },
+          {
+            "name": "Loss history",
+            "impact": 10
+          },
+          {
+            "name": "Industry growth",
+            "impact": 5
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 3
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -24
+          },
+          {
+            "name": "Total exposure",
+            "impact": -19
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -13
+          },
+          {
+            "name": "Market competition",
+            "impact": -8
+          }
+        ]
+      }
+    },
+    {
+      "id": 101,
+      "name": "Acme GmbH",
+      "status": "Active",
+      "segment": "Mid-Market",
+      "owner": "Jane Doe",
+      "accountNumber": "54001",
+      "existing": true,
+      "addressLine1": "Lindenstrasse 12",
+      "addressLine2": "10969 Berlin",
+      "lob": "Property",
+      "broker": "Marsh McLennan",
+      "renewalDate": "2026-08-31",
+      "premium": 12500,
+      "ratedPremium": 14000,
+      "lossRatio": 29,
+      "lossRatioTarget": 40,
+      "appetite": "Medium",
+      "triageScore": 140,
+      "winnabilityScore": 74,
+      "winnabilityRating": "Strong",
+      "lifecycleStage": "Issue",
+      "premiumGrowth": {
+        "ratePercent": 4.2,
+        "actual": 12500,
+        "target": 15000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 65,
+        "topCompetitor": 80,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 52
+          },
+          {
+            "date": "2025-01-15",
+            "score": 59
+          },
+          {
+            "date": "2025-02-01",
+            "score": 57
+          },
+          {
+            "date": "2025-02-15",
+            "score": 64
+          },
+          {
+            "date": "2025-03-01",
+            "score": 65
+          },
+          {
+            "date": "2025-03-15",
+            "score": 59
+          },
+          {
+            "date": "2025-04-01",
+            "score": 70
+          },
+          {
+            "date": "2025-04-15",
+            "score": 70
+          },
+          {
+            "date": "2025-05-01",
+            "score": 74
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 22
+          },
+          {
+            "name": "Loss history",
+            "impact": 16
+          },
+          {
+            "name": "Industry growth",
+            "impact": 11
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 6
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -21
+          },
+          {
+            "name": "Total exposure",
+            "impact": -16
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -10
+          },
+          {
+            "name": "Market competition",
+            "impact": -5
+          }
+        ]
+      }
+    },
+    {
+      "id": 106,
+      "name": "NorthStar Financial Group",
+      "status": "Under Review",
+      "segment": "Large Enterprise",
+      "owner": "Kate Johnson",
+      "accountNumber": "54472",
+      "existing": true,
+      "addressLine1": "500 Meridian Plaza",
+      "addressLine2": "Boston, MA 02110",
+      "lob": "D&O Liability",
+      "broker": "Marsh McLennan",
+      "renewalDate": "2025-08-14",
+      "premium": 1450000,
+      "ratedPremium": 1600000,
+      "lossRatio": 44,
+      "lossRatioTarget": 45,
+      "appetite": "Medium",
+      "triageScore": 171,
+      "winnabilityScore": 69,
+      "winnabilityRating": "Strong",
+      "lifecycleStage": "Quote",
+      "premiumGrowth": {
+        "ratePercent": 6.8,
+        "actual": 1450000,
+        "target": 1700000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Pending"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 67,
+        "topCompetitor": 82,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 47
+          },
+          {
+            "date": "2025-01-15",
+            "score": 54
+          },
+          {
+            "date": "2025-02-01",
+            "score": 52
+          },
+          {
+            "date": "2025-02-15",
+            "score": 59
+          },
+          {
+            "date": "2025-03-01",
+            "score": 60
+          },
+          {
+            "date": "2025-03-15",
+            "score": 54
+          },
+          {
+            "date": "2025-04-01",
+            "score": 65
+          },
+          {
+            "date": "2025-04-15",
+            "score": 65
+          },
+          {
+            "date": "2025-05-01",
+            "score": 69
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 20
+          },
+          {
+            "name": "Loss history",
+            "impact": 14
+          },
+          {
+            "name": "Industry growth",
+            "impact": 9
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 4
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -22
+          },
+          {
+            "name": "Total exposure",
+            "impact": -17
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -11
+          },
+          {
+            "name": "Market competition",
+            "impact": -6
+          }
+        ]
+      }
+    },
+    {
+      "id": 107,
+      "name": "QuantumTech Industries",
+      "status": "Active",
+      "segment": "Mid-Market",
+      "owner": "Kate Johnson",
+      "accountNumber": "54518",
+      "existing": true,
+      "addressLine1": "27 Foundry Street",
+      "addressLine2": "San Jose, CA 95112",
+      "lob": "Product Liability",
+      "broker": "Willis Towers",
+      "renewalDate": "2025-10-01",
+      "premium": 640000,
+      "ratedPremium": 700000,
+      "lossRatio": 35,
+      "lossRatioTarget": 42,
+      "appetite": "High",
+      "triageScore": 150,
+      "winnabilityScore": 78,
+      "winnabilityRating": "Strong",
+      "lifecycleStage": "Issue",
+      "premiumGrowth": {
+        "ratePercent": 8.4,
+        "actual": 640000,
+        "target": 750000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 63,
+        "topCompetitor": 81,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 56
+          },
+          {
+            "date": "2025-01-15",
+            "score": 63
+          },
+          {
+            "date": "2025-02-01",
+            "score": 61
+          },
+          {
+            "date": "2025-02-15",
+            "score": 68
+          },
+          {
+            "date": "2025-03-01",
+            "score": 69
+          },
+          {
+            "date": "2025-03-15",
+            "score": 63
+          },
+          {
+            "date": "2025-04-01",
+            "score": 74
+          },
+          {
+            "date": "2025-04-15",
+            "score": 74
+          },
+          {
+            "date": "2025-05-01",
+            "score": 78
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 22
+          },
+          {
+            "name": "Loss history",
+            "impact": 16
+          },
+          {
+            "name": "Industry growth",
+            "impact": 11
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 6
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -21
+          },
+          {
+            "name": "Total exposure",
+            "impact": -16
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -10
+          },
+          {
+            "name": "Market competition",
+            "impact": -5
+          }
+        ]
+      }
+    },
+    {
+      "id": 108,
+      "name": "Real Estate Group, LLC",
+      "status": "Active",
+      "segment": "Real Estate",
+      "owner": "Jane Doe",
+      "accountNumber": "54560",
+      "existing": true,
+      "addressLine1": "740 Market Square",
+      "addressLine2": "Portland, OR 97204",
+      "lob": "Commercial Auto",
+      "broker": "Aon Risk",
+      "renewalDate": "2025-05-15",
+      "premium": 310000,
+      "ratedPremium": 335000,
+      "lossRatio": 41,
+      "lossRatioTarget": 45,
+      "appetite": "Medium",
+      "triageScore": 144,
+      "winnabilityScore": 66,
+      "winnabilityRating": "Strong",
+      "lifecycleStage": "Renew",
+      "premiumGrowth": {
+        "ratePercent": 3.1,
+        "actual": 310000,
+        "target": 360000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 62,
+        "topCompetitor": 76,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 44
+          },
+          {
+            "date": "2025-01-15",
+            "score": 51
+          },
+          {
+            "date": "2025-02-01",
+            "score": 49
+          },
+          {
+            "date": "2025-02-15",
+            "score": 56
+          },
+          {
+            "date": "2025-03-01",
+            "score": 57
+          },
+          {
+            "date": "2025-03-15",
+            "score": 51
+          },
+          {
+            "date": "2025-04-01",
+            "score": 62
+          },
+          {
+            "date": "2025-04-15",
+            "score": 62
+          },
+          {
+            "date": "2025-05-01",
+            "score": 66
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 20
+          },
+          {
+            "name": "Loss history",
+            "impact": 14
+          },
+          {
+            "name": "Industry growth",
+            "impact": 9
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 4
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -22
+          },
+          {
+            "name": "Total exposure",
+            "impact": -17
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -11
+          },
+          {
+            "name": "Market competition",
+            "impact": -6
+          }
+        ]
+      }
+    },
+    {
+      "id": 109,
+      "name": "Harborview Hospitality",
+      "status": "Active",
+      "segment": "Hospitality",
+      "owner": "Kate Johnson",
+      "accountNumber": "54603",
+      "existing": true,
+      "addressLine1": "19 Seaside Promenade",
+      "addressLine2": "San Diego, CA 92101",
+      "lob": "General Liability",
+      "broker": "Willis Towers",
+      "renewalDate": "2025-11-18",
+      "premium": 420000,
+      "ratedPremium": 465000,
+      "lossRatio": 52,
+      "lossRatioTarget": 48,
+      "appetite": "Medium",
+      "triageScore": 133,
+      "winnabilityScore": 58,
+      "winnabilityRating": "Medium",
+      "lifecycleStage": "Bind",
+      "premiumGrowth": {
+        "ratePercent": 1.9,
+        "actual": 420000,
+        "target": 500000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 60,
+        "topCompetitor": 75,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 36
+          },
+          {
+            "date": "2025-01-15",
+            "score": 43
+          },
+          {
+            "date": "2025-02-01",
+            "score": 41
+          },
+          {
+            "date": "2025-02-15",
+            "score": 48
+          },
+          {
+            "date": "2025-03-01",
+            "score": 49
+          },
+          {
+            "date": "2025-03-15",
+            "score": 43
+          },
+          {
+            "date": "2025-04-01",
+            "score": 54
+          },
+          {
+            "date": "2025-04-15",
+            "score": 54
+          },
+          {
+            "date": "2025-05-01",
+            "score": 58
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 18
+          },
+          {
+            "name": "Loss history",
+            "impact": 12
+          },
+          {
+            "name": "Industry growth",
+            "impact": 7
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 3
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -23
+          },
+          {
+            "name": "Total exposure",
+            "impact": -18
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -12
+          },
+          {
+            "name": "Market competition",
+            "impact": -7
+          }
+        ]
+      }
+    },
+    {
+      "id": 110,
+      "name": "Summit Construction Partners",
+      "status": "Under Review",
+      "segment": "Construction",
+      "owner": "Jane Doe",
+      "accountNumber": "54671",
+      "existing": true,
+      "addressLine1": "2250 Ridgeline Drive",
+      "addressLine2": "Salt Lake City, UT 84101",
+      "lob": "Workers Comp",
+      "broker": "Marsh McLennan",
+      "renewalDate": "2025-12-09",
+      "premium": 980000,
+      "ratedPremium": 1150000,
+      "lossRatio": 71,
+      "lossRatioTarget": 55,
+      "appetite": "Cautious",
+      "triageScore": 127,
+      "winnabilityScore": 42,
+      "winnabilityRating": "Weak",
+      "lifecycleStage": "Review",
+      "premiumGrowth": {
+        "ratePercent": -2.7,
+        "actual": 980000,
+        "target": 1200000
+      },
+      "attentionItems": [
+        {
+          "title": "Claims Review Required",
+          "openClaims": 5,
+          "claimsAmount": 412000,
+          "action": "View claims"
+        }
+      ],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Pending"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Pending"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 59,
+        "topCompetitor": 74,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 20
+          },
+          {
+            "date": "2025-01-15",
+            "score": 27
+          },
+          {
+            "date": "2025-02-01",
+            "score": 25
+          },
+          {
+            "date": "2025-02-15",
+            "score": 32
+          },
+          {
+            "date": "2025-03-01",
+            "score": 33
+          },
+          {
+            "date": "2025-03-15",
+            "score": 27
+          },
+          {
+            "date": "2025-04-01",
+            "score": 38
+          },
+          {
+            "date": "2025-04-15",
+            "score": 38
+          },
+          {
+            "date": "2025-05-01",
+            "score": 42
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 14
+          },
+          {
+            "name": "Loss history",
+            "impact": 8
+          },
+          {
+            "name": "Industry growth",
+            "impact": 3
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 3
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -25
+          },
+          {
+            "name": "Total exposure",
+            "impact": -20
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -14
+          },
+          {
+            "name": "Market competition",
+            "impact": -9
+          }
+        ]
+      }
+    },
+    {
+      "id": 111,
+      "name": "BlueRiver Foods",
+      "status": "Active",
+      "segment": "Food & Beverage",
+      "owner": "Kate Johnson",
+      "accountNumber": "54729",
+      "existing": true,
+      "addressLine1": "66 Orchard Lane",
+      "addressLine2": "Minneapolis, MN 55401",
+      "lob": "Product Liability",
+      "broker": "Aon Risk",
+      "renewalDate": "2026-01-20",
+      "premium": 560000,
+      "ratedPremium": 590000,
+      "lossRatio": 30,
+      "lossRatioTarget": 42,
+      "appetite": "High",
+      "triageScore": 148,
+      "winnabilityScore": 80,
+      "winnabilityRating": "Very Strong",
+      "lifecycleStage": "Issue",
+      "premiumGrowth": {
+        "ratePercent": 7.5,
+        "actual": 560000,
+        "target": 650000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Passed"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Passed"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Passed"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Passed"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 64,
+        "topCompetitor": 83,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 58
+          },
+          {
+            "date": "2025-01-15",
+            "score": 65
+          },
+          {
+            "date": "2025-02-01",
+            "score": 63
+          },
+          {
+            "date": "2025-02-15",
+            "score": 70
+          },
+          {
+            "date": "2025-03-01",
+            "score": 71
+          },
+          {
+            "date": "2025-03-15",
+            "score": 65
+          },
+          {
+            "date": "2025-04-01",
+            "score": 76
+          },
+          {
+            "date": "2025-04-15",
+            "score": 76
+          },
+          {
+            "date": "2025-05-01",
+            "score": 80
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 22
+          },
+          {
+            "name": "Loss history",
+            "impact": 16
+          },
+          {
+            "name": "Industry growth",
+            "impact": 11
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 6
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -21
+          },
+          {
+            "name": "Total exposure",
+            "impact": -16
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -10
+          },
+          {
+            "name": "Market competition",
+            "impact": -5
+          }
+        ]
+      }
+    },
+    {
+      "id": 112,
+      "name": "Atlas Freight Services",
+      "status": "Under Review",
+      "segment": "Shipping/Logistics",
+      "owner": "Kate Johnson",
+      "accountNumber": "54790",
+      "existing": false,
+      "addressLine1": "905 Terminal Avenue",
+      "addressLine2": "Houston, TX 77002",
+      "lob": "Marine Cargo",
+      "broker": "Marsh McLennan",
+      "renewalDate": "2026-02-27",
+      "premium": 730000,
+      "ratedPremium": 810000,
+      "lossRatio": 48,
+      "lossRatioTarget": 42,
+      "appetite": "Medium",
+      "triageScore": 139,
+      "winnabilityScore": 61,
+      "winnabilityRating": "Medium",
+      "lifecycleStage": "Submitted",
+      "premiumGrowth": {
+        "ratePercent": 0,
+        "actual": 730000,
+        "target": 900000
+      },
+      "attentionItems": [],
+      "complianceChecks": [
+        {
+          "name": "KYC verification",
+          "status": "Pending"
+        },
+        {
+          "name": "Required documentation",
+          "status": "Pending"
+        },
+        {
+          "name": "Regulatory approval",
+          "status": "Pending"
+        },
+        {
+          "name": "Financial verification",
+          "status": "Pending"
+        }
+      ],
+      "winnability": {
+        "marketAverage": 68,
+        "topCompetitor": 85,
+        "trend": [
+          {
+            "date": "2025-01-01",
+            "score": 39
+          },
+          {
+            "date": "2025-01-15",
+            "score": 46
+          },
+          {
+            "date": "2025-02-01",
+            "score": 44
+          },
+          {
+            "date": "2025-02-15",
+            "score": 51
+          },
+          {
+            "date": "2025-03-01",
+            "score": 52
+          },
+          {
+            "date": "2025-03-15",
+            "score": 46
+          },
+          {
+            "date": "2025-04-01",
+            "score": 57
+          },
+          {
+            "date": "2025-04-15",
+            "score": 57
+          },
+          {
+            "date": "2025-05-01",
+            "score": 61
+          }
+        ],
+        "factors": [
+          {
+            "name": "Broker relationship",
+            "impact": 18
+          },
+          {
+            "name": "Loss history",
+            "impact": 12
+          },
+          {
+            "name": "Industry growth",
+            "impact": 7
+          },
+          {
+            "name": "Multiline opportunity",
+            "impact": 3
+          },
+          {
+            "name": "Premium pricing",
+            "impact": -23
+          },
+          {
+            "name": "Total exposure",
+            "impact": -18
+          },
+          {
+            "name": "Loss ratio trend",
+            "impact": -12
+          },
+          {
+            "name": "Market competition",
+            "impact": -7
+          }
+        ]
+      }
+    }
+  ],
+  "policies": [
+    {
+      "id": 5001,
+      "accountId": 101,
+      "policyNo": "PL-2025-0001",
+      "lob": "Property",
+      "premium": 12500,
+      "status": "Active",
+      "effective": "2025-09-01",
+      "expiration": "2026-08-31",
+      "expiringTechnicalPremium": 11800,
+      "expiringPremium": 12000,
+      "renewalToTechnicalPremium": 12200,
+      "renewalTechnicalPremium": 12400,
+      "lossRatio": 29
+    },
+    {
+      "id": 5002,
+      "accountId": 104,
+      "policyNo": "17030212",
+      "lob": "Marine Cargo",
+      "premium": 625000,
+      "status": "Active",
+      "effective": "2026-06-30",
+      "expiration": "2027-06-30",
+      "expiringTechnicalPremium": 587500,
+      "expiringPremium": 605000,
+      "renewalToTechnicalPremium": 610000,
+      "renewalTechnicalPremium": 620000,
+      "lossRatio": 22
+    },
+    {
+      "id": 5003,
+      "accountId": 104,
+      "policyNo": "4631092",
+      "lob": "General Liability",
+      "premium": 175000,
+      "status": "Active",
+      "effective": "2026-06-30",
+      "expiration": "2027-06-30",
+      "expiringTechnicalPremium": 160000,
+      "expiringPremium": 165000,
+      "renewalToTechnicalPremium": 170000,
+      "renewalTechnicalPremium": 172500,
+      "lossRatio": 55
+    },
+    {
+      "id": 5004,
+      "accountId": 104,
+      "policyNo": "9182371",
+      "lob": "Workers Comp",
+      "premium": 75000,
+      "status": "Pending",
+      "effective": null,
+      "expiration": null,
+      "expiringTechnicalPremium": 0,
+      "expiringPremium": 0,
+      "renewalToTechnicalPremium": 73500,
+      "renewalTechnicalPremium": 75000,
+      "lossRatio": null
+    },
+    {
+      "id": 5005,
+      "accountId": 104,
+      "policyNo": null,
+      "lob": "Property",
+      "premium": 64830,
+      "status": "Pending",
+      "effective": null,
+      "expiration": null,
+      "expiringTechnicalPremium": 0,
+      "expiringPremium": 0,
+      "renewalToTechnicalPremium": null,
+      "renewalTechnicalPremium": null,
+      "lossRatio": null
+    },
+    {
+      "id": 5006,
+      "accountId": 104,
+      "policyNo": "5274936",
+      "lob": "Umbrella",
+      "premium": 275000,
+      "status": "Active",
+      "effective": "2026-03-13",
+      "expiration": "2027-03-13",
+      "expiringTechnicalPremium": 245000,
+      "expiringPremium": 250000,
+      "renewalToTechnicalPremium": 267500,
+      "renewalTechnicalPremium": 270000,
+      "lossRatio": 78
+    },
+    {
+      "id": 5007,
+      "accountId": 102,
+      "policyNo": "PL-2024-0007",
+      "lob": "D&O Liability",
+      "premium": 2300000,
+      "status": "Active",
+      "effective": "2024-04-16",
+      "expiration": "2025-04-16",
+      "expiringTechnicalPremium": 2180000,
+      "expiringPremium": 2185000,
+      "renewalToTechnicalPremium": 2290000,
+      "renewalTechnicalPremium": 2295000,
+      "lossRatio": 32
+    },
+    {
+      "id": 5008,
+      "accountId": 103,
+      "policyNo": "PL-2024-0008",
+      "lob": "Medical Malpractice",
+      "premium": 1700000,
+      "status": "Active",
+      "effective": "2024-06-30",
+      "expiration": "2025-06-30",
+      "expiringTechnicalPremium": 1610000,
+      "expiringPremium": 1615000,
+      "renewalToTechnicalPremium": 1690000,
+      "renewalTechnicalPremium": 1695000,
+      "lossRatio": 38
+    },
+    {
+      "id": 5009,
+      "accountId": 105,
+      "policyNo": "PL-2024-0009",
+      "lob": "Environmental Liability",
+      "premium": 1200000,
+      "status": "Active",
+      "effective": "2024-07-22",
+      "expiration": "2025-07-22",
+      "expiringTechnicalPremium": 1135000,
+      "expiringPremium": 1140000,
+      "renewalToTechnicalPremium": 1190000,
+      "renewalTechnicalPremium": 1195000,
+      "lossRatio": 67
+    },
+    {
+      "id": 5010,
+      "accountId": 106,
+      "policyNo": "PL-2024-0010",
+      "lob": "D&O Liability",
+      "premium": 1450000,
+      "status": "Active",
+      "effective": "2024-08-14",
+      "expiration": "2025-08-14",
+      "expiringTechnicalPremium": 1373000,
+      "expiringPremium": 1378000,
+      "renewalToTechnicalPremium": 1440000,
+      "renewalTechnicalPremium": 1445000,
+      "lossRatio": 44
+    },
+    {
+      "id": 5011,
+      "accountId": 107,
+      "policyNo": "PL-2024-0011",
+      "lob": "Product Liability",
+      "premium": 640000,
+      "status": "Active",
+      "effective": "2024-10-01",
+      "expiration": "2025-10-01",
+      "expiringTechnicalPremium": 603000,
+      "expiringPremium": 608000,
+      "renewalToTechnicalPremium": 630000,
+      "renewalTechnicalPremium": 635000,
+      "lossRatio": 35
+    },
+    {
+      "id": 5012,
+      "accountId": 108,
+      "policyNo": "PL-2024-0012",
+      "lob": "Commercial Auto",
+      "premium": 310000,
+      "status": "Active",
+      "effective": "2024-05-15",
+      "expiration": "2025-05-15",
+      "expiringTechnicalPremium": 289000,
+      "expiringPremium": 294000,
+      "renewalToTechnicalPremium": 300000,
+      "renewalTechnicalPremium": 305000,
+      "lossRatio": 41
+    },
+    {
+      "id": 5013,
+      "accountId": 109,
+      "policyNo": "PL-2024-0013",
+      "lob": "General Liability",
+      "premium": 420000,
+      "status": "Active",
+      "effective": "2024-11-18",
+      "expiration": "2025-11-18",
+      "expiringTechnicalPremium": 394000,
+      "expiringPremium": 399000,
+      "renewalToTechnicalPremium": 410000,
+      "renewalTechnicalPremium": 415000,
+      "lossRatio": 52
+    },
+    {
+      "id": 5014,
+      "accountId": 110,
+      "policyNo": "PL-2024-0014",
+      "lob": "Workers Comp",
+      "premium": 980000,
+      "status": "Active",
+      "effective": "2024-12-09",
+      "expiration": "2025-12-09",
+      "expiringTechnicalPremium": 926000,
+      "expiringPremium": 931000,
+      "renewalToTechnicalPremium": 970000,
+      "renewalTechnicalPremium": 975000,
+      "lossRatio": 71
+    },
+    {
+      "id": 5015,
+      "accountId": 111,
+      "policyNo": "PL-2025-0015",
+      "lob": "Product Liability",
+      "premium": 560000,
+      "status": "Active",
+      "effective": "2025-01-20",
+      "expiration": "2026-01-20",
+      "expiringTechnicalPremium": 527000,
+      "expiringPremium": 532000,
+      "renewalToTechnicalPremium": 550000,
+      "renewalTechnicalPremium": 555000,
+      "lossRatio": 30
+    },
+    {
+      "id": 5016,
+      "accountId": 112,
+      "policyNo": "PL-2025-0016",
+      "lob": "Marine Cargo",
+      "premium": 730000,
+      "status": "Pending",
+      "effective": "2025-02-27",
+      "expiration": "2026-02-27",
+      "expiringTechnicalPremium": 689000,
+      "expiringPremium": 694000,
+      "renewalToTechnicalPremium": 720000,
+      "renewalTechnicalPremium": 725000,
+      "lossRatio": null
+    }
+  ],
+  "workQueue": [
+    {
+      "id": 2,
+      "type": "Underwriter Referral",
+      "priority": "High",
+      "account": "NAMEX Tech Solutions",
+      "due": "2025-04-30",
+      "accountId": 102,
+      "lob": "Cyber Liability",
+      "originator": "Sam Masters",
+      "assignee": "Arthur",
+      "status": "New",
+      "created": "2025-04-16"
+    },
+    {
+      "id": 3,
+      "type": "Underwriter Referral",
+      "priority": "High",
+      "account": "Maritime Logistics Corp",
+      "due": "2025-05-04",
+      "accountId": 104,
+      "lob": "Marine Cargo",
+      "originator": "Annalise Willis",
+      "assignee": "Arthur",
+      "status": "New",
+      "created": "2025-04-20"
+    },
+    {
+      "id": 4,
+      "type": "Loss Control Request",
+      "priority": "Medium",
+      "account": "GreenField Energy Ltd",
+      "due": "2025-05-07",
+      "accountId": 105,
+      "lob": "Environmental Liability",
+      "originator": "Patrick Devenport",
+      "assignee": "Arthur",
+      "status": "New",
+      "created": "2025-04-16"
+    },
+    {
+      "id": 5,
+      "type": "Underwriter Referral",
+      "priority": "High",
+      "account": "NorthStar Financial Group",
+      "due": "2025-05-06",
+      "accountId": 106,
+      "lob": "D&O Liability",
+      "originator": "Ana Killian",
+      "assignee": "Arthur",
+      "status": "Pending Review",
+      "created": "2025-04-22"
+    },
+    {
+      "id": 6,
+      "type": "Email",
+      "priority": "Low",
+      "account": "Alliance Healthcare Systems",
+      "due": "2025-05-12",
+      "accountId": 103,
+      "lob": "Medical Malpractice",
+      "originator": "Ana Killian",
+      "assignee": "Arthur",
+      "status": "Completed",
+      "created": "2025-04-28"
+    },
+    {
+      "id": 7,
+      "type": "Email",
+      "priority": "Low",
+      "account": "QuantumTech Industries",
+      "due": "2025-05-02",
+      "accountId": 107,
+      "lob": "Product Liability",
+      "originator": "Arthur",
+      "assignee": "Arthur",
+      "status": "Completed",
+      "created": "2025-04-20"
+    },
+    {
+      "id": 1,
+      "type": "Submission Review",
+      "priority": "High",
+      "account": "Acme GmbH",
+      "due": "2025-09-10",
+      "accountId": 101,
+      "lob": "Property",
+      "originator": "Sam Masters",
+      "assignee": "Arthur",
+      "status": "Pending Review",
+      "created": "2025-04-29"
+    },
+    {
+      "id": 8,
+      "type": "Submission Review",
+      "priority": "Medium",
+      "account": "Atlas Freight Services",
+      "due": "2025-05-15",
+      "accountId": 112,
+      "lob": "Marine Cargo",
+      "originator": "Annalise Willis",
+      "assignee": "Arthur",
+      "status": "Pending Review",
+      "created": "2025-04-30"
+    },
+    {
+      "id": 9,
+      "type": "Loss Control Request",
+      "priority": "High",
+      "account": "Summit Construction Partners",
+      "due": "2025-05-16",
+      "accountId": 110,
+      "lob": "Workers Comp",
+      "originator": "Patrick Devenport",
+      "assignee": "Arthur",
+      "status": "Pending Review",
+      "created": "2025-05-01"
+    },
+    {
+      "id": 10,
+      "type": "Email",
+      "priority": "Medium",
+      "account": "Real Estate Group, LLC",
+      "due": "2025-05-14",
+      "accountId": 108,
+      "lob": "Commercial Auto",
+      "originator": "Ana Killian",
+      "assignee": "Arthur",
+      "status": "Pending Review",
+      "created": "2025-05-02"
+    },
+    {
+      "id": 11,
+      "type": "Submission Review",
+      "priority": "Low",
+      "account": "Harborview Hospitality",
+      "due": "2025-05-19",
+      "accountId": 109,
+      "lob": "General Liability",
+      "originator": "Sam Masters",
+      "assignee": "Arthur",
+      "status": "New",
+      "created": "2025-05-05"
+    },
+    {
+      "id": 12,
+      "type": "Email",
+      "priority": "Low",
+      "account": "BlueRiver Foods",
+      "due": "2025-05-20",
+      "accountId": 111,
+      "lob": "Product Liability",
+      "originator": "Annalise Willis",
+      "assignee": "Arthur",
+      "status": "New",
+      "created": "2025-05-06"
+    },
+    {
+      "id": 13,
+      "type": "Submission Review",
+      "priority": "Medium",
+      "account": "QuantumTech Industries",
+      "due": "2025-05-21",
+      "accountId": 107,
+      "lob": "Product Liability",
+      "originator": "Patrick Devenport",
+      "assignee": "Kate Johnson",
+      "status": "Pending Review",
+      "created": "2025-05-06"
+    },
+    {
+      "id": 14,
+      "type": "Loss Control Request",
+      "priority": "Medium",
+      "account": "Harborview Hospitality",
+      "due": "2025-05-22",
+      "accountId": 109,
+      "lob": "General Liability",
+      "originator": "Ana Killian",
+      "assignee": "Kate Johnson",
+      "status": "Pending Review",
+      "created": "2025-05-07"
+    },
+    {
+      "id": 15,
+      "type": "Submission Review",
+      "priority": "Low",
+      "account": "Alliance Healthcare Systems",
+      "due": "2025-05-23",
+      "accountId": 103,
+      "lob": "Medical Malpractice",
+      "originator": "Sam Masters",
+      "assignee": "Jane Doe",
+      "status": "Pending Review",
+      "created": "2025-05-08"
+    }
+  ],
+  "news": [
+    {
+      "id": 2,
+      "title": "Rate hardening in Cyber market: +15% YoY",
+      "source": "Underwriting Daily",
+      "publishedAt": "2025-09-03T09:00:00Z",
+      "impact": "High"
+    },
+    {
+      "id": 3,
+      "title": "New capacity entering Marine market",
+      "source": "Marine Market Review",
+      "publishedAt": "2025-09-02T13:30:00Z",
+      "impact": "Medium"
+    },
+    {
+      "id": 4,
+      "title": "Environmental regulatory changes in CA",
+      "source": "Regulation Monitor",
+      "publishedAt": "2025-09-01T08:15:00Z",
+      "impact": "Information"
+    },
+    {
+      "id": 1,
+      "title": "Reinsurance rates trend up",
+      "source": "MarketWatch",
+      "publishedAt": "2025-08-31T10:00:00Z",
+      "impact": "Medium"
+    }
+  ],
+  "portfolioGoals": [
+    {
+      "id": 1,
+      "name": "Portfolio loss ratio",
+      "unit": "percent",
+      "value": 48.2,
+      "targetFrom": null,
+      "targetTo": 55
+    },
+    {
+      "id": 2,
+      "name": "Renewal retention",
+      "unit": "percent",
+      "value": 88,
+      "targetFrom": 85,
+      "targetTo": 90
+    },
+    {
+      "id": 3,
+      "name": "New business target",
+      "unit": "usd",
+      "value": 8100000,
+      "targetFrom": 12000000,
+      "targetTo": null
+    },
+    {
+      "id": 4,
+      "name": "Annual GWP target",
+      "unit": "usd",
+      "value": 28400000,
+      "targetFrom": 42000000,
+      "targetTo": null
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "accountId": 104,
+      "subject": "Policy Renewal - Auto Insurance 5/15/25",
+      "sender": "Michael Roberts",
+      "sentAt": "2025-04-05T14:20:00Z",
+      "status": "New",
+      "body": "Hello Arthur, I’m reaching out regarding the upcoming auto policy renewal for Real Estate Group, LLC. The current policy expires on 6/30/2024. Would you like to review coverage options before proceeding with the renewal? I’ve attached the current policy details and premium breakdown for your reference.",
+      "attachments": [
+        {
+          "name": "Current policy.pdf",
+          "sizeKb": 842
+        },
+        {
+          "name": "Premium breakdown.xlsx",
+          "sizeKb": 96
+        },
+        {
+          "name": "Vehicle schedule.pdf",
+          "sizeKb": 310
+        }
+      ],
+      "replies": []
+    },
+    {
+      "id": 2,
+      "accountId": 104,
+      "subject": "New Quote Request - Workers Comp Insurance",
+      "sender": "Sarah Chen",
+      "sentAt": "2025-04-05T09:45:00Z",
+      "status": "New",
+      "body": "Hi Arthur, Real Estate Group has expressed interest in adding workers compensation coverage to their insurance portfolio. I’ve completed the initial risk assessment based on their payroll and claims records. Please let me know if you need anything else to prepare a quote.",
+      "attachments": [
+        {
+          "name": "Risk assessment.pdf",
+          "sizeKb": 518
+        },
+        {
+          "name": "Payroll summary.xlsx",
+          "sizeKb": 74
+        },
+        {
+          "name": "Claims records.pdf",
+          "sizeKb": 265
+        }
+      ],
+      "replies": []
+    },
+    {
+      "id": 3,
+      "accountId": 104,
+      "subject": "Fwd: New Submission - BPM Real Estate - EFF 4/1/24",
+      "sender": "Joshua Dunmire",
+      "sentAt": "2025-03-25T16:05:00Z",
+      "status": "Responded",
+      "body": "Arthur, attached please find our submission for the above mentioned applicant. We have worked with them for several years and would welcome your terms.",
+      "attachments": [],
+      "replies": [
+        {
+          "author": "Arthur",
+          "sentAt": "2025-03-26T10:30:00Z",
+          "body": "Thank you, Joshua. I will review the submission and come back to you this week."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "accountId": 104,
+      "subject": "New Business: BPM Real Estate Group, LLC",
+      "sender": "Isabel Kreller",
+      "sentAt": "2025-02-28T11:15:00Z",
+      "status": "Read",
+      "body": "Hello Arthur, I am pleased to present you with a submission on this client’s upcoming renewal. The application, property schedule and loss runs are attached.",
+      "attachments": [
+        {
+          "name": "Application.pdf",
+          "sizeKb": 430
+        },
+        {
+          "name": "Property schedule.xlsx",
+          "sizeKb": 128
+        },
+        {
+          "name": "Loss runs.pdf",
+          "sizeKb": 690
+        },
+        {
+          "name": "Financial statement.pdf",
+          "sizeKb": 356
+        },
+        {
+          "name": "Cover letter.pdf",
+          "sizeKb": 82
+        }
+      ],
+      "replies": []
+    },
+    {
+      "id": 5,
+      "accountId": 101,
+      "subject": "Property policy documents",
+      "sender": "Michael Roberts",
+      "sentAt": "2025-08-29T08:30:00Z",
+      "status": "New",
+      "body": "Hello Arthur, the signed property policy documents for Acme GmbH are attached. Please confirm that everything is in order.",
+      "attachments": [
+        {
+          "name": "Signed policy.pdf",
+          "sizeKb": 612
+        }
+      ],
+      "replies": []
+    }
+  ],
+  "recommendations": [
+    {
+      "id": 1,
+      "accountId": 104,
+      "title": "Offer 5% premium discount in exchange for 3-year commitment",
+      "description": "Historical win rate increases 24% with multi-year commitments. Current pricing is 12% above market average. This approach would strengthen retention while maintaining adequate profitability.",
+      "applied": false
+    },
+    {
+      "id": 2,
+      "accountId": 104,
+      "title": "Propose risk control services for cargo handling procedures",
+      "description": "Can potentially reduce loss ratio by 15–20% based on similar maritime accounts in your portfolio. Specific focus on loading/unloading operations would address the most frequent claim scenarios.",
+      "applied": false
+    },
+    {
+      "id": 3,
+      "accountId": 101,
+      "title": "Offer general liability together with the property policy",
+      "description": "The account holds one line of business. Accounts with two or more lines renew more often.",
+      "applied": false
+    }
+  ]
+}
