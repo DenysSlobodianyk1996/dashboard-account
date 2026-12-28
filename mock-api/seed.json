@@ -1986,7 +1986,15 @@
       "unit": "percent",
       "value": 48.2,
       "targetFrom": null,
-      "targetTo": 55
+      "targetTo": 55,
+      "bar": {
+        "from": 0,
+        "ranges": [
+          { "to": 55, "colour": "green" },
+          { "to": 70, "colour": "yellow" },
+          { "to": 100, "colour": "red" }
+        ]
+      }
     },
     {
       "id": 2,
@@ -1994,7 +2002,16 @@
       "unit": "percent",
       "value": 88,
       "targetFrom": 85,
-      "targetTo": 90
+      "targetTo": 90,
+      "bar": {
+        "from": 65,
+        "ranges": [
+          { "to": 71.3, "colour": "red" },
+          { "to": 85, "colour": "yellow" },
+          { "to": 90, "colour": "green" },
+          { "to": 100, "colour": "yellow" }
+        ]
+      }
     },
     {
       "id": 3,
