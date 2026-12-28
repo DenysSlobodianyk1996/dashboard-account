@@ -21,6 +21,11 @@ const seed: Database = {
     { id: 3, title: 'Newest', publishedAt: '2025-09-03T09:00:00Z' },
     { id: 4, title: 'Third', publishedAt: '2025-09-02T08:15:00Z' },
   ],
+  recommendations: [
+    { id: 31, accountId: 2, title: 'Offer a discount', applied: false },
+    { id: 32, accountId: 3, title: 'Offer risk control', applied: false },
+    { id: 33, accountId: 2, title: 'Add a line', applied: true },
+  ],
   workQueue: [
     { id: 21, assignee: 'Arthur', type: 'Email', status: 'New' },
     { id: 22, assignee: 'Jane Doe', type: 'Underwriter Referral', status: 'Pending Review' },
@@ -181,6 +186,19 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await list(`/workQueue?${filter}&_page=2&_limit=${size}`)).toEqual({
         status: 200,
         ...expected,
+      });
+    });
+
+    it.each([
+      ['policies', 2, [11, 12]],
+      ['recommendations', 2, [31, 33]],
+      ['policies', 1, []],
+      ['recommendations', 1, []],
+    ])('returns only the %s of account %i', async (collection, accountId, ids) => {
+      expect(await list(`/${collection}?accountId=${accountId}`)).toEqual({
+        status: 200,
+        total: String(ids.length),
+        ids,
       });
     });
 

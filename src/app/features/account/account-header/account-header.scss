@@ -1,0 +1,95 @@
+nav {
+  margin-bottom: var(--space-24);
+
+  a:not(:hover) {
+    color: inherit;
+  }
+}
+
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The text after the slash is for screen readers, which should not read the separator.
+li + li::before {
+  content: '\a0//\a0' / '';
+}
+
+[aria-current] {
+  color: var(--color-link);
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  align-items: center;
+}
+
+.identity,
+app-needs-attention {
+  flex: 1 1 640px;
+  min-width: 0;
+}
+
+.identity {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.logo {
+  flex-shrink: 0;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--color-navy), var(--color-navy-dark));
+  font-size: var(--font-size-section-title);
+}
+
+.text {
+  min-width: 0;
+}
+
+h1 {
+  margin-bottom: 6px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+}
+
+address {
+  font-style: normal;
+}
+
+dl > div {
+  padding-left: var(--space-12);
+  border-left: 1px solid var(--color-line);
+}
+
+dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-badge);
+  text-transform: uppercase;
+}
+
+dd {
+  margin: 0;
+}

@@ -4,12 +4,14 @@ import { RouterLink } from '@angular/router';
 
 import { Notifications } from '../../../core/notifications/notifications';
 import { AccountSearch } from '../../../core/search/account-search';
+import type { AccountStatus } from '../../../shared/account/account-summary';
 import { injectAddressState } from '../../../shared/address/address-state';
 import { formatShortMoney } from '../../../shared/format/short-money';
 import { LoadState } from '../../../shared/load/load-state';
 import { lastPage } from '../../../shared/paging/page';
 import { Paging } from '../../../shared/paging/paging';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
+import { WinnabilityDots } from '../../../shared/winnability-dots/winnability-dots';
 import { AccountMenu } from '../account-menu/account-menu';
 import { DashboardStore } from '../dashboard-store';
 import { AccountFilterMenu } from './account-filter-menu';
@@ -26,7 +28,7 @@ import {
   NO_FILTERS,
   STATUS_LABELS,
 } from './my-accounts-options';
-import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
+import { MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
 
 @Component({
   selector: 'app-my-accounts',
@@ -41,6 +43,7 @@ import { AccountSummary, MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
     Paging,
     RouterLink,
     StatePanel,
+    WinnabilityDots,
   ],
   templateUrl: './my-accounts.html',
   styleUrl: './my-accounts.scss',
@@ -81,17 +84,9 @@ export class MyAccounts {
   });
 
   protected readonly pageSize = MY_ACCOUNTS_PAGE_SIZE;
-  protected readonly statuses: Record<AccountSummary['status'], { label: string; color: string }> =
-    {
-      Active: { label: STATUS_LABELS['Active'], color: 'status-green' },
-      'Under Review': { label: STATUS_LABELS['Under Review'], color: 'status-blue' },
-    };
-  /** One entry per dot, true for a filled one. */
-  protected readonly winnabilityDots: Record<AccountSummary['winnabilityRating'], boolean[]> = {
-    'Very Strong': [true, true, true, true],
-    Strong: [true, true, true, false],
-    Medium: [true, true, false, false],
-    Weak: [true, false, false, false],
+  protected readonly statuses: Record<AccountStatus, { label: string; color: string }> = {
+    Active: { label: STATUS_LABELS['Active'], color: 'status-green' },
+    'Under Review': { label: STATUS_LABELS['Under Review'], color: 'status-blue' },
   };
   protected readonly formatShortMoney = formatShortMoney;
   protected readonly lossRatioColour = lossRatioColour;

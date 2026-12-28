@@ -16,10 +16,11 @@ import { routes } from './app.routes';
 import { DemoApi, IN_BROWSER_API_LOADER } from './core/api/demo-api';
 import { RoleStore } from './core/role/role-store';
 import { RELOAD_PAGE } from './core/routing/reload-page';
+import { atlas } from './features/account/testing/accounts';
 
 type Answer = (request: TestRequest) => void;
 
-const acme: Answer = (request) => request.flush({ id: 101, name: 'Acme GmbH' });
+const acme: Answer = (request) => request.flush({ ...atlas, id: 101, name: 'Acme GmbH' });
 const missing: Answer = (request) => request.flush({}, { status: 404, statusText: 'Not Found' });
 const broken: Answer = (request) =>
   request.flush({}, { status: 500, statusText: 'Internal Server Error' });
@@ -59,7 +60,16 @@ async function goTo(url: string, answer?: Answer) {
   const opened = TestBed.inject(Router).navigateByUrl(url);
   if (answer) await answerAccount(answer);
   await opened;
+  answerAccountBlocks();
   await TestBed.inject(ApplicationRef).whenStable();
+}
+
+/** Leaves the blocks of the account page empty, when it is open. Their own tests cover their data. */
+function answerAccountBlocks() {
+  TestBed.inject(ApplicationRef).tick();
+  TestBed.inject(HttpTestingController)
+    .match(({ params }) => params.has('accountId'))
+    .forEach((request) => request.flush([]));
 }
 
 async function answerAccount(answer: Answer) {
@@ -182,7 +192,7 @@ describe('routes', () => {
 
       expect(currentAddress()).toBe('/accounts/101');
       expect(screen.getByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
-      expect(screen.getByRole('status')).toHaveTextContent('You have read-only access');
+      expect(screen.getByText('You have read-only access')).toBeVisible();
     });
 
     it.each(addresses)('does the same when the role changes to Viewer on %s', async (url) => {
@@ -193,6 +203,7 @@ describe('routes', () => {
 
       await vi.waitFor(() => expect(currentAddress()).toBe('/accounts/101'));
       expect(await screen.findByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+      answerAccountBlocks();
       expect(screen.getAllByText('You have read-only access')).toHaveLength(1);
     });
 
@@ -203,7 +214,7 @@ describe('routes', () => {
       await settle();
 
       expect(currentAddress()).toBe('/accounts/101');
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      expect(screen.queryByText('You have read-only access')).not.toBeInTheDocument();
     });
 
     it('shows the not found page at an incomplete policy address', async () => {
@@ -270,6 +281,7 @@ describe('routes', () => {
       answerOpenTaskCount();
 
       expect(await screen.findByRole('heading', { level: 1, name: 'Acme GmbH' })).toBeVisible();
+      answerAccountBlocks();
       expect(screen.getByRole('banner')).toHaveTextContent('12 open tasks');
       expect(screen.queryByText('The demo data could not start')).not.toBeInTheDocument();
     });

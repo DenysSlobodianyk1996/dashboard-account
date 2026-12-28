@@ -151,11 +151,7 @@
                   </td>
                   <td>
                     <span class="winnability">
-                      <span class="dots" aria-hidden="true">
-                        @for (filled of winnabilityDots[account.winnabilityRating]; track $index) {
-                          <span class="dot" [class.filled]="filled"></span>
-                        }
-                      </span>
+                      <app-winnability-dots [rating]="account.winnabilityRating" />
                       {{ account.winnabilityRating }}
                     </span>
                   </td>

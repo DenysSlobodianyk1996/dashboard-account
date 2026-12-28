@@ -5,29 +5,11 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { filter, forkJoin, map, Observable, of, pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
+import type { AccountSummary } from '../../../shared/account/account-summary';
 import { keepLoaded, type Load, toLoad } from '../../../shared/load/load';
 import { fetchPage, type ListFilter, type ListSort, type Page } from '../../../shared/paging/page';
 import { type MyAccountsView, writeMyAccountsView } from './my-accounts-address';
-import type { AccountAppetite, AccountGrouping, AccountStatus } from './my-accounts-options';
-
-/** The fields of an account that the table shows. */
-export interface AccountSummary {
-  id: number;
-  name: string;
-  segment: string;
-  lob: string;
-  broker: string;
-  /** Such as "2025-04-16". */
-  renewalDate: string;
-  premium: number;
-  ratedPremium: number;
-  /** In percent. */
-  lossRatio: number;
-  appetite: AccountAppetite;
-  status: AccountStatus;
-  triageScore: number;
-  winnabilityRating: 'Very Strong' | 'Strong' | 'Medium' | 'Weak';
-}
+import type { AccountGrouping } from './my-accounts-options';
 
 export const MY_ACCOUNTS_PAGE_SIZE = 4;
 

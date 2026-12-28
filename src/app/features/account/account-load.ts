@@ -5,12 +5,7 @@ import { catchError, map, Observable, of } from 'rxjs';
 
 import { API_BASE_URL } from '../../core/api/api-base-url';
 import { describeError, SKIP_ERROR_NOTIFICATION } from '../../core/http/error-interceptor';
-
-/** The part of an account that the pages use so far. */
-export interface Account {
-  id: number;
-  name: string;
-}
+import type { Account } from './account';
 
 export type AccountLoad =
   | { status: 'found'; account: Account }

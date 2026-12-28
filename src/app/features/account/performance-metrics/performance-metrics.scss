@@ -1,0 +1,23 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-16);
+}
+
+// Stretches its card over the whole cell.
+app-exposure-distribution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+h3 {
+  margin-bottom: 6px;
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+}

@@ -1,11 +1,15 @@
+import type { AccountAppetite, AccountStatus } from '../../../shared/account/account-summary';
+
 /** What My Accounts can be filtered, sorted and grouped by, in the order of the menus. */
-export const ACCOUNT_STATUSES = ['Active', 'Under Review'] as const;
-export const ACCOUNT_APPETITES = ['High', 'Medium', 'Cautious'] as const;
+export const ACCOUNT_STATUSES = ['Active', 'Under Review'] as const satisfies AccountStatus[];
+export const ACCOUNT_APPETITES = [
+  'High',
+  'Medium',
+  'Cautious',
+] as const satisfies AccountAppetite[];
 export const ACCOUNT_SORT_FIELDS = ['renewalDate', 'premium', 'lossRatio', 'triageScore'] as const;
 export const ACCOUNT_GROUPINGS = ['status', 'broker', 'lineOfBusiness'] as const;
 
-export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
-export type AccountAppetite = (typeof ACCOUNT_APPETITES)[number];
 export type AccountSortField = (typeof ACCOUNT_SORT_FIELDS)[number];
 export type AccountGrouping = (typeof ACCOUNT_GROUPINGS)[number];
 
