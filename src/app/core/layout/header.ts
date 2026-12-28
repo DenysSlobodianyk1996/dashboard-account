@@ -45,6 +45,9 @@ export class Header {
     event.preventDefault();
     const text = this.searchText().trim();
     this.searchText.set(text);
-    void this.router.navigate(['/dashboard'], { queryParams: { q: text || null } });
+    void this.router.navigate(['/dashboard'], {
+      queryParams: { q: text || null },
+      queryParamsHandling: 'merge',
+    });
   }
 }

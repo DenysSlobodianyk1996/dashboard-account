@@ -93,6 +93,17 @@ describe('Header', () => {
       expect(field()).toHaveValue('Goals & Co');
     });
 
+    it('leaves the rest of the address alone', async () => {
+      const { user } = await openAndSettle('/dashboard?queue=referrals&q=Acme');
+
+      await user.clear(field());
+      await user.type(field(), 'Aon{Enter}');
+
+      await vi.waitFor(() =>
+        expect(TestBed.inject(Router).url).toBe('/dashboard?queue=referrals&q=Aon'),
+      );
+    });
+
     it('is filled from the address', async () => {
       await openAndSettle('/dashboard?q=Acme');
 
