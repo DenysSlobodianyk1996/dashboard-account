@@ -1,0 +1,54 @@
+<nav #scroller aria-label="Main" (scroll)="measure()">
+  <ul #list>
+    @for (item of items; track item.label) {
+      <li>
+        @if (item.screen; as screen) {
+          <a
+            class="item"
+            [routerLink]="screen.link"
+            [fragment]="screen.fragment"
+            [attr.aria-current]="screen.routePath === currentRoutePath() ? 'page' : null"
+          >
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+              <path [attr.d]="item.icon" />
+            </svg>
+            {{ item.label }}
+          </a>
+        } @else {
+          <button class="item" type="button" (click)="warnNoScreen(item.label)">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+              <path [attr.d]="item.icon" />
+            </svg>
+            {{ item.label }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</nav>
+
+@if (overflows()) {
+  <!-- Not `disabled` at an end: a button that disables itself drops the keyboard focus. -->
+  <button
+    class="arrow"
+    type="button"
+    aria-label="Scroll navigation left"
+    [attr.aria-disabled]="atStart()"
+    (click)="scroll(-1)"
+  >
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+      <path d="M20 12H4M10 6l-6 6 6 6" />
+    </svg>
+  </button>
+  <button
+    class="arrow"
+    type="button"
+    aria-label="Scroll navigation right"
+    [attr.aria-disabled]="atEnd()"
+    (click)="scroll(1)"
+  >
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  </button>
+}
