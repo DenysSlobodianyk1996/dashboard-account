@@ -1,0 +1,50 @@
+header {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 20px var(--page-gutter);
+}
+
+.greeting {
+  // Keeps the room of the whole sentence, so that nothing moves when the count arrives.
+  min-width: min(100%, 21.5em);
+  font-size: var(--font-size-greeting);
+  line-height: var(--line-height-heading);
+}
+
+.controls {
+  display: flex;
+  flex: 1 1 320px;
+  gap: var(--space-12);
+  align-items: center;
+  max-width: 540px;
+}
+
+@media (max-width: 1023.98px) {
+  .controls {
+    max-width: none;
+  }
+}
+
+form {
+  flex: 1;
+  min-width: 0;
+}
+
+input {
+  width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--color-text);
+}

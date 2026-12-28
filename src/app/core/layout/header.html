@@ -1,0 +1,18 @@
+<header>
+  <div class="content">
+    <p class="greeting">{{ greeting() }}</p>
+    <div class="controls">
+      <form role="search" (submit)="search($event)">
+        <input
+          #field
+          type="search"
+          name="q"
+          aria-label="Search the workbench"
+          placeholder="Search"
+          [value]="searchText()"
+          (input)="searchText.set(field.value)"
+        />
+      </form>
+    </div>
+  </div>
+</header>
