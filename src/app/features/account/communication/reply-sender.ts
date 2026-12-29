@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { effect, inject, Service, signal } from '@angular/core';
-import { Subject } from 'rxjs';
+import { of, Subject, switchMap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { CURRENT_USER } from '../../../core/current-user';
@@ -27,7 +27,7 @@ interface OpenForm {
 /** What happened to the reply of a message. The block moves the focus accordingly. */
 export interface ReplyEvent {
   message: Message;
-  /** "refused": "Try again" found a text that cannot be sent. */
+  /** "refused": what the user wants to send cannot be sent. */
   what: 'opened' | 'closed' | 'sending' | 'failed' | 'refused';
 }
 
@@ -52,7 +52,10 @@ export class ReplySender {
   private readonly latest = new Map<number, Message>();
 
   readonly sending = this.saves.saving;
-  /** The messages with their replies, in the order in which these were sent. */
+  /**
+   * The messages with their replies, in the order in which these were sent. A message that already
+   * had a reply is here with that one.
+   */
   readonly sent = this.saves.saved;
   /** By the id of the message. */
   readonly forms = this.openForms.asReadonly();
@@ -101,16 +104,17 @@ export class ReplySender {
     this.openForms.update((forms) => new Map([...forms].filter(([, { hasFailed }]) => hasFailed)));
   }
 
-  /** @param text Has to be valid. The spaces around it are not sent. */
+  /**
+   * Asks for the message first, because it can have got a reply in another tab.
+   *
+   * @param text Has to be valid. The spaces around it are not sent.
+   */
   send(message: Message, text: string): void {
     const { id } = message;
     if (this.sending().some((other) => other.id === id) || !this.saves.mayChange()) return;
     if (this.isAnswered(id)) {
-      this.removeForm(id);
-      this.notifications.warning('This message already has a reply', {
-        detail: `Your reply to ${message.sender} was not sent.`,
-        key: keyOf(id),
-      });
+      this.refuse(message, text);
+      this.events.next({ message, what: 'refused' });
       return;
     }
 
@@ -119,21 +123,44 @@ export class ReplySender {
       sentAt: new Date().toISOString(),
       body: text.trim(),
     };
-    const request = this.http.patch<Message>(
-      `${this.url}/${id}`,
-      // Replaces the whole list, which is empty: a message with a reply gets no other.
-      { status: 'Responded', replies: [reply] },
-      { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) },
+    const url = `${this.url}/${id}`;
+    const context = new HttpContext().set(SKIP_ERROR_NOTIFICATION, true);
+    const request = this.http.get<Message>(url, { context }).pipe(
+      switchMap((current) => {
+        if (current.replies.length > 0) return of(current);
+        // Replaces the whole list, which is empty: a message with a reply gets no other.
+        const answer = { status: 'Responded', replies: [reply] };
+        return this.http.patch<Message>(url, answer, { context });
+      }),
     );
     this.removeForm(id);
     this.saves.start({ id, message, reply }, request, {
       succeeded: (saved) => {
         this.latest.set(id, saved);
-        this.reportSuccess(message);
+        this.settle(message, reply);
       },
       failed: (error) => this.undo(message, reply, error),
     });
     this.events.next({ message, what: 'sending' });
+  }
+
+  /** Says whether the reply that the message has is this one. */
+  private settle(message: Message, reply: Reply): void {
+    if (this.latest.get(message.id)?.replies.some((other) => isSame(other, reply))) {
+      this.reportSuccess(message);
+      return;
+    }
+    this.refuse(message, reply.body);
+    this.events.next({ message, what: 'failed' });
+  }
+
+  /** The text stays in the form, for the user to copy. */
+  private refuse({ id, sender }: Message, text: string): void {
+    this.setForm(id, { text, hasFailed: true });
+    this.notifications.warning('This message already has a reply', {
+      detail: `Your reply to ${sender} was not sent. Its text is still in the form.`,
+      key: keyOf(id),
+    });
   }
 
   private reportSuccess({ id, sender }: Message): void {
@@ -145,9 +172,9 @@ export class ReplySender {
 
   private undo(message: Message, reply: Reply, error: unknown): void {
     const { id, sender } = message;
-    // Only the answer was lost. The reply arrived, and was loaded again since.
-    if (this.latest.get(id)?.replies.some((other) => isSame(other, reply))) {
-      this.reportSuccess(message);
+    // The messages were loaded again since. If they have this reply, only the answer was lost.
+    if (this.isAnswered(id)) {
+      this.settle(message, reply);
       return;
     }
     this.notifications.error('Reply was not sent', {

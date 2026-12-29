@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test('opens the same account again after a reload', async ({ page }) => {
   await page.goto('accounts/101');
@@ -122,6 +122,38 @@ test('keeps a reply after a reload until the demo data is reset', async ({ page 
   await page.getByRole('button', { name: 'Reset demo data' }).click();
   await expect(reply).toBeVisible();
   await expect(card.getByRole('listitem')).toHaveCount(0);
+});
+
+test('does not replace a reply that was sent in another tab, and keeps the text', async ({
+  page,
+}) => {
+  const other = await page.context().newPage();
+  const cardIn = (tab: Page) =>
+    tab
+      .getByRole('region', { name: 'Communication' })
+      .getByRole('article', { name: /^Policy Renewal/ });
+  const writeIn = async (tab: Page, text: string) => {
+    await cardIn(tab)
+      .getByRole('button', { name: /^Reply/ })
+      .click();
+    await expect(cardIn(tab).getByLabel('Your reply')).toBeFocused();
+    await tab.keyboard.type(text);
+  };
+  await page.goto('accounts/104');
+  await other.goto('accounts/104');
+  await writeIn(page, 'From the second tab.');
+  await writeIn(other, 'From the first tab.');
+
+  await cardIn(other).getByRole('button', { name: 'Send' }).click();
+  await expect(other.getByText('Your reply to Michael Roberts was sent.')).toBeVisible();
+  await cardIn(page).getByRole('button', { name: 'Send' }).click();
+
+  await expect(page.getByText('This message already has a reply', { exact: true })).toBeVisible();
+  await expect(cardIn(page).getByRole('listitem')).toContainText('From the first tab.');
+  await expect(cardIn(page).getByLabel('Your reply')).toHaveValue('From the second tab.');
+  await expect(cardIn(page).getByRole('button', { name: 'Send' })).toBeDisabled();
+  await page.reload();
+  await expect(cardIn(page).getByRole('listitem')).toContainText('From the first tab.');
 });
 
 test('opens a copied Dashboard address, and the same view again after a reload', async ({

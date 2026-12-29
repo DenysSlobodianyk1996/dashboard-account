@@ -64,8 +64,9 @@ export class MessageCard {
   protected readonly canReply = computed(
     () => this.roles.isUnderwriter() && this.message().replies.length === 0,
   );
+  /** Can also hold a text that was not sent because the message got a reply elsewhere. */
   protected readonly replyForm = computed(() =>
-    this.canReply() ? this.sender.forms().get(this.message().id) : undefined,
+    this.roles.isUnderwriter() ? this.sender.forms().get(this.message().id) : undefined,
   );
   protected readonly sendingReply = computed(
     () => this.sender.sending().find(({ id }) => id === this.message().id)?.reply,

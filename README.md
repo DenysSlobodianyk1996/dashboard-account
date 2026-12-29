@@ -51,7 +51,7 @@ The messages about an account, newest first, above the policies table.
 
 - **Reading**: only the newest message is shown in full. "Show more" opens the rest of a longer text, and the replies.
 - **Shareable views**: the address holds the search, filters and grouping of the messages, separately from those of the policies table. For example: `/accounts/104?messageStatus=new&messageGroup=sender`.
-- **Replying**: an Underwriter can answer each message once, which marks it "Responded". Opening a message does not change its status, so "NEW" stays until it is answered. A Viewer can only read.
+- **Replying**: an Underwriter can answer each message once, which marks it "Responded". If it got a reply in another tab meanwhile, yours is not sent, and its text stays in the form. Opening a message does not change its status, so "NEW" stays until it is answered. A Viewer can only read.
 - **Sending**: a reply appears at once. If sending fails, it is undone, and the form opens again with the text. To see this locally, open the form, stop the mock API and send.
 - **Demo limits**: attachments have a name and size but no content, so choosing one shows "Not available in this demo". A reply reaches nobody, and no new messages arrive. Leaving the page discards a text that was not sent, without asking.
 

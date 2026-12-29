@@ -411,6 +411,8 @@ test('a reply that is not sent is undone, and is tried again with the keyboard',
     waiting.pop()?.();
   };
   await page.route(`${API}/messages/2`, async (route) => {
+    // Before a reply, the app asks whether the message already has one.
+    if (route.request().method() === 'GET') return route.fallback();
     await new Promise<void>((resolve) => waiting.push(resolve));
     if (isBroken) return route.abort();
     const [quote] = await (await page.request.get(`${API}/messages?id=2`)).json();

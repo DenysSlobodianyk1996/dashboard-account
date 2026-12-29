@@ -54,13 +54,13 @@
   >
     Reply
   </button>
-  @if (replyForm(); as form) {
-    <app-reply-form
-      [message]="message()"
-      [text]="form.text"
-      (textChange)="sender.write(message().id, $event)"
-      (submitted)="sender.send(message(), $event)"
-      (cancelled)="sender.cancel(message())"
-    />
-  }
+}
+@if (replyForm(); as form) {
+  <app-reply-form
+    [message]="message()"
+    [text]="form.text"
+    (textChange)="sender.write(message().id, $event)"
+    (submitted)="sender.send(message(), $event)"
+    (cancelled)="sender.cancel(message())"
+  />
 }

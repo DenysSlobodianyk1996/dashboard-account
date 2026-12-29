@@ -28,7 +28,8 @@ export function manageFocus(accountId: Signal<number>, sections: Signal<unknown>
         field?.focus();
         break;
       case 'closed':
-        document.getElementById(`reply-${id}`)?.focus();
+        // "Reply" is gone when the message got a reply elsewhere.
+        (document.getElementById(`reply-${id}`) ?? card)?.focus();
         break;
       case 'sending': {
         // A filter can hide the message once it has a reply.

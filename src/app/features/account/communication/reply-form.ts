@@ -72,14 +72,18 @@ export class ReplyForm implements OnInit {
   private readonly controlChange = toSignal(this.control.events);
 
   protected readonly fieldId = computed(() => `reply-text-${this.message().id}`);
+  private readonly isAnswered = computed(() => this.message().replies.length > 0);
   protected readonly problem = computed(() => {
     this.controlChange();
+    if (this.isAnswered()) return 'This message already has a reply, so this one cannot be sent.';
     return this.control.getError('problem') as string | undefined;
   });
-  /** Only once the field was left or changed. */
+  /** What is wrong with the text is shown only once the field was left or changed. */
   protected readonly error = computed(() => {
     this.controlChange();
-    return this.control.touched || this.control.dirty ? this.problem() : undefined;
+    return this.isAnswered() || this.control.touched || this.control.dirty
+      ? this.problem()
+      : undefined;
   });
   protected readonly left = computed(() => {
     this.controlChange();
@@ -101,7 +105,7 @@ export class ReplyForm implements OnInit {
   }
 
   protected submit(): void {
-    if (this.control.valid) this.submitted.emit(this.control.value);
+    if (!this.problem()) this.submitted.emit(this.control.value);
   }
 
   protected closeWithEscape(event: Event): void {
