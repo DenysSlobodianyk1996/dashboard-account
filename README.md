@@ -38,12 +38,38 @@ The e2e tests need a browser, installed once with `npx playwright install chromi
 
 ## Account page
 
-Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data. The policies table, the policy form and Communication are not built yet.
+Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data. Communication is not built yet.
 
-- **Shared data**: the policies are requested once, for both Exposure Distribution and the policy cards. If that request fails, "Try again" in either block loads them for both.
+- **Shared data**: the policies are requested once, for Exposure Distribution, the policy cards and the policies table. If that request fails, "Try again" in any of these blocks loads them for all three.
 - **Recommendations**: an Underwriter can apply one, and it stays applied after a reload. To undo it, use "Reset demo data" on the live site, or restart the mock API locally. Applying does not change the winnability score, because the data has no expected effect to calculate with.
 - **Roles**: switch to Viewer in the avatar menu, and "Apply" disappears.
 - **Demo limits**: the Needs Attention links, "View history", "View trend", "See history" and the Account Details sections other than Winnability show "Not available in this demo".
+
+## Policies
+
+The policies table is the last block of the account page.
+
+- **Shareable views**: the address holds the search, filters and grouping of the table. For example: `/accounts/104?policyStatus=active&policyGroup=line-of-business`.
+- **Adding and editing**: an Underwriter can use "Add policy", or "Edit policy" in the menu of a row. The form is a dialog with its own address, such as `/accounts/104/policies/new`. A Viewer sees only the table.
+- **Policy number**: the form asks the API whether the number is free, 400 ms after typing stops.
+- **Saving**: a change appears at once in the table, the cards and Exposure Distribution. If saving fails, it is undone, and the form keeps what was entered. To see this locally, open the form, stop the mock API and save.
+- **Premium on the Dashboard**: saving a policy sets the premium of its account to the total of its policies.
+- **Demo limits**: policies cannot be deleted. The expiring and technical premiums and the loss ratio cannot be edited, so a new policy shows "—" or "N/A" there. Closing the form discards what was entered without asking. Only the form checks that a number is free, so two people who save the same number at the same moment both succeed.
+
+### Total row
+
+The totals cover the policies shown, so a search or filter changes them.
+
+| Column | Formula |
+| --- | --- |
+| Premiums | The sum of the column. A missing premium counts as 0 |
+| Rate change | (sum of renewal premiums − sum of expiring premiums) ÷ sum of expiring premiums |
+| Loss ratio | Sum of (loss ratio × expiring premium) ÷ sum of expiring premiums |
+
+Rate change and loss ratio leave out policies without an expiring premium, because they have nothing to compare with. The loss ratio also leaves out policies that have none. For Maritime Logistics Corp, three of the five policies count:
+
+- Rate change: ($1,075,000 − $1,020,000) ÷ $1,020,000 = 5.4%
+- Loss ratio: (22% × $605,000 + 55% × $165,000 + 78% × $250,000) ÷ $1,020,000 = 41.1%
 
 ## Deviations from the supplied designs
 
@@ -78,6 +104,20 @@ Calculated values win over drawn ones, and typos are corrected.
 | No design for an applied recommendation | "Saving…" on the button, then "Applied" in its place | The result has to be visible |
 | A logo for the only account drawn | Initials for the other accounts | No logos were supplied |
 | "Prorerty", "Desicion Support", "Brokers relationship" | Property, Decision Support, Broker relationship | Typos |
+
+### Policies table and form
+
+| In the supplied design | In the app | Why |
+| --- | --- | --- |
+| Four policies in the table, but five policy cards | Five in both, so the renewal premiums total $1,214,830 instead of $1,150,000 | Both show the same policies |
+| A total rate change of 6.9% | 5.4% | 6.9% does not follow from the rows. See [Total row](#total-row) |
+| A total loss ratio of 58.3% | 41.1% | 58.3% does not follow from the rows. See [Total row](#total-row) |
+| No way to add a policy, and no form | "Add policy" beside "Group", and a dialog for adding and editing | The assignment asks for both |
+| Rate changes of 6.1% and 10.0% in red, without a rule | Red from 6% | The highest rate change that is not red is 3.3% |
+| Row menus without a label | A label for screen readers with the policy number, such as "Actions for Marine Cargo policy 17030212" | An account can have two policies in one line of business |
+| Amounts aligned to the left | Aligned to the right | Their sizes can be compared |
+| The shield of General Liability for Umbrella | An umbrella, as on the policy cards | One icon for each line of business |
+| Dark red text for a high rate change | Lighter red | Contrast |
 
 ## Mock API
 
