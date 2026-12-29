@@ -9,12 +9,12 @@ import {
   output,
 } from '@angular/core';
 
-import { AccountFilters, NO_FILTERS, STATUS_LABELS } from './my-accounts-options';
+import { chooseFilters, type FilterGroup, type Filters } from './filters';
 
-interface ActiveFilter {
+interface ActiveFilter<F> {
   label: string;
   /** The filters without this one. */
-  rest: AccountFilters;
+  rest: F;
 }
 
 /** One button for each filter that is on, to remove it, and one to remove them all. */
@@ -40,7 +40,7 @@ interface ActiveFilter {
         class="button clear"
         type="button"
         (focus)="focused = { button: $event.target, index: active().length }"
-        (click)="filtersChange.emit(noFilters)"
+        (click)="clear()"
       >
         Clear all
       </button>
@@ -49,26 +49,23 @@ interface ActiveFilter {
   styleUrl: './active-filters.scss',
   host: { '[class.none]': 'active().length === 0' },
 })
-export class ActiveFilters {
-  readonly filters = input.required<AccountFilters>();
-  readonly filtersChange = output<AccountFilters>();
+export class ActiveFilters<F extends Filters<F>> {
+  readonly groups = input.required<readonly FilterGroup<F>[]>();
+  readonly filters = input.required<NoInfer<F>>();
+  readonly filtersChange = output<F>();
   /** The last filter disappeared while it had the keyboard focus, which now needs a new place. */
   readonly focusLost = output();
 
-  protected readonly noFilters = NO_FILTERS;
-  protected readonly active = computed((): ActiveFilter[] => {
+  protected readonly active = computed((): ActiveFilter<F>[] => {
     const filters = this.filters();
-    const { statuses, appetites } = filters;
-    return [
-      ...statuses.map((status) => ({
-        label: `Status: ${STATUS_LABELS[status]}`,
-        rest: { ...filters, statuses: statuses.filter((other) => other !== status) },
-      })),
-      ...appetites.map((appetite) => ({
-        label: `Appetite: ${appetite}`,
-        rest: { ...filters, appetites: appetites.filter((other) => other !== appetite) },
-      })),
-    ];
+    return this.groups().flatMap(({ name, label, options }) =>
+      options
+        .filter(({ value }) => filters[name].includes(value))
+        .map((option) => ({
+          label: `${label}: ${option.label}`,
+          rest: { ...filters, [name]: filters[name].filter((other) => other !== option.value) },
+        })),
+    );
   });
 
   /** The last button that had the keyboard focus, and its position. */
@@ -88,5 +85,9 @@ export class ActiveFilters {
       if (next) next.focus();
       else this.focusLost.emit();
     });
+  }
+
+  protected clear(): void {
+    this.filtersChange.emit(chooseFilters(this.groups(), () => false));
   }
 }

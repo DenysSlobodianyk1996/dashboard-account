@@ -1,8 +1,8 @@
 import { CdkMenu, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
-import { ACCOUNT_GROUPINGS, AccountGrouping, GROUPING_LABELS } from './my-accounts-options';
+import type { Option } from './filters';
 
 /** In the same places as the Filter and Sort panels. */
 const POSITIONS = (['start', 'end'] as const).flatMap((edge): ConnectedPosition[] => [
@@ -12,24 +12,24 @@ const POSITIONS = (['start', 'end'] as const).flatMap((edge): ConnectedPosition[
 
 /** The Group button with its menu. Unlike filters and the sort, a choice applies at once. */
 @Component({
-  selector: 'app-account-group-menu',
+  selector: 'app-group-menu',
   imports: [CdkMenu, CdkMenuItemRadio, CdkMenuTrigger],
   template: `
     <button class="button" type="button" [cdkMenuTriggerFor]="menu" [cdkMenuPosition]="positions">
       Group
     </button>
     <ng-template #menu>
-      <div cdkMenu class="menu" aria-label="Group accounts">
-        @for (option of options; track option) {
+      <div cdkMenu class="menu" [attr.aria-label]="menuLabel()">
+        @for (option of options(); track option.value) {
           <button
             cdkMenuItemRadio
             class="menu-item"
             type="button"
-            [cdkMenuItemChecked]="option === group()"
-            (cdkMenuItemTriggered)="choose(option)"
+            [cdkMenuItemChecked]="option.value === group()"
+            (cdkMenuItemTriggered)="choose(option.value)"
           >
-            {{ option ? labels[option] : 'No grouping' }}
-            @if (option === group()) {
+            {{ option.label }}
+            @if (option.value === group()) {
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
                 <path d="M5 12l5 5 9-10" />
               </svg>
@@ -39,17 +39,22 @@ const POSITIONS = (['start', 'end'] as const).flatMap((edge): ConnectedPosition[
       </div>
     </ng-template>
   `,
-  styleUrl: './account-group-menu.scss',
+  styleUrl: './group-menu.scss',
 })
-export class AccountGroupMenu {
-  readonly group = input.required<AccountGrouping | null>();
-  readonly groupChange = output<AccountGrouping | null>();
+export class GroupMenu<G extends string> {
+  /** Names the menu, such as "Group accounts". */
+  readonly menuLabel = input.required<string>();
+  readonly groupings = input.required<readonly Option<G>[]>();
+  readonly group = input.required<G | null>();
+  readonly groupChange = output<G | null>();
 
-  protected readonly options = [null, ...ACCOUNT_GROUPINGS];
-  protected readonly labels = GROUPING_LABELS;
+  protected readonly options = computed((): { value: G | null; label: string }[] => [
+    { value: null, label: 'No grouping' },
+    ...this.groupings(),
+  ]);
   protected readonly positions = POSITIONS;
 
-  protected choose(group: AccountGrouping | null): void {
+  protected choose(group: G | null): void {
     // The same choice again must not lead back to the first page.
     if (group !== this.group()) this.groupChange.emit(group);
   }
