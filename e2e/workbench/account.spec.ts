@@ -165,6 +165,8 @@ test.describe('adding a policy', () => {
     await page.keyboard.press('Enter');
     await editForm.getByLabel('Renewal premium, USD').press('ControlOrMeta+A');
     await page.keyboard.type('8,000');
+    // Not until the last digit is the comma a thousands separator.
+    await expect(editForm.getByRole('button', { name: 'Save changes' })).toBeEnabled();
     await page.keyboard.press('Enter');
     await expect(page.getByText('PL-2026-0101 now has your changes.')).toBeVisible();
     await expect(actions).toBeFocused();
