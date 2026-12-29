@@ -71,8 +71,8 @@ export class PolicyDialog {
     const injector = inject(EnvironmentInjector);
 
     const returnFocus = (id: string) => {
-      // The user may already be somewhere else.
-      if (document.activeElement !== document.body) return;
+      // The user may already be somewhere else. The block of a removed row can have taken the focus.
+      if (!document.activeElement?.matches('body, #policies-table [tabindex="-1"]')) return;
       const target = document.getElementById(id) ?? document.getElementById('policies-table');
       target?.focus();
     };

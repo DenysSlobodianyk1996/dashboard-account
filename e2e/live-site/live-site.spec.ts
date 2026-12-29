@@ -55,7 +55,9 @@ test('keeps an applied recommendation after a reload until the demo data is rese
   await expect(applied).toHaveCount(0);
 });
 
-test('keeps an added policy after a reload, and its premium on the Dashboard', async ({ page }) => {
+test('keeps an added and then edited policy after a reload, and its premium on the Dashboard', async ({
+  page,
+}) => {
   const account = page
     .getByRole('region', { name: 'My accounts' })
     .getByRole('row', { name: /Maritime Logistics Corp/ });
@@ -79,8 +81,20 @@ test('keeps an added policy after a reload, and its premium on the Dashboard', a
   await expect(table).toContainText('$2,214,830');
   await expect(table.getByRole('row', { name: /Cyber Liability PL-2026-0042/ })).toBeVisible();
 
+  await table
+    .getByRole('button', { name: 'Actions for Cyber Liability policy PL-2026-0042' })
+    .click();
+  await page.getByRole('menuitem', { name: 'Edit policy' }).click();
+  const editForm = page.getByRole('dialog', { name: 'Edit policy' });
+  await editForm.getByLabel('Renewal premium, USD').fill('2000000');
+  await editForm.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('PL-2026-0042 now has your changes.')).toBeVisible();
+  await expect(table).toContainText('$3,214,830');
+  await page.reload();
+  await expect(table).toContainText('$3,214,830');
+
   await page.goto('dashboard?q=maritime');
-  await expect(account).toContainText('$2.2M');
+  await expect(account).toContainText('$3.2M');
   // The rated premium stays.
   await expect(account).toContainText('$1.3M');
 });

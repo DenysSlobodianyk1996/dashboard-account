@@ -91,6 +91,38 @@ test('the policy form leaves the page as it was, and refuses an incomplete date'
   expect(await scrollTop()).toBe(before);
 });
 
+test('a policy is edited with the keyboard, which goes back to its row or to the table', async ({
+  page,
+}) => {
+  // All tests share one mock API, so the change does not reach it.
+  await page.route(`${API}/policies/5002`, async (route) => {
+    const [cargo] = await (await page.request.get(`${API}/policies?id=5002`)).json();
+    await route.fulfill({ json: { ...cargo, ...route.request().postDataJSON() } });
+  });
+  const table = block(page, 'Policies table');
+  const actions = table.getByRole('button', { name: 'Actions for Marine Cargo policy 17030212' });
+  const form = page.getByRole('dialog', { name: 'Edit policy' });
+  await page.goto('accounts/104?policyStatus=active');
+
+  await actions.press('Enter');
+  await page.getByRole('menuitem', { name: 'Edit policy' }).press('Enter');
+  await expect(page).toHaveURL('/accounts/104/policies/5002/edit?policyStatus=active');
+  await expect(form.getByLabel('Policy number')).toBeFocused();
+  await expect(form.getByLabel('Line of business')).toHaveValue('Marine Cargo');
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(actions).toBeFocused();
+
+  await actions.press('Enter');
+  await page.keyboard.press('Enter');
+  await form.getByLabel('Status').selectOption('Pending');
+  await form.getByRole('button', { name: 'Save changes' }).press('Enter');
+  await expect(page.getByText('17030212 now has your changes.')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await expect(table).toContainText('Total (2)');
+  await expect(table).toBeFocused();
+});
+
 const BLOCKS = [
   { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },
