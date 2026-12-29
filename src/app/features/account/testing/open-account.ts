@@ -32,6 +32,8 @@ export const pending: Respond = () => undefined;
 export const policiesUrl = ({ id }: Account) => `api/policies?accountId=${id}`;
 export const recommendationsUrl = ({ id }: Account) => `api/recommendations?accountId=${id}`;
 export const linesOfBusinessUrl = 'api/linesOfBusiness';
+export const checkNumberUrl = (policyNo: string) =>
+  `api/policies/check-unique?policyNo=${policyNo}`;
 
 interface Answers {
   /** What follows the account in the address, such as "/policies/new". */

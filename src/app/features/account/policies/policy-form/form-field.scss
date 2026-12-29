@@ -23,6 +23,11 @@ label {
   }
 }
 
+.progress,
+.spinner {
+  color: var(--color-text-muted);
+}
+
 svg {
   flex-shrink: 0;
   fill: none;

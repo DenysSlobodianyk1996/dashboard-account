@@ -1,16 +1,29 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <!-- Blocks every field while saving. The controls keep their state. -->
   <fieldset [disabled]="saving()">
-    <app-form-field controlId="policy-number" label="Policy number" [error]="errors().policyNo">
+    <app-form-field
+      controlId="policy-number"
+      label="Policy number"
+      [error]="errors().policyNo"
+      [progress]="checkingNumber() ? 'Checking that this number is free…' : undefined"
+    >
       <input
+        #numberField
         id="policy-number"
         type="text"
         autocomplete="off"
         formControlName="policyNo"
         [attr.aria-required]="isActive()"
-        [attr.aria-invalid]="!!errors().policyNo"
-        [attr.aria-describedby]="errors().policyNo ? 'policy-number-message' : null"
+        [attr.aria-invalid]="!!errors().policyNo && !numberCheckFailed()"
+        [attr.aria-describedby]="
+          errors().policyNo || checkingNumber() ? 'policy-number-message' : null
+        "
       />
+      @if (numberCheckFailed()) {
+        <button extra class="text-link" type="button" (click)="checkNumber(); numberField.focus()">
+          Try again
+        </button>
+      }
     </app-form-field>
 
     <app-form-field

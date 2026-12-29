@@ -7,6 +7,7 @@ import { atlas, maritime } from '../../testing/accounts';
 import {
   block,
   broken,
+  checkNumberUrl,
   linesOfBusinessUrl,
   openAccount,
   pending,
@@ -37,10 +38,11 @@ async function openForm(account: Account = maritime, options: Options = {}) {
 }
 
 /** Everything that a pending policy needs. */
-async function fillIn({ user }: Awaited<ReturnType<typeof openForm>>) {
+async function fillIn({ user, answer }: Awaited<ReturnType<typeof openForm>>) {
   await user.type(field('Policy number'), 'PL-2026-0042');
   await user.selectOptions(field('Line of business'), 'Property');
   await user.type(field('Renewal premium, USD'), '64830');
+  await answer(checkNumberUrl('PL-2026-0042'), reply({ unique: true }));
 }
 
 /** Uses every parameter of the policies table. */
@@ -177,7 +179,7 @@ describe('AddPolicy', () => {
 
       await user.type(field('Policy number'), '{Backspace}');
       expect(field('Policy number')).not.toBeInvalid();
-      expect(field('Policy number')).not.toHaveAccessibleDescription();
+      expect(field('Policy number')).not.toHaveAccessibleDescription(/Use only/);
     });
 
     it('show the premium with thousands separators once it is left', async () => {
@@ -229,6 +231,75 @@ describe('AddPolicy', () => {
 
       expect(effective).toHaveAccessibleDescription('Enter a valid date.');
       expect(button('Add policy')).toBeDisabled();
+    });
+  });
+
+  describe('the policy number', () => {
+    const CHECKING = 'Checking that this number is free…';
+    /** What screen readers announce when it changes. */
+    const announced = () =>
+      within(dialog())
+        .getByText((_, element) => element?.id === 'policy-number-message')
+        .closest('[aria-live="polite"]');
+
+    it('is checked while it is typed, and the policy cannot be sent meanwhile', async () => {
+      const page = await openForm();
+      await fillIn(page);
+      expect(button('Add policy')).toBeEnabled();
+      expect(field('Policy number')).not.toHaveAccessibleDescription();
+
+      await page.user.type(field('Policy number'), '3');
+
+      expect(field('Policy number')).toHaveAccessibleDescription(CHECKING);
+      expect(field('Policy number')).not.toBeInvalid();
+      expect(announced()).toHaveTextContent(CHECKING);
+      expect(button('Add policy')).toBeDisabled();
+      await page.user.keyboard('{Enter}');
+      page.http.expectNone(savePolicies);
+
+      await page.answer(checkNumberUrl('PL-2026-00423'), reply({ unique: true }));
+      expect(field('Policy number')).not.toHaveAccessibleDescription();
+      expect(announced()).toBeEmptyDOMElement();
+      expect(button('Add policy')).toBeEnabled();
+    });
+
+    it('is refused when it is in use', async () => {
+      const page = await openForm();
+      await fillIn(page);
+      await page.user.clear(field('Policy number'));
+      await page.user.type(field('Policy number'), '17030212');
+
+      await page.answer(checkNumberUrl('17030212'), reply({ unique: false }));
+
+      const message = 'This number is already in use. Enter another.';
+      expect(field('Policy number')).toBeInvalid();
+      expect(field('Policy number')).toHaveAccessibleDescription(message);
+      expect(announced()).toHaveTextContent(message);
+      expect(button('Add policy')).toBeDisabled();
+    });
+
+    it('can be checked again after a failure, without a notification', async () => {
+      const page = await openForm();
+      await fillIn(page);
+      await page.user.type(field('Policy number'), '3');
+      await page.answer(checkNumberUrl('PL-2026-00423'), broken);
+
+      expect(field('Policy number')).toHaveAccessibleDescription(
+        /The number could not be checked\./,
+      );
+      expect(field('Policy number')).not.toBeInvalid();
+      expect(announced()).toHaveTextContent('The number could not be checked.');
+      expect(button('Add policy')).toBeDisabled();
+      expect(screen.queryByText('The server has a problem')).not.toBeInTheDocument();
+
+      await page.user.click(button('Try again'));
+      expect(field('Policy number')).toHaveFocus();
+      expect(field('Policy number')).toHaveAccessibleDescription(CHECKING);
+      expect(within(dialog()).queryByRole('button', { name: 'Try again' })).toBeNull();
+
+      await page.answer(checkNumberUrl('PL-2026-00423'), reply({ unique: true }));
+      expect(field('Policy number')).not.toHaveAccessibleDescription();
+      expect(button('Add policy')).toBeEnabled();
     });
   });
 

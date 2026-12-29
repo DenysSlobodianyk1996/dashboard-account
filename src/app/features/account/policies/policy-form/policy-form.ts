@@ -14,6 +14,7 @@ import {
   readAmount,
   readFields,
 } from './policy-fields';
+import { UniqueNumber } from './unique-number';
 import { ValidDate } from './valid-date';
 
 /** The fields of a policy. What happens to them is up to the component around the form. */
@@ -33,7 +34,7 @@ export class PolicyForm {
 
   private readonly submitButton = viewChild.required<ElementRef<HTMLElement>>('submitButton');
 
-  protected readonly form = createPolicyForm();
+  protected readonly form = createPolicyForm(inject(UniqueNumber).validator());
   /** The group alone does not report when a second control is left. */
   private readonly formChange = toSignal(
     merge(this.form.events, ...Object.values(this.form.controls).map(({ events }) => events)),
@@ -45,6 +46,14 @@ export class PolicyForm {
   protected readonly isActive = computed(() => {
     this.formChange();
     return this.form.controls.status.value === 'Active';
+  });
+  protected readonly checkingNumber = computed(() => {
+    this.formChange();
+    return this.form.controls.policyNo.pending;
+  });
+  protected readonly numberCheckFailed = computed(() => {
+    this.formChange();
+    return this.form.controls.policyNo.hasError('checkFailed');
   });
   /** Only of the fields that were left or changed. */
   protected readonly errors = computed(() => {
@@ -74,6 +83,10 @@ export class PolicyForm {
 
   protected loadLines(): void {
     this.retryLines.next();
+  }
+
+  protected checkNumber(): void {
+    this.form.controls.policyNo.updateValueAndValidity();
   }
 
   protected formatPremium(): void {

@@ -1,5 +1,6 @@
 import {
   type AbstractControl,
+  type AsyncValidatorFn,
   FormControl,
   FormGroup,
   type ValidationErrors,
@@ -29,6 +30,8 @@ const MAX_NUMBER_LENGTH = 20;
 const MESSAGES: Record<string, string> = {
   characters: 'Use only letters, digits and hyphens.',
   length: `Use at most ${MAX_NUMBER_LENGTH} characters.`,
+  inUse: 'This number is already in use. Enter another.',
+  checkFailed: 'The number could not be checked.',
   numberMissing: 'An active policy needs a number.',
   lobMissing: 'Choose a line of business.',
   date: 'Enter a valid date.',
@@ -41,13 +44,17 @@ const MESSAGES: Record<string, string> = {
   tooLarge: 'Enter a smaller amount.',
 };
 
-export function createPolicyForm(): PolicyFormGroup {
+/** `uniqueNumber` checks the policy number once it follows the other rules. */
+export function createPolicyForm(uniqueNumber?: AsyncValidatorFn): PolicyFormGroup {
   const control = <T>(value: T, ...validators: ((control: AbstractControl) => Errors)[]) =>
     new FormControl(value, { nonNullable: true, validators });
 
+  const policyNo = control('', policyNoRules);
+  if (uniqueNumber) policyNo.addAsyncValidators(uniqueNumber);
+
   return new FormGroup(
     {
-      policyNo: control('', policyNoRules),
+      policyNo,
       lob: control('', (lob) => (Validators.required(lob) ? { lobMissing: true } : null)),
       effective: control(''),
       expiration: control(''),

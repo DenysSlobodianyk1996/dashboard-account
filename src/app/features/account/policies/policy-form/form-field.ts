@@ -18,6 +18,11 @@ import { Component, input } from '@angular/core';
           <path d="M12 7v6M12 16.5v.5" />
         </svg>
         <span>{{ error() }}</span>
+      } @else if (progress()) {
+        <svg class="spinner" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+          <path d="M12 3a9 9 0 1 1-9 9" />
+        </svg>
+        <span class="progress">{{ progress() }}</span>
       }
       <ng-content select="[extra]" />
     </div>
@@ -28,4 +33,6 @@ export class FormField {
   readonly label = input.required<string>();
   readonly controlId = input.required<string>();
   readonly error = input<string>();
+  /** Says that something about the field is under way. An error takes its place. */
+  readonly progress = input<string>();
 }
