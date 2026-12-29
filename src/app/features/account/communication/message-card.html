@@ -36,5 +36,9 @@
   </button>
 }
 @if (message().attachments.length > 0) {
-  <app-attachments-menu [attachments]="message().attachments" [subject]="message().subject" />
+  <app-attachments-menu
+    [attachments]="message().attachments"
+    [subject]="message().subject"
+    [triggerId]="id() + '-attachments'"
+  />
 }

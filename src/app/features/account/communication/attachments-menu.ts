@@ -14,6 +14,7 @@ import type { Attachment } from './with-messages';
     <button
       class="trigger"
       type="button"
+      [id]="triggerId()"
       [attr.aria-label]="count() + ': ' + subject()"
       [cdkMenuTriggerFor]="menu"
       [cdkMenuPosition]="positions"
@@ -55,6 +56,8 @@ export class AttachmentsMenu {
   readonly attachments = input.required<Attachment[]>();
   /** The subject of the message, which names it for screen readers. */
   readonly subject = input.required<string>();
+  /** The id of the button, for whoever has to find it again. */
+  readonly triggerId = input.required<string>();
 
   protected readonly count = computed(() => {
     const { length } = this.attachments();
