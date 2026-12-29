@@ -175,6 +175,20 @@ describe('Filter of the messages', () => {
     await vi.waitFor(() => expect(subjects()).toEqual(['Fwd: New Submission']));
     expect(screen.getByRole('region', { name: 'Communication' })).toHaveFocus();
   });
+
+  it('keeps the focus in the block when it hides every message', async () => {
+    const { user } = await openAt('?messageStatus=read', reply([quote]));
+    await user.click(button('Clear all'));
+    await vi.waitFor(() => expect(subjects()).toHaveLength(1));
+    card(quote.subject).focus();
+
+    TestBed.inject(Location).back();
+
+    await vi.waitFor(() => expect(subjects()).toEqual([]));
+    expect(screen.getByRole('region', { name: 'Communication' })).toContainElement(
+      document.activeElement as HTMLElement,
+    );
+  });
 });
 
 describe('Group of the messages', () => {
