@@ -39,6 +39,6 @@ export class LoadState {
   });
 
   constructor() {
-    keepFocus(this.load);
+    keepFocus(() => [this.load(), this.isEmpty()]);
   }
 }

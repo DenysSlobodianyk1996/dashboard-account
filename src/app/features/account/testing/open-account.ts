@@ -35,6 +35,8 @@ export const recommendationsUrl = ({ id }: Account) => `api/recommendations?acco
 interface Answers {
   policies?: Respond;
   recommendations?: Respond;
+  /** Follows the path in the address, such as "?policyStatus=active". */
+  query?: string;
 }
 
 /** Opens the page of an account. Without other answers it has no policies or recommendations. */
@@ -55,6 +57,7 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
     ],
   });
   const router = TestBed.inject(Router);
+  router.setUpLocationChangeListener();
   const http = TestBed.inject(HttpTestingController);
   /** Not `whenStable`, which would wait for the requests that are still open. */
   const settle = () => fixture.detectChanges();
@@ -66,8 +69,8 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
   };
 
   /** Moves to another account in the same way. */
-  const goTo = async (next: Account, { policies, recommendations }: Answers = {}) => {
-    const opened = router.navigateByUrl(`/accounts/${next.id}`);
+  const goTo = async (next: Account, { policies, recommendations, query = '' }: Answers = {}) => {
+    const opened = router.navigateByUrl(`/accounts/${next.id}${query}`);
     await answer(`api/accounts/${next.id}`, reply(next));
     await opened;
     settle();

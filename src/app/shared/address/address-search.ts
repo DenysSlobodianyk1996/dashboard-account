@@ -39,12 +39,15 @@ export class AddressSearch {
   /** Whether the current step in the history is this search, which more typing then changes. */
   protected hasStep = false;
   private timer?: ReturnType<typeof setTimeout>;
+  /** The page that the text belongs to. */
   private path?: string;
 
   constructor(private readonly options: AddressSearchOptions) {
     this.address = injectAddressState(options.read, options.write);
     this.typed = signal(this.address.value());
     this.text = this.typed.asReadonly();
+    // Created after the navigation to its page, it would otherwise not notice the next one.
+    if (this.router.navigated) this.path = pathOf(this.router.url);
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) this.followAddress();
