@@ -26,6 +26,7 @@ import {
   readFields,
   writeFields,
 } from './policy-fields';
+import { UniqueNumber } from './unique-number';
 import { ValidDate } from './valid-date';
 
 /** The fields of a policy. What happens to them is up to the component around the form. */
@@ -45,7 +46,7 @@ export class PolicyForm implements OnInit {
   readonly submitted = output<PolicyFields>();
   readonly cancelled = output();
 
-  private readonly firstField = viewChild.required<ElementRef<HTMLElement>>('firstField');
+  private readonly numberField = viewChild.required<ElementRef<HTMLElement>>('numberField');
   private readonly submitButton = viewChild.required<ElementRef<HTMLElement>>('submitButton');
 
   protected readonly form = createPolicyForm();
@@ -61,6 +62,14 @@ export class PolicyForm implements OnInit {
     this.formChange();
     return this.form.controls.status.value === 'Active';
   });
+  protected readonly checkingNumber = computed(() => {
+    this.formChange();
+    return this.form.controls.policyNo.pending;
+  });
+  protected readonly numberCheckFailed = computed(() => {
+    this.formChange();
+    return this.form.controls.policyNo.hasError('checkFailed');
+  });
   /** Only of the fields that were left or changed. */
   protected readonly errors = computed(() => {
     this.formChange();
@@ -72,6 +81,7 @@ export class PolicyForm implements OnInit {
     return errors;
   });
 
+  private readonly uniqueNumber = inject(UniqueNumber);
   private readonly linesOfBusiness = inject(LinesOfBusiness);
   private readonly retryLines = new Subject<void>();
   protected readonly linesLoad = toSignal<Load<string[]>, Load<string[]>>(
@@ -91,17 +101,23 @@ export class PolicyForm implements OnInit {
   protected readonly linesFailed = computed(() => this.linesLoad().status === 'failed');
 
   constructor() {
-    // The policy can arrive after the dialog around the form has opened.
-    afterNextRender(() => this.firstField().nativeElement.focus());
+    // For a policy that arrives after the dialog has opened. Before that, the form is not on the page.
+    afterNextRender(() => this.numberField().nativeElement.focus());
   }
 
   ngOnInit(): void {
     const policy = this.policy();
+    const { policyNo } = this.form.controls;
+    policyNo.addAsyncValidators(this.uniqueNumber.validator(policy?.policyNo));
     if (policy) writeFields(this.form, policy);
   }
 
   protected loadLines(): void {
     this.retryLines.next();
+  }
+
+  protected checkNumber(): void {
+    this.form.controls.policyNo.updateValueAndValidity();
   }
 
   protected formatPremium(): void {

@@ -1,3 +1,4 @@
+import type { TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { screen, waitFor, within } from '@testing-library/angular';
 
@@ -6,11 +7,12 @@ import { atlas, maritime } from '../../testing/accounts';
 import {
   block,
   broken,
+  checkNumberUrl,
   linesOfBusinessUrl,
   openAccount,
-  pending,
   policiesUrl,
   reply,
+  type Respond,
 } from '../../testing/open-account';
 import { cargo, liability, property } from '../../testing/policies';
 import type { Policy } from '../with-policies';
@@ -42,7 +44,7 @@ async function openForm(options: Options = {}, name = CARGO) {
 }
 
 /** Opens the form of a policy at its address. */
-async function openDirectly(id: number, policies = reply([cargo, property])) {
+async function openDirectly(id: number, policies: Respond = reply([cargo, property])) {
   const page = await openAccount(maritime, { path: `/policies/${id}/edit`, policies });
   await screen.findByRole('dialog');
   return page;
@@ -129,11 +131,13 @@ describe('EditPolicy', () => {
 
   describe('opened directly', () => {
     it('says that the policy is loading, and then starts at the first field', async () => {
-      const { answer } = await openDirectly(5002, pending);
+      let policies: TestRequest | undefined;
+      const { settle } = await openDirectly(5002, (request) => (policies = request));
       expect(within(dialog()).getByRole('status')).toHaveTextContent('Loading the policy');
       expect(within(dialog()).queryByRole('textbox')).not.toBeInTheDocument();
 
-      await answer(policiesUrl(maritime), reply([cargo]));
+      policies?.flush([cargo]);
+      settle();
 
       expect(field('Policy number')).toHaveValue('17030212');
       await waitFor(() => expect(field('Policy number')).toHaveFocus());
@@ -182,7 +186,7 @@ describe('EditPolicy', () => {
 
   describe('a policy without a number or dates', () => {
     it('can be saved, and needs them to become active', async () => {
-      const { user, http } = await openForm({}, 'Property policy');
+      const { user, http, answer } = await openForm({}, 'Property policy');
       expect(field('Policy number')).toHaveValue('');
       expect(field('Effective date')).toHaveValue('');
       expect(button('Save changes')).toBeEnabled();
@@ -191,6 +195,7 @@ describe('EditPolicy', () => {
       expect(button('Save changes')).toBeDisabled();
 
       await user.type(field('Policy number'), 'PL-7');
+      await answer(checkNumberUrl('PL-7'), reply({ unique: true }));
       await user.type(field('Effective date'), '2026-09-01');
       expect(button('Save changes')).toBeDisabled();
       await user.type(field('Expiration date'), '2027-09-01');
@@ -213,6 +218,51 @@ describe('EditPolicy', () => {
 
       const { request } = http.expectOne({ method: 'PATCH', url: 'api/policies/5005' });
       expect(request.body).toMatchObject({ policyNo: null, effective: null, expiration: null });
+    });
+  });
+
+  describe('the policy number', () => {
+    /** Longer than the pause before a check. */
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 500));
+
+    it('is not checked while it is untouched', async () => {
+      const { http } = await openForm();
+      expect(button('Save changes')).toBeEnabled();
+
+      await pause();
+
+      http.verify();
+      expect(field('Policy number')).not.toHaveAccessibleDescription();
+    });
+
+    it('is accepted without a check when it is its own, also written differently', async () => {
+      const own = { ...cargo, policyNo: 'PL-2026-0042' };
+      const { user, http } = await openForm(
+        { policies: reply([own]) },
+        'Marine Cargo policy PL-2026-0042',
+      );
+      await user.clear(field('Policy number'));
+      await user.type(field('Policy number'), ' pl-2026-0042 ');
+
+      await pause();
+
+      http.verify();
+      expect(field('Policy number')).not.toHaveAccessibleDescription();
+      expect(button('Save changes')).toBeEnabled();
+    });
+
+    it('is refused when another policy has it', async () => {
+      const { user, answer } = await openForm();
+      await user.clear(field('Policy number'));
+      await user.type(field('Policy number'), '4631092');
+      expect(button('Save changes')).toBeDisabled();
+
+      await answer(checkNumberUrl('4631092'), reply({ unique: false }));
+
+      expect(field('Policy number')).toHaveAccessibleDescription(
+        'This number is already in use. Enter another.',
+      );
+      expect(button('Save changes')).toBeDisabled();
     });
   });
 

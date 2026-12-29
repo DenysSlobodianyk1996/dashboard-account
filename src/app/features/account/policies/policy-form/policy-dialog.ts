@@ -81,7 +81,7 @@ export class PolicyDialog {
       const opened = dialog.open(this.content(), {
         ariaLabelledBy: 'policy-dialog-heading',
         ariaModal: true,
-        // The form moves the focus on to its first field.
+        // Unless the first field below has it.
         autoFocus: 'dialog',
         restoreFocus: false,
         backdropClass: 'dialog-backdrop',
@@ -92,6 +92,8 @@ export class PolicyDialog {
         // The address decides that.
         closeOnNavigation: false,
       });
+      // Missing while the content is still loading.
+      opened.overlayRef.overlayElement.querySelector('input')?.focus();
       opened.keydownEvents.subscribe((event) => {
         if (event.key !== 'Escape' || hasModifierKey(event) || this.locked()) return;
         event.preventDefault();

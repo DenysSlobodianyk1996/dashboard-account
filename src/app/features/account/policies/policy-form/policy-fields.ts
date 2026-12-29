@@ -29,6 +29,8 @@ const MAX_NUMBER_LENGTH = 20;
 const MESSAGES: Record<string, string> = {
   characters: 'Use only letters, digits and hyphens.',
   length: `Use at most ${MAX_NUMBER_LENGTH} characters.`,
+  inUse: 'This number is already in use. Enter another.',
+  checkFailed: 'The number could not be checked.',
   numberMissing: 'An active policy needs a number.',
   lobMissing: 'Choose a line of business.',
   date: 'Enter a valid date.',
