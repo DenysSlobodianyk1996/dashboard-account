@@ -91,6 +91,89 @@ test('the policy form leaves the page as it was, and refuses an incomplete date'
   expect(await scrollTop()).toBe(before);
 });
 
+test.describe('adding a policy', () => {
+  // All tests share one mock API. No other test looks at the policies of this account.
+
+  test.afterEach(async ({ request }) => {
+    const response = await request.get(`${API}/policies?accountId=101`);
+    for (const { id, lob } of (await response.json()) as { id: number; lob: string }[]) {
+      if (lob !== 'Property') await request.delete(`${API}/policies/${id}`);
+    }
+    await request.patch(`${API}/accounts/101`, { data: { premium: 12500 } });
+  });
+
+  test('is done with the keyboard, after a number that is in use, and lasts, as does a later edit', async ({
+    page,
+  }) => {
+    const table = block(page, 'Policies table');
+    const cards = block(page, 'Policies');
+    const total = table.getByRole('row', { name: /^Total/ });
+    const added = table.getByRole('row', { name: /Cyber Liability PL-2026-0101/ });
+    const actions = added.getByRole('button', {
+      name: 'Actions for Cyber Liability policy PL-2026-0101',
+    });
+    const addForm = page.getByRole('dialog', { name: 'Add policy' });
+    const editForm = page.getByRole('dialog', { name: 'Edit policy' });
+    const number = addForm.getByLabel('Policy number');
+    const submit = addForm.getByRole('button', { name: 'Add policy' });
+
+    await page.goto('accounts/101');
+    await expect(total).toContainText('Total (1)');
+    await table.getByRole('button', { name: 'Add policy' }).press('Enter');
+    await expect(number).toBeFocused();
+    // The number of the other policy, in small letters.
+    await page.keyboard.type('pl-2025-0001');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Cyber');
+    await expect(addForm.getByLabel('Line of business')).toHaveValue('Cyber Liability');
+    // Not typed, because the order of day and month follows the system.
+    await addForm.getByLabel('Effective date').fill('2026-09-01');
+    await addForm.getByLabel('Expiration date').fill('2027-08-31');
+    await addForm.getByLabel('Renewal premium, USD').focus();
+    await page.keyboard.type('7500');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Active');
+    await expect(addForm.getByLabel('Status')).toHaveValue('Active');
+    await expect(number).toHaveAccessibleDescription(
+      'This number is already in use. Enter another.',
+    );
+    await expect(submit).toBeDisabled();
+
+    await number.focus();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('PL-2026-0101');
+    await expect(submit).toBeEnabled();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('PL-2026-0101 is now in the list.')).toBeVisible();
+    await expect(page).toHaveURL('/accounts/101');
+    await expect(table.getByRole('button', { name: 'Add policy' })).toBeFocused();
+    async function expectAdded(premium: string, sum: string) {
+      await expect(added).toContainText('09/01/202608/31/2027');
+      await expect(added).toContainText(premium);
+      await expect(total).toContainText('Total (2)');
+      await expect(total).toContainText(sum);
+      // Only the other policy has an expiring premium to compare with.
+      await expect(total).toContainText('4.2%');
+      await expect(cards).toContainText(`Premium: ${premium}`);
+    }
+    await expectAdded('$7,500', '$20,000');
+    await page.reload();
+    await expectAdded('$7,500', '$20,000');
+
+    await actions.press('Enter');
+    await page.keyboard.press('Enter');
+    await editForm.getByLabel('Renewal premium, USD').press('ControlOrMeta+A');
+    await page.keyboard.type('8,000');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('PL-2026-0101 now has your changes.')).toBeVisible();
+    await expect(actions).toBeFocused();
+    await expectAdded('$8,000', '$20,500');
+    await page.reload();
+    await expectAdded('$8,000', '$20,500');
+  });
+});
+
 test('a policy is edited with the keyboard, which goes back to its row or to the table', async ({
   page,
 }) => {
@@ -249,6 +332,22 @@ test.describe('on a tablet', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(834);
     }
     expect(problems).toEqual([]);
+  });
+
+  test('the policies table scrolls inside its block, and its form fits', async ({ page }) => {
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await page.goto('accounts/104');
+    const lastMenu = page.getByRole('button', { name: 'Actions for Umbrella policy 5274936' });
+    await expect(lastMenu).toBeAttached();
+    await expect(lastMenu).not.toBeInViewport();
+    await lastMenu.focus();
+    await expect(lastMenu).toBeInViewport({ ratio: 1 });
+    expect(await pageWidth()).toBe(834);
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Edit policy' })).toBeInViewport({ ratio: 1 });
+    expect(await pageWidth()).toBe(834);
   });
 });
 
