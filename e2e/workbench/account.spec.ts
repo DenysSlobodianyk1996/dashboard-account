@@ -55,6 +55,42 @@ test.describe('applying a recommendation', () => {
   });
 });
 
+test('the policy form leaves the page as it was, and refuses an incomplete date', async ({
+  page,
+}) => {
+  const view = 'policyStatus=active&policyGroup=status';
+  const scrollTop = () => page.evaluate(() => Math.round(window.scrollY));
+  const add = page.getByRole('button', { name: 'Add policy' });
+  const form = page.getByRole('dialog', { name: 'Add policy' });
+  await page.goto(`accounts/104?${view}`);
+  await expect(block(page, 'Policies table')).toContainText('Total (3)');
+  await add.focus();
+  await expect(add).toBeInViewport();
+  const before = await scrollTop();
+  expect(before).toBeGreaterThan(0);
+
+  await add.press('Enter');
+  await expect(page).toHaveURL(`/accounts/104/policies/new?${view}`);
+  await expect(form.getByLabel('Policy number')).toBeFocused();
+
+  await form.getByLabel('Line of business').selectOption('Property');
+  await form.getByLabel('Renewal premium, USD').fill('64830');
+  await expect(form.getByRole('button', { name: 'Add policy' })).toBeEnabled();
+  await form.getByLabel('Effective date').focus();
+  await page.keyboard.type('02');
+  await form.getByLabel('Status').focus();
+  await expect(form.getByLabel('Effective date')).toHaveAccessibleDescription(
+    'Enter a valid date.',
+  );
+  await expect(form.getByRole('button', { name: 'Add policy' })).toBeDisabled();
+
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(page).toHaveURL(`/accounts/104?${view}`);
+  await expect(add).toBeFocused();
+  expect(await scrollTop()).toBe(before);
+});
+
 const BLOCKS = [
   { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },

@@ -55,9 +55,7 @@ test('keeps an applied recommendation after a reload until the demo data is rese
   await expect(applied).toHaveCount(0);
 });
 
-test('shows the new account premium on the Dashboard after a policy is added, also after a reload', async ({
-  page,
-}) => {
+test('keeps an added policy after a reload, and its premium on the Dashboard', async ({ page }) => {
   const account = page
     .getByRole('region', { name: 'My accounts' })
     .getByRole('row', { name: /Maritime Logistics Corp/ });
@@ -65,19 +63,26 @@ test('shows the new account premium on the Dashboard after a policy is added, al
   await expect(account).toContainText('$1.2M');
   await expect(account).toContainText('$1.3M');
 
-  // The policy form is not built yet, so the page sends the request itself.
-  const status = await page.evaluate(async () => {
-    const body = JSON.stringify({ accountId: 104, lob: 'Property', premium: 1000000 });
-    return (await fetch('api/policies', { method: 'POST', body })).status;
-  });
-  expect(status).toBe(201);
+  await account.getByRole('link').click();
+  await page.getByRole('button', { name: 'Add policy' }).click();
+  const form = page.getByRole('dialog', { name: 'Add policy' });
+  await form.getByLabel('Policy number').fill('PL-2026-0042');
+  await form.getByLabel('Line of business').selectOption('Cyber Liability');
+  await form.getByLabel('Renewal premium, USD').fill('1000000');
+  await form.getByRole('button', { name: 'Add policy' }).click();
+  await expect(page.getByText('PL-2026-0042 is now in the list.')).toBeVisible();
+  await expect(page).toHaveURL(/\/accounts\/104$/);
 
-  for (let reload = 1; reload <= 2; reload++) {
-    await page.reload();
-    await expect(account).toContainText('$2.2M');
-    // The rated premium stays.
-    await expect(account).toContainText('$1.3M');
-  }
+  const table = page.getByRole('region', { name: 'Policies table' });
+  await expect(table).toContainText('$2,214,830');
+  await page.reload();
+  await expect(table).toContainText('$2,214,830');
+  await expect(table.getByRole('row', { name: /Cyber Liability PL-2026-0042/ })).toBeVisible();
+
+  await page.goto('dashboard?q=maritime');
+  await expect(account).toContainText('$2.2M');
+  // The rated premium stays.
+  await expect(account).toContainText('$1.3M');
 });
 
 test('opens a copied Dashboard address, and the same view again after a reload', async ({
