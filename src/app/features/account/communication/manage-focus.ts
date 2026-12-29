@@ -30,10 +30,15 @@ export function manageFocus(accountId: Signal<number>, sections: Signal<unknown>
       case 'closed':
         document.getElementById(`reply-${id}`)?.focus();
         break;
-      case 'sending':
+      case 'sending': {
         // A filter can hide the message once it has a reply.
-        (card ?? block)?.focus({ preventScroll: true });
+        const target = card ?? block;
+        target?.focus({ preventScroll: true });
+        // Out of view after "Try again" elsewhere on the page. Scrolls no more than needed, unlike
+        // `focus`. jsdom cannot scroll.
+        target?.scrollIntoView?.({ block: 'nearest' });
         break;
+      }
       case 'failed':
         // Unless the user is already somewhere else on the page.
         if (!active || active === document.body || active === block || card?.contains(active)) {
