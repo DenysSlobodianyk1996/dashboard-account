@@ -83,3 +83,17 @@ _Avoid_: Ticket, request
 **Open Task**:
 A work item assigned to the current user.
 _Avoid_: To-do, notification
+
+### Communication
+
+**Message**:
+Something a person outside the insurer wrote to the underwriter about an account. It is New, Read or Responded.
+_Avoid_: Email, conversation, notification
+
+**Attachment**:
+A file that came with a message.
+_Avoid_: Document, upload
+
+**Reply**:
+The answer of an underwriter to a message. It belongs to that message, which it makes Responded.
+_Avoid_: Response, comment, message

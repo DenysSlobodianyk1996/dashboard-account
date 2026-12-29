@@ -26,6 +26,12 @@ const seed: Database = {
     { id: 1, name: 'Marine Cargo' },
     { id: 2, name: 'Property' },
   ],
+  messages: [
+    { id: 41, accountId: 2, subject: 'Second', sentAt: '2025-04-05T09:45:00Z' },
+    { id: 42, accountId: 3, subject: 'Of another account', sentAt: '2025-08-29T08:30:00Z' },
+    { id: 43, accountId: 2, subject: 'Oldest', sentAt: '2025-02-28T11:15:00Z' },
+    { id: 44, accountId: 2, subject: 'Newest', sentAt: '2025-04-05T14:20:00Z' },
+  ],
   news: [
     { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
     { id: 2, title: 'Oldest', publishedAt: '2025-08-31T10:00:00Z' },
@@ -207,6 +213,17 @@ describe.each(targets)('$name', ({ start }) => {
       ['recommendations', 1, []],
     ])('returns only the %s of account %i', async (collection, accountId, ids) => {
       expect(await list(`/${collection}?accountId=${accountId}`)).toEqual({
+        status: 200,
+        total: String(ids.length),
+        ids,
+      });
+    });
+
+    it.each([
+      [2, [44, 41, 43]],
+      [1, []],
+    ])('returns the messages of account %i, newest first', async (accountId, ids) => {
+      expect(await list(`/messages?accountId=${accountId}&_sort=sentAt&_order=desc`)).toEqual({
         status: 200,
         total: String(ids.length),
         ids,
