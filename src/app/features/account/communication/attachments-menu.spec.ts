@@ -46,11 +46,10 @@ describe('Attachments', () => {
     await user.keyboard('{Enter}');
     expect(attachments).toHaveAttribute('aria-expanded', 'true');
     expect(files()[0]).toHaveFocus();
-    // The CDK reads the old `keyCode`, which user-event leaves out for arrow keys.
+    // The CDK reads the old `keyCode`, which user-event leaves out for these keys.
     fireEvent.keyDown(files()[0], { key: 'ArrowDown', keyCode: 40 });
     expect(files()[1]).toHaveFocus();
-
-    await user.keyboard('{Escape}');
+    fireEvent.keyDown(files()[1], { key: 'Escape', keyCode: 27 });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(attachments).toHaveAttribute('aria-expanded', 'false');
     expect(attachments).toHaveFocus();
