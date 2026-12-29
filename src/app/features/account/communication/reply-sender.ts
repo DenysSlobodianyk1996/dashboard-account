@@ -1,0 +1,208 @@
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { effect, inject, Service, signal } from '@angular/core';
+import { Subject } from 'rxjs';
+
+import { API_BASE_URL } from '../../../core/api/api-base-url';
+import { CURRENT_USER } from '../../../core/current-user';
+import { describeError, SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
+import { Notifications } from '../../../core/notifications/notifications';
+import { RoleStore } from '../../../core/role/role-store';
+import { OptimisticSaves } from '../optimistic-saves';
+import { replyProblem } from './reply-text';
+import type { Message, Reply } from './with-messages';
+
+interface SendingReply {
+  /** Of the message. */
+  id: number;
+  message: Message;
+  reply: Reply;
+}
+
+interface OpenForm {
+  text: string;
+  /** Whether it holds a reply that was not sent, which outlives leaving the page. */
+  hasFailed: boolean;
+}
+
+/** What happened to the reply of a message. The block moves the focus accordingly. */
+export interface ReplyEvent {
+  message: Message;
+  /** "refused": "Try again" found a text that cannot be sent. */
+  what: 'opened' | 'closed' | 'sending' | 'failed' | 'refused';
+}
+
+/**
+ * Sends the replies and keeps the text of the open forms. Shared by the whole app and not part of
+ * the account page, because a reply can fail, or be tried again, after the user has left that page.
+ * A card cannot keep the text either: it is created anew when its message moves to another place.
+ */
+@Service()
+export class ReplySender {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${inject(API_BASE_URL)}/messages`;
+  private readonly notifications = inject(Notifications);
+  private readonly roles = inject(RoleStore);
+  private readonly saves = new OptimisticSaves<SendingReply, Message>({
+    keyOf,
+    readOnlyDetail: 'Switch to Underwriter in the avatar menu to reply to messages.',
+  });
+
+  private readonly openForms = signal<ReadonlyMap<number, OpenForm>>(new Map());
+  /** The messages as the API returned them last, by their id. */
+  private readonly loaded = new Map<number, Message>();
+
+  readonly sending = this.saves.saving;
+  /** The messages with their replies, in the order in which these were sent. */
+  readonly sent = this.saves.saved;
+  /** By the id of the message. */
+  readonly forms = this.openForms.asReadonly();
+  readonly events = new Subject<ReplyEvent>();
+
+  constructor() {
+    effect(() => {
+      if (!this.roles.isUnderwriter()) this.openForms.set(new Map());
+    });
+  }
+
+  /** Says what the API knows, which can be more than this page has sent. */
+  noteLoaded(messages: readonly Message[]): void {
+    for (const message of messages) this.loaded.set(message.id, message);
+  }
+
+  /** Opens the form because the user asked for it. One that is open already keeps its text. */
+  open(message: Message): void {
+    if (!this.openForms().has(message.id)) {
+      this.saves.withdrawError(message.id);
+      this.setForm(message.id, { text: '', hasFailed: false });
+    }
+    this.events.next({ message, what: 'opened' });
+  }
+
+  write(id: number, text: string): void {
+    const form = this.openForms().get(id);
+    if (form) this.setForm(id, { ...form, text });
+  }
+
+  /** Discards the text. */
+  cancel(message: Message): void {
+    this.removeForm(message.id);
+    this.events.next({ message, what: 'closed' });
+  }
+
+  /** Discards the texts that were never sent, because the user leaves the page. */
+  leave(): void {
+    this.openForms.update((forms) => new Map([...forms].filter(([, { hasFailed }]) => hasFailed)));
+  }
+
+  /** @param text Has to be valid. The spaces around it are not sent. */
+  send(message: Message, text: string): void {
+    const { id } = message;
+    if (this.sending().some((other) => other.id === id) || !this.saves.mayChange()) return;
+    if (this.isAnswered(id)) {
+      this.removeForm(id);
+      this.notifications.warning('This message already has a reply', {
+        detail: `Your reply to ${message.sender} was not sent.`,
+        key: keyOf(id),
+      });
+      return;
+    }
+
+    const reply: Reply = {
+      author: CURRENT_USER.name,
+      sentAt: new Date().toISOString(),
+      body: text.trim(),
+    };
+    const request = this.http.patch<Message>(
+      `${this.url}/${id}`,
+      // Replaces the whole list, which is empty: a message with a reply gets no other.
+      { status: 'Responded', replies: [reply] },
+      { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) },
+    );
+    this.removeForm(id);
+    this.saves.start({ id, message, reply }, request, {
+      succeeded: () => this.reportSuccess(message),
+      failed: (error) => this.undo(message, reply, error),
+    });
+    this.events.next({ message, what: 'sending' });
+  }
+
+  private reportSuccess({ id, sender }: Message): void {
+    this.notifications.success('Reply sent', {
+      detail: `Your reply to ${sender} was sent.`,
+      key: keyOf(id),
+    });
+  }
+
+  private undo(message: Message, reply: Reply, error: unknown): void {
+    const { id, sender } = message;
+    // Only the answer was lost. The reply arrived, and was loaded again since.
+    if (this.loaded.get(id)?.replies.some((other) => isSame(other, reply))) {
+      this.reportSuccess(message);
+      return;
+    }
+    this.notifications.error('Reply was not sent', {
+      detail: `Your reply to ${sender} was undone. ${describeError(error).detail}`,
+      action: { label: 'Try again', run: () => this.tryAgain(message, reply.body) },
+      key: keyOf(id),
+    });
+    if (!this.roles.isUnderwriter()) return;
+    this.setForm(id, { text: reply.body, hasFailed: true });
+    this.events.next({ message, what: 'failed' });
+  }
+
+  /** Sends what the form holds now, or without a form what was not sent. */
+  private tryAgain(message: Message, failedText: string): void {
+    const text = this.openForms().get(message.id)?.text ?? failedText;
+    const problem = replyProblem(text);
+    if (!problem) {
+      this.send(message, text);
+      return;
+    }
+    // Shown again, because the form can be on another page or hidden by a filter.
+    this.notifications.error('Reply was not sent', {
+      detail: `Your reply to ${message.sender} cannot be sent yet. ${problem}`,
+      action: { label: 'Try again', run: () => this.tryAgain(message, failedText) },
+      key: keyOf(message.id),
+    });
+    this.events.next({ message, what: 'refused' });
+  }
+
+  /** What was sent from here counts also when an older answer of the API arrives after it. */
+  private isAnswered(id: number): boolean {
+    return (
+      this.sent().some((message) => message.id === id) || !!this.loaded.get(id)?.replies.length
+    );
+  }
+
+  private setForm(id: number, form: OpenForm): void {
+    this.openForms.update((forms) => new Map(forms).set(id, form));
+  }
+
+  private removeForm(id: number): void {
+    this.openForms.update((forms) => new Map([...forms].filter(([other]) => other !== id)));
+  }
+}
+
+/** The messages from the API, with the replies that it may not know of yet. */
+export function withReplies(
+  messages: readonly Message[],
+  sent: readonly Message[],
+  sending: readonly SendingReply[],
+): Message[] {
+  return messages.map((loaded) => {
+    const message = sent.find(({ id }) => id === loaded.id) ?? loaded;
+    const reply = sending.find(({ id }) => id === loaded.id)?.reply;
+    // The API can already return a reply before it has confirmed it.
+    if (!reply || message.replies.some((other) => isSame(other, reply))) return message;
+    return { ...message, status: 'Responded', replies: [...message.replies, reply] };
+  });
+}
+
+function isSame(a: Reply, b: Reply): boolean {
+  return a.sentAt === b.sentAt && a.author === b.author && a.body === b.body;
+}
+
+/** Of the notifications about a message. */
+function keyOf(id: number): string {
+  return `message-${id}`;
+}

@@ -13,14 +13,17 @@ import {
 } from '@angular/core';
 
 import { keepFocus } from '../../../shared/focus/keep-focus';
+import { RoleStore } from '../../../core/role/role-store';
 import { formatDay } from '../../../shared/format/day';
 import { MessageReplies } from './message-replies';
+import { ReplyForm } from './reply-form';
+import { ReplySender } from './reply-sender';
 import type { Message } from './with-messages';
 
 /** One message, with its replies. A long text is cut until "Show more". */
 @Component({
   selector: 'app-message-card',
-  imports: [MessageReplies],
+  imports: [MessageReplies, ReplyForm],
   templateUrl: './message-card.html',
   styleUrl: './message-card.scss',
   host: {
@@ -36,6 +39,8 @@ export class MessageCard {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   protected readonly formatDay = formatDay;
+  protected readonly sender = inject(ReplySender);
+  private readonly roles = inject(RoleStore);
 
   readonly message = input.required<Message>();
   /** The newest message of the account is always shown in full. */
@@ -52,8 +57,19 @@ export class MessageCard {
   );
   protected readonly toggleLabel = computed(() => (this.isOpen() ? 'Show less' : 'Show more'));
 
+  /** A message gets one reply. */
+  protected readonly canReply = computed(
+    () => this.roles.isUnderwriter() && this.message().replies.length === 0,
+  );
+  protected readonly replyForm = computed(() =>
+    this.canReply() ? this.sender.forms().get(this.message().id) : undefined,
+  );
+  protected readonly sendingReply = computed(
+    () => this.sender.sending().find(({ id }) => id === this.message().id)?.reply,
+  );
+
   constructor() {
-    keepFocus(this.hasToggle);
+    keepFocus(() => [this.hasToggle(), this.canReply(), this.replyForm()]);
 
     const destroyRef = inject(DestroyRef);
     const { fonts } = inject(DOCUMENT);

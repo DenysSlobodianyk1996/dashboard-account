@@ -1,0 +1,395 @@
+import type { TestRequest } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { screen, within } from '@testing-library/angular';
+
+import { type Role, RoleStore } from '../../../core/role/role-store';
+import { atlas, maritime } from '../testing/accounts';
+import { messages, newBusiness, quote, renewal } from '../testing/messages';
+import { block, broken, openAccount, reply } from '../testing/open-account';
+import type { Message } from './with-messages';
+
+type Page = Awaited<ReturnType<typeof openAccount>>;
+
+const TEXT = 'Yes, please.\nSend the options.';
+const RENEWAL = { method: 'PATCH', url: 'api/messages/1' };
+const QUOTE = { method: 'PATCH', url: 'api/messages/2' };
+
+const article = (subject: string) => block('Communication').getByRole('article', { name: subject });
+const card = (subject: string) => within(article(subject));
+const replyButton = (subject: string) =>
+  card(subject).queryByRole('button', { name: `Reply: ${subject}` });
+const field = (subject: string) => card(subject).queryByLabelText('Your reply');
+const replies = (subject: string) => {
+  const list = card(subject).queryByRole('list', { name: 'Replies' });
+  return list ? within(list).getAllByRole('listitem') : [];
+};
+const tryAgain = () => screen.getByRole('button', { name: 'Try again' });
+
+/** The message as the API returns it with the reply that was sent. */
+const answered = (message: Message, { request }: TestRequest): Message => ({
+  ...message,
+  ...(request.body as Pick<Message, 'status' | 'replies'>),
+});
+
+async function write(page: Page, subject: string, text: string) {
+  await page.user.click(replyButton(subject)!);
+  await page.user.click(field(subject)!);
+  await page.user.paste(text);
+}
+
+async function send(page: Page, subject: string, text = TEXT) {
+  await write(page, subject, text);
+  await page.user.click(card(subject).getByRole('button', { name: 'Send' }));
+}
+
+async function openAndSend(subject = 'New Quote Request') {
+  const page = await openAccount(maritime, { messages: reply(messages) });
+  await send(page, subject);
+  return page;
+}
+
+function fail(page: Page, request: TestRequest) {
+  broken(request);
+  page.settle();
+}
+
+function setRole(page: Page, role: Role) {
+  TestBed.inject(RoleStore).setRole(role);
+  page.settle();
+}
+
+/** What was requested when an account opens, but not answered yet. */
+async function openUnanswered(page: Page) {
+  let messagesRequest: TestRequest | undefined;
+  await page.goTo(maritime, { messages: (request) => (messagesRequest = request) });
+  return messagesRequest!;
+}
+
+const isShown = (subject = 'New Quote Request') => {
+  expect(replies(subject)).toHaveLength(1);
+  expect(card(subject).getByText('Responded')).toBeVisible();
+  expect(replyButton(subject)).not.toBeInTheDocument();
+  expect(field(subject)).not.toBeInTheDocument();
+};
+const isUndone = (subject = 'New Quote Request') => {
+  expect(replies(subject)).toHaveLength(0);
+  expect(card(subject).getByText('New')).toBeVisible();
+};
+
+describe('Sending a reply', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows it at once with "Sending…", and sends it without the spaces around it', async () => {
+    const page = await openAccount(maritime, { messages: reply(messages) });
+
+    await send(page, 'New Quote Request', `  ${TEXT}\n`);
+
+    isShown();
+    const [shown] = replies('New Quote Request');
+    expect(shown).toHaveTextContent(/^Arthur \/\/ .*Sending…/);
+    expect(within(shown).getByText(/Yes, please/).textContent).toBe(TEXT);
+    const { body } = page.http.expectOne(QUOTE).request;
+    expect(body).toEqual({
+      status: 'Responded',
+      replies: [{ author: 'Arthur', sentAt: expect.any(String), body: TEXT }],
+    });
+  });
+
+  it('says that it was sent', async () => {
+    const page = await openAndSend();
+    const request = page.http.expectOne(QUOTE);
+
+    request.flush(answered(quote, request));
+    page.settle();
+
+    isShown();
+    expect(screen.queryByText('Sending…')).not.toBeInTheDocument();
+    expect(screen.getByText('Reply sent')).toBeVisible();
+    expect(screen.getByText('Your reply to Sarah Chen was sent.')).toBeVisible();
+  });
+
+  it('is undone after a failure, with the form open again as it was', async () => {
+    const page = await openAndSend();
+
+    fail(page, page.http.expectOne(QUOTE));
+
+    isUndone();
+    expect(field('New Quote Request')).toHaveValue(TEXT);
+    expect(card('New Quote Request').getByRole('button', { name: 'Send' })).toBeEnabled();
+    expect(screen.getByText('Reply was not sent')).toBeVisible();
+    expect(screen.getByText(/^Your reply to Sarah Chen was undone\. /)).toBeVisible();
+  });
+
+  it('undoes only the one that failed', async () => {
+    const page = await openAndSend();
+    const failing = page.http.expectOne(QUOTE);
+    await send(page, 'Policy Renewal');
+    const other = page.http.expectOne(RENEWAL);
+    other.flush(answered(renewal, other));
+    page.settle();
+
+    fail(page, failing);
+
+    isUndone('New Quote Request');
+    isShown('Policy Renewal');
+    expect(screen.getByText('Reply sent')).toBeVisible();
+    expect(screen.getByText('Reply was not sent')).toBeVisible();
+  });
+
+  it('keeps what is being written to other messages', async () => {
+    const page = await openAndSend();
+    await write(page, 'Policy Renewal', 'Half a sent');
+
+    fail(page, page.http.expectOne(QUOTE));
+
+    expect(field('Policy Renewal')).toHaveValue('Half a sent');
+    expect(field('Policy Renewal')).toHaveFocus();
+  });
+
+  describe('after leaving the page', () => {
+    it.each(['sent', 'not sent'])(
+      'does not change the page of another account when it is %s',
+      async (result) => {
+        const page = await openAndSend();
+        const request = page.http.expectOne(QUOTE);
+        const other = { ...newBusiness, id: 9, accountId: atlas.id, status: 'New' as const };
+        await page.goTo(atlas, { messages: reply([other]) });
+        const before = article('New Business').textContent;
+        const focused = document.activeElement;
+        expect(request.cancelled).toBe(false);
+
+        if (result === 'sent') request.flush(answered(quote, request));
+        else broken(request);
+        page.settle();
+
+        expect(article('New Business').textContent).toBe(before);
+        expect(focused).toHaveFocus();
+        expect(
+          screen.getByText(result === 'sent' ? 'Reply sent' : 'Reply was not sent'),
+        ).toBeVisible();
+      },
+    );
+
+    it('is still shown when the account opens again meanwhile', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      await page.goTo(atlas);
+
+      await page.goTo(maritime, { messages: reply(messages) });
+
+      isShown('Policy Renewal');
+      expect(card('Policy Renewal').getByText('Sending…')).toBeVisible();
+      request.flush(answered(renewal, request));
+      page.settle();
+      isShown('Policy Renewal');
+    });
+
+    it('stays when an answer that was requested before does not know it', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      await page.goTo(atlas);
+      const early = await openUnanswered(page);
+
+      request.flush(answered(renewal, request));
+      early.flush(messages);
+      page.settle();
+
+      isShown('Policy Renewal');
+    });
+
+    it('is not shown twice when the API already returns it', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      await page.goTo(atlas);
+
+      await page.goTo(maritime, { messages: reply([answered(renewal, request)]) });
+
+      isShown('Policy Renewal');
+    });
+
+    it('counts as sent when only the confirmation is lost', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      await page.goTo(atlas);
+      await page.goTo(maritime, { messages: reply([answered(renewal, request)]) });
+
+      fail(page, request);
+
+      isShown('Policy Renewal');
+      expect(screen.getByText('Reply sent')).toBeVisible();
+      expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
+    });
+
+    it('gives way to a later answer', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      request.flush(answered(renewal, request));
+      await page.goTo(atlas);
+
+      await page.goTo(maritime, { messages: reply(messages) });
+
+      isUndone('Policy Renewal');
+    });
+
+    it('has its form open when the user returns, unlike one that was never sent', async () => {
+      const page = await openAndSend();
+      const request = page.http.expectOne(QUOTE);
+      await write(page, 'Policy Renewal', 'Never sent');
+      await page.goTo(atlas);
+      fail(page, request);
+
+      await page.goTo(maritime, { messages: reply(messages) });
+
+      expect(field('New Quote Request')).toHaveValue(TEXT);
+      expect(field('Policy Renewal')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('"Try again"', () => {
+    async function openAndFail() {
+      const page = await openAndSend();
+      fail(page, page.http.expectOne(QUOTE));
+      return page;
+    }
+    const sentText = (page: Page) =>
+      (page.http.expectOne(QUOTE).request.body as Message).replies[0].body;
+
+    it('sends what the form holds now', async () => {
+      const page = await openAndFail();
+      await page.user.clear(field('New Quote Request')!);
+      await page.user.type(field('New Quote Request')!, 'Another text');
+
+      await page.user.click(tryAgain());
+
+      expect(sentText(page)).toBe('Another text');
+      isShown();
+      expect(article('New Quote Request')).toHaveFocus();
+      expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
+    });
+
+    it('goes to the field when its text cannot be sent, and stays', async () => {
+      const page = await openAndFail();
+      await page.user.clear(field('New Quote Request')!);
+
+      await page.user.click(tryAgain());
+
+      page.http.expectNone(QUOTE);
+      expect(field('New Quote Request')).toHaveFocus();
+      expect(field('New Quote Request')).toHaveAccessibleDescription('Enter your reply.');
+      expect(tryAgain()).toBeVisible();
+    });
+
+    it('sends what failed after the form was closed, and shows the reply', async () => {
+      const page = await openAndFail();
+      await page.user.click(card('New Quote Request').getByRole('button', { name: 'Cancel' }));
+      await page.user.click(tryAgain());
+
+      expect(sentText(page)).toBe(TEXT);
+      isShown();
+    });
+
+    it('works from the page of another account', async () => {
+      const page = await openAndFail();
+      await page.goTo(atlas);
+
+      await page.user.click(tryAgain());
+      const request = page.http.expectOne(QUOTE);
+      request.flush(answered(quote, request));
+      page.settle();
+
+      expect(page.router.url).toBe('/accounts/112');
+      expect(screen.getByText('Reply sent')).toBeVisible();
+    });
+
+    it('is no longer offered once the form is opened again', async () => {
+      const page = await openAndFail();
+      await page.user.click(card('New Quote Request').getByRole('button', { name: 'Cancel' }));
+
+      await write(page, 'New Quote Request', 'Something new');
+
+      expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
+      expect(field('New Quote Request')).toHaveValue('Something new');
+    });
+
+    it('does not send a second reply to a message that got one elsewhere', async () => {
+      const page = await openAndFail();
+      await page.goTo(atlas);
+      const elsewhere = { author: 'Arthur', sentAt: '2026-01-01T12:00:00Z', body: 'Done.' };
+      await page.goTo(maritime, {
+        messages: reply([renewal, { ...quote, status: 'Responded', replies: [elsewhere] }]),
+      });
+
+      await page.user.click(tryAgain());
+
+      page.http.expectNone(QUOTE);
+      expect(screen.getByText('This message already has a reply')).toBeVisible();
+    });
+
+    it('is not offered twice while it is being sent', async () => {
+      const page = await openAndFail();
+
+      await page.user.click(tryAgain());
+
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+      page.http.expectOne(QUOTE);
+    });
+  });
+
+  describe('for a Viewer', () => {
+    it('is not offered', async () => {
+      localStorage.setItem('dashboard-account.role', 'Viewer');
+      await openAccount(maritime, { messages: reply(messages) });
+
+      expect(screen.queryByRole('button', { name: /^Reply/ })).not.toBeInTheDocument();
+    });
+
+    it('closes the open forms for good', async () => {
+      const page = await openAccount(maritime, { messages: reply(messages) });
+      await write(page, 'Policy Renewal', 'Half a sent');
+
+      setRole(page, 'Viewer');
+      expect(field('Policy Renewal')).not.toBeInTheDocument();
+      expect(article('Policy Renewal')).toHaveFocus();
+
+      setRole(page, 'Underwriter');
+      expect(field('Policy Renewal')).not.toBeInTheDocument();
+    });
+
+    it('goes on, but opens no form and is not tried again when it fails', async () => {
+      const page = await openAndSend();
+      setRole(page, 'Viewer');
+      isShown();
+      fail(page, page.http.expectOne(QUOTE));
+      isUndone();
+      expect(field('New Quote Request')).not.toBeInTheDocument();
+
+      await page.user.click(tryAgain());
+
+      page.http.expectNone(QUOTE);
+      expect(screen.getByText('You have read-only access')).toBeVisible();
+      setRole(page, 'Underwriter');
+      expect(field('New Quote Request')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('focus', () => {
+    it('goes to the message, and back to the field after a failure', async () => {
+      const page = await openAndSend();
+      expect(article('New Quote Request')).toHaveFocus();
+
+      fail(page, page.http.expectOne(QUOTE));
+
+      expect(field('New Quote Request')).toHaveFocus();
+    });
+
+    it('stays where the user is working when sending fails', async () => {
+      const page = await openAndSend();
+      const elsewhere = screen.getByRole('button', { name: 'Add policy' });
+      elsewhere.focus();
+
+      fail(page, page.http.expectOne(QUOTE));
+
+      expect(elsewhere).toHaveFocus();
+    });
+  });
+});

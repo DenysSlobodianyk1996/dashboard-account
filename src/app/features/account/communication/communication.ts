@@ -1,10 +1,13 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LoadState } from '../../../shared/load/load-state';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
 import type { Account } from '../account';
 import { AccountStore } from '../account-store';
 import { MessageCard } from './message-card';
+import { manageReplyFocus } from './reply-focus';
+import { ReplySender } from './reply-sender';
 import type { Message } from './with-messages';
 
 @Component({
@@ -27,8 +30,26 @@ export class Communication {
     computation: () => [],
   });
 
+  constructor() {
+    const sender = inject(ReplySender);
+    const accountId = computed(() => this.account().id);
+
+    // Otherwise the reply would be hidden as soon as it is sent.
+    sender.events.pipe(takeUntilDestroyed()).subscribe(({ message, what }) => {
+      if (what === 'sending') this.setOpen(message.id, true);
+    });
+    manageReplyFocus(accountId, this.columns);
+    effect((onCleanup) => {
+      accountId();
+      onCleanup(() => untracked(() => sender.leave()));
+    });
+  }
+
   protected setOpen(id: number, isOpen: boolean): void {
-    this.openIds.update((ids) => (isOpen ? [...ids, id] : ids.filter((other) => other !== id)));
+    this.openIds.update((ids) => {
+      const others = ids.filter((other) => other !== id);
+      return isOpen ? [...others, id] : others;
+    });
   }
 }
 
