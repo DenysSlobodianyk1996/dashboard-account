@@ -1753,6 +1753,19 @@
       "lossRatio": null
     }
   ],
+  "linesOfBusiness": [
+    { "id": 1, "name": "Commercial Auto" },
+    { "id": 2, "name": "Cyber Liability" },
+    { "id": 3, "name": "D&O Liability" },
+    { "id": 4, "name": "Environmental Liability" },
+    { "id": 5, "name": "General Liability" },
+    { "id": 6, "name": "Marine Cargo" },
+    { "id": 7, "name": "Medical Malpractice" },
+    { "id": 8, "name": "Product Liability" },
+    { "id": 9, "name": "Property" },
+    { "id": 10, "name": "Umbrella" },
+    { "id": 11, "name": "Workers Comp" }
+  ],
   "workQueue": [
     {
       "id": 2,

@@ -22,6 +22,10 @@ const seed: Database = {
     { id: 12, accountId: 2, policyNo: null, lossRatio: null },
     { id: 13, accountId: 3, policyNo: '4631092', lossRatio: 9 },
   ],
+  linesOfBusiness: [
+    { id: 1, name: 'Marine Cargo' },
+    { id: 2, name: 'Property' },
+  ],
   news: [
     { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
     { id: 2, title: 'Oldest', publishedAt: '2025-08-31T10:00:00Z' },
@@ -209,6 +213,13 @@ describe.each(targets)('$name', ({ start }) => {
       });
     });
 
+    it('returns the lines of business', async () => {
+      const response = await send('/linesOfBusiness');
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(seed['linesOfBusiness']);
+    });
+
     it('answers 404 for an unknown collection', async () => {
       expect((await send('/invoices')).status).toBe(404);
     });
@@ -241,6 +252,30 @@ describe.each(targets)('$name', ({ start }) => {
       expect(response.status).toBe(201);
       expect(await response.json()).toEqual({ id: 14, accountId: 3, policyNo: 'PL-1' });
       expect(await list('/policies?accountId=3')).toMatchObject({ total: '2', ids: [13, 14] });
+    });
+
+    it('adds a policy with everything the form sends', async () => {
+      const policy = {
+        accountId: 3,
+        policyNo: null,
+        lob: 'Property',
+        premium: 64830,
+        status: 'Pending',
+        effective: null,
+        expiration: null,
+        expiringTechnicalPremium: null,
+        expiringPremium: null,
+        renewalToTechnicalPremium: null,
+        renewalTechnicalPremium: null,
+        lossRatio: null,
+      };
+
+      const response = await send('/policies', 'POST', policy);
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual({ ...policy, id: 14 });
+      const reloaded = await send('/policies?accountId=3');
+      expect(await reloaded.json()).toEqual([seed['policies'][2], { ...policy, id: 14 }]);
     });
 
     it('refuses to create a second record with the same id', async () => {
