@@ -1,0 +1,14 @@
+.columns,
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-content: start;
+}
+
+// The width of the block, which `app-load-state` measures: two columns of at least 460px.
+@container (min-width: 936px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

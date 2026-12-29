@@ -1,0 +1,11 @@
+<div class="title">
+  @if (message().status !== 'Read') {
+    <span class="status">{{ message().status }}</span>
+  }
+  <h3 [id]="id() + '-subject'">{{ message().subject }}</h3>
+</div>
+<p class="origin">
+  {{ message().sender }} //
+  <time [attr.datetime]="message().sentAt">{{ formatDay(message().sentAt) }}</time>
+</p>
+<p class="body">{{ message().body }}</p>

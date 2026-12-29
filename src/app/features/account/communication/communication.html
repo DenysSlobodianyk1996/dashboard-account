@@ -1,0 +1,31 @@
+<section id="communication" aria-labelledby="communication-heading" tabindex="-1">
+  <div class="section-heading">
+    <h2 id="communication-heading">Communication</h2>
+  </div>
+  <div class="card">
+    <app-load-state
+      [load]="store.messagesLoad()"
+      [isEmpty]="store.messages().length === 0"
+      loadingText="Loading messages"
+      failedText="Messages could not be loaded"
+      (retry)="store.loadMessages(account().id)"
+    >
+      <app-state-panel
+        whenEmpty
+        inBlock
+        kind="empty"
+        heading="No messages yet"
+        detail="Messages about this account appear here."
+      />
+      <div class="columns">
+        @for (column of columns(); track $index) {
+          <div class="column">
+            @for (message of column; track message.id) {
+              <app-message-card [message]="message" />
+            }
+          </div>
+        }
+      </div>
+    </app-load-state>
+  </div>
+</section>
