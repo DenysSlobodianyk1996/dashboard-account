@@ -8,7 +8,12 @@
       <h3>Winnability<app-winnability-dots [rating]="shown.winnabilityRating" /></h3>
       <p class="rating">{{ shown.winnabilityRating }}</p>
       <div class="link">
-        <a class="text-link" [routerLink]="[]" fragment="winnability">
+        <a
+          class="text-link"
+          [routerLink]="[]"
+          queryParamsHandling="preserve"
+          fragment="winnability"
+        >
           See all factors
           <app-arrow-icon />
         </a>

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/angular';
 
+import { maritime } from '../../testing/accounts';
 import { openAccount } from '../../testing/open-account';
 
 const sections = () => within(screen.getByRole('navigation', { name: 'Account details' }));
@@ -13,6 +14,15 @@ describe('SectionList', () => {
 
     await user.click(current);
     await vi.waitFor(() => expect(router.url).toBe('/accounts/104#winnability'));
+  });
+
+  it('keeps the search, filters and grouping of the policies table', async () => {
+    const view = '?policySearch=cargo&policyStatus=active&policyGroup=status';
+    const { user, router } = await openAccount(maritime, { query: view });
+
+    await user.click(sections().getByRole('link', { name: 'Winnability' }));
+
+    await vi.waitFor(() => expect(router.url).toBe(`/accounts/104${view}#winnability`));
   });
 
   it.each([

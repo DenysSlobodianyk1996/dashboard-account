@@ -68,7 +68,7 @@ async function goTo(url: string, answer?: Answer) {
 function answerAccountBlocks() {
   TestBed.inject(ApplicationRef).tick();
   TestBed.inject(HttpTestingController)
-    .match(({ params }) => params.has('accountId'))
+    .match(({ url, params }) => params.has('accountId') || url.endsWith('/linesOfBusiness'))
     .forEach((request) => request.flush([]));
 }
 
@@ -156,6 +156,7 @@ describe('routes', () => {
       await answerAccount(acme);
 
       expect(await screen.findByRole('heading', { level: 1, name: 'Add policy' })).toBeVisible();
+      answerAccountBlocks();
       await settle();
       expect(document.title).toBe('Add policy | Underwriting Workbench');
       expect(currentAddress()).toBe('/accounts/101/policies/new');

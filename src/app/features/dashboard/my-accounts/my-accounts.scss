@@ -1,38 +1,13 @@
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-8);
-  align-items: center;
   margin-bottom: 20px;
 
   h2 {
     margin-right: var(--space-16);
   }
-
-  .button {
-    min-width: 100px;
-  }
-
-  svg {
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
 }
 
 .search {
-  flex: 1 1 200px;
-  min-width: 0;
-  max-width: 250px;
-  height: 40px;
-  padding: 0 var(--space-16);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  color: var(--color-text);
-
   @media (max-width: 1023.98px) {
     max-width: none;
   }
@@ -92,15 +67,6 @@
   width: 4%;
 }
 
-// Stays in view while a narrow table scrolls sideways.
-.group {
-  display: inline-flex;
-  position: sticky;
-  left: var(--space-8);
-  gap: var(--space-8);
-  align-items: baseline;
-}
-
 .name:not(:hover) {
   color: inherit;
 }
@@ -110,39 +76,15 @@
   font-weight: var(--font-weight-bold);
 }
 
-.badge {
+.appetite {
   display: inline-block;
+  min-width: 84px;
   padding: var(--space-4) 10px;
   border-radius: 12px;
-  text-align: center;
-}
-
-.loss-ratio {
-  min-width: 52px;
-  font-size: var(--font-size-badge);
-  font-weight: var(--font-weight-bold);
-}
-
-.green {
-  background: var(--color-green);
-  color: var(--color-on-fill-dark);
-}
-
-.yellow {
-  background: var(--color-yellow);
-  color: var(--color-on-fill-dark);
-}
-
-.red {
-  background: var(--color-red);
-  color: var(--color-on-fill);
-}
-
-.appetite {
-  min-width: 84px;
   background: var(--color-tag);
   font-size: var(--font-size-table-header);
   font-weight: 600;
+  text-align: center;
   text-transform: uppercase;
 }
 

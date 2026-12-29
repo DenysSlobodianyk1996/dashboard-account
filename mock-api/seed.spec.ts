@@ -95,6 +95,14 @@ describe('seed', () => {
     ]);
   });
 
+  it('knows the line of business of every policy, account and work item', () => {
+    const known = seed['linesOfBusiness'].map(({ name }) => name);
+    const used = [...seed['policies'], ...seed['accounts'], ...seed['workQueue']];
+
+    expect(used.filter(({ lob }) => !known.includes(lob))).toEqual([]);
+    expect(new Set(known).size).toBe(known.length);
+  });
+
   it('uses every id and policy number once', () => {
     for (const records of Object.values(seed)) {
       expect(new Set(records.map(({ id }) => id)).size).toBe(records.length);

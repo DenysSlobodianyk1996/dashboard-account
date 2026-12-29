@@ -1,0 +1,4 @@
+// The CDK creates this element outside the component that opens the dialog.
+.dialog-backdrop {
+  background: var(--color-backdrop);
+}

@@ -81,7 +81,7 @@ Calculated values win over drawn numbers, and typos are corrected. Every deviati
 | Framework | Angular 22, standalone components, strict TypeScript, ESLint |
 | Structure | `core/`, `shared/`, `features/`, with lazy-loaded features |
 | State | NgRx SignalStore, one store per feature and no global store |
-| Requests | `HttpClient` and RxJS: auth and error interceptors, `switchMap`. Blocks that need the same data share one answer through the feature's store |
+| Requests | `HttpClient` and RxJS: auth and error interceptors, `switchMap`, and `shareReplay` for the lines of business, which are requested once. Blocks that need the same data share one answer through the feature's store |
 | Styling | Hand-written SCSS with design tokens; Angular CDK for dialogs and menus; no Angular Material |
 | Charts | Hand-built SVG |
 | Mock API | `json-server` locally, Mock Service Worker on the live site |

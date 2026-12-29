@@ -36,15 +36,3 @@ svg {
 .applied svg {
   stroke-width: 2;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .spinner {
-    animation: turn 1s linear infinite;
-  }
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}

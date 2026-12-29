@@ -8,12 +8,23 @@ const seed: Database = {
     { id: 1, name: 'Borealis Shipping', broker: 'Aon Risk', premium: 900, status: 'Active' },
     { id: 2, name: 'acme GmbH', broker: 'Marsh McLennan', premium: 12500, status: 'Active' },
     { id: 3, name: 'Cobalt Energy', broker: 'Aon Risk', premium: 1000, status: 'Under Review' },
-    { id: 4, name: 'Delta Foods', broker: 'Willis Towers', premium: 1000, status: 'Declined' },
+    {
+      id: 4,
+      name: 'Delta Foods',
+      broker: 'Willis Towers',
+      premium: 1000,
+      ratedPremium: 1100,
+      status: 'Declined',
+    },
   ],
   policies: [
     { id: 11, accountId: 2, policyNo: 'PL-2025-0001', lossRatio: 22 },
     { id: 12, accountId: 2, policyNo: null, lossRatio: null },
     { id: 13, accountId: 3, policyNo: '4631092', lossRatio: 9 },
+  ],
+  linesOfBusiness: [
+    { id: 1, name: 'Marine Cargo' },
+    { id: 2, name: 'Property' },
   ],
   news: [
     { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
@@ -202,6 +213,13 @@ describe.each(targets)('$name', ({ start }) => {
       });
     });
 
+    it('returns the lines of business', async () => {
+      const response = await send('/linesOfBusiness');
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(seed['linesOfBusiness']);
+    });
+
     it('answers 404 for an unknown collection', async () => {
       expect((await send('/invoices')).status).toBe(404);
     });
@@ -236,6 +254,30 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await list('/policies?accountId=3')).toMatchObject({ total: '2', ids: [13, 14] });
     });
 
+    it('adds a policy with everything the form sends', async () => {
+      const policy = {
+        accountId: 3,
+        policyNo: null,
+        lob: 'Property',
+        premium: 64830,
+        status: 'Pending',
+        effective: null,
+        expiration: null,
+        expiringTechnicalPremium: null,
+        expiringPremium: null,
+        renewalToTechnicalPremium: null,
+        renewalTechnicalPremium: null,
+        lossRatio: null,
+      };
+
+      const response = await send('/policies', 'POST', policy);
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual({ ...policy, id: 14 });
+      const reloaded = await send('/policies?accountId=3');
+      expect(await reloaded.json()).toEqual([seed['policies'][2], { ...policy, id: 14 }]);
+    });
+
     it('refuses to create a second record with the same id', async () => {
       const silenced = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
@@ -251,6 +293,25 @@ describe.each(targets)('$name', ({ start }) => {
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual(changed);
       expect(await (await send('/policies/11')).json()).toEqual(changed);
+    });
+
+    it('changes a policy with everything the form sends, and keeps its other fields', async () => {
+      const fields = {
+        policyNo: 'PL-7',
+        lob: 'Property',
+        premium: 64830,
+        status: 'Active',
+        effective: '2026-09-01',
+        expiration: '2027-09-01',
+      };
+
+      const response = await send('/policies/12', 'PATCH', fields);
+      const changed = { id: 12, accountId: 2, lossRatio: null, ...fields };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(changed);
+      const reloaded = await send('/policies?accountId=2');
+      expect(await reloaded.json()).toEqual([seed['policies'][0], changed]);
     });
 
     it('applies a recommendation and keeps it applied', async () => {
@@ -282,6 +343,57 @@ describe.each(targets)('$name', ({ start }) => {
 
     it('answers 404 when creating in an unknown collection', async () => {
       expect((await send('/invoices', 'POST', { total: 1 })).status).toBe(404);
+    });
+  });
+
+  describe('account premium', () => {
+    const accounts = async () => (await (await send('/accounts')).json()) as ApiRecord[];
+    const withPremium = (premium: number) =>
+      seed['accounts'].map((account) => (account.id === 4 ? { ...account, premium } : account));
+
+    /** Account 4 has no policies in the seed. The new ones get the ids 14 and 15. */
+    const addPolicies = async () => {
+      await send('/policies', 'POST', { accountId: 4, premium: 400, status: 'Active' });
+      await send('/policies', 'POST', { accountId: 4, premium: 250, status: 'Pending' });
+    };
+
+    it('is the total of the policies after one is added, and nothing else changes', async () => {
+      await addPolicies();
+
+      expect(await accounts()).toEqual(withPremium(650));
+    });
+
+    it.each([
+      ['PATCH', { premium: 900 }],
+      ['PUT', { accountId: 4, premium: 900, status: 'Active' }],
+    ])('follows a premium changed with %s', async (method, body) => {
+      await addPolicies();
+
+      await send('/policies/14', method, body);
+
+      expect(await accounts()).toEqual(withPremium(1150));
+    });
+
+    it('stays the same when another field of a policy changes', async () => {
+      await addPolicies();
+
+      await send('/policies/14', 'PATCH', { status: 'Pending', policyNo: 'PL-3' });
+
+      expect(await accounts()).toEqual(withPremium(650));
+    });
+
+    it('counts a policy without a premium as nothing', async () => {
+      await addPolicies();
+
+      await send('/policies/14', 'PATCH', { premium: null });
+
+      expect(await accounts()).toEqual(withPremium(250));
+    });
+
+    it('does not change when a policy is only read', async () => {
+      await send('/policies/11');
+
+      expect(await accounts()).toEqual(seed['accounts']);
     });
   });
 

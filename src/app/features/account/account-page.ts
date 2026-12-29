@@ -1,12 +1,14 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 import { AccountDetails } from './account-details/account-details';
 import { AccountHeader } from './account-header/account-header';
-import type { AccountLoad } from './account-load';
+import { type AccountLoad, accountOf } from './account-load';
 import { AccountStatus } from './account-status/account-status';
 import { AccountStore } from './account-store';
 import { Compliance } from './compliance/compliance';
 import { PerformanceMetrics } from './performance-metrics/performance-metrics';
+import { PoliciesTable } from './policies/policies-table/policies-table';
 import { PolicyCards } from './policies/policy-cards';
 
 @Component({
@@ -17,7 +19,9 @@ import { PolicyCards } from './policies/policy-cards';
     AccountStatus,
     Compliance,
     PerformanceMetrics,
+    PoliciesTable,
     PolicyCards,
+    RouterOutlet,
   ],
   providers: [AccountStore],
   template: `
@@ -31,8 +35,11 @@ import { PolicyCards } from './policies/policy-cards';
           <app-compliance [account]="account" />
         </div>
         <app-account-details [account]="account" />
+        <app-policies-table [account]="account" />
       </div>
     }
+    <!-- For the dialogs that open over the page. -->
+    <router-outlet />
   `,
   styleUrl: './account-page.scss',
 })
@@ -40,10 +47,7 @@ export class AccountPage {
   readonly accountLoad = input.required<AccountLoad>();
 
   /** Always there, except for a moment when the next account turns out not to exist. */
-  protected readonly account = computed(() => {
-    const load = this.accountLoad();
-    return load.status === 'found' ? load.account : undefined;
-  });
+  protected readonly account = computed(() => accountOf(this.accountLoad()));
 
   constructor() {
     const store = inject(AccountStore);

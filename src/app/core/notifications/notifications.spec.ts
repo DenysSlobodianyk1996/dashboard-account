@@ -1,5 +1,6 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { NotificationOutlet } from './notification-outlet';
@@ -107,6 +108,33 @@ describe('Notifications', () => {
 
     expect(await screen.findByRole('button', { name: 'Retry two' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Retry one' })).not.toBeInTheDocument();
+  });
+
+  it('shows everything in the newest outlet, and again in the first when that one is gone', async () => {
+    @Component({
+      imports: [NotificationOutlet],
+      template: `
+        <div data-testid="page"><app-notification-outlet /></div>
+        @if (isOpen()) {
+          <div data-testid="dialog"><app-notification-outlet /></div>
+        }
+      `,
+    })
+    class PageWithDialog {
+      readonly isOpen = signal(false);
+    }
+    const { fixture } = await render(PageWithDialog);
+    TestBed.inject(Notifications).error('Not saved');
+    expect(await within(screen.getByTestId('page')).findByText('Not saved')).toBeVisible();
+
+    fixture.componentInstance.isOpen.set(true);
+    await fixture.whenStable();
+    expect(within(screen.getByTestId('dialog')).getByText('Not saved')).toBeVisible();
+    expect(screen.getAllByText('Not saved')).toHaveLength(1);
+
+    fixture.componentInstance.isOpen.set(false);
+    await fixture.whenStable();
+    expect(within(screen.getByTestId('page')).getByText('Not saved')).toBeVisible();
   });
 
   describe('closing by itself', () => {

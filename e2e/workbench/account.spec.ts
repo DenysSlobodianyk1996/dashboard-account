@@ -55,9 +55,217 @@ test.describe('applying a recommendation', () => {
   });
 });
 
+test('the policy form leaves the page as it was, and refuses an incomplete date', async ({
+  page,
+}) => {
+  const view = 'policyStatus=active&policyGroup=status';
+  const scrollTop = () => page.evaluate(() => Math.round(window.scrollY));
+  const add = page.getByRole('button', { name: 'Add policy' });
+  const form = page.getByRole('dialog', { name: 'Add policy' });
+  await page.goto(`accounts/104?${view}`);
+  await expect(block(page, 'Policies table')).toContainText('Total (3)');
+  await add.focus();
+  await expect(add).toBeInViewport();
+  const before = await scrollTop();
+  expect(before).toBeGreaterThan(0);
+
+  await add.press('Enter');
+  await expect(page).toHaveURL(`/accounts/104/policies/new?${view}`);
+  await expect(form.getByLabel('Policy number')).toBeFocused();
+
+  await form.getByLabel('Line of business').selectOption('Property');
+  await form.getByLabel('Renewal premium, USD').fill('64830');
+  await expect(form.getByRole('button', { name: 'Add policy' })).toBeEnabled();
+  await form.getByLabel('Effective date').focus();
+  await page.keyboard.type('02');
+  await form.getByLabel('Status').focus();
+  await expect(form.getByLabel('Effective date')).toHaveAccessibleDescription(
+    'Enter a valid date.',
+  );
+  await expect(form.getByRole('button', { name: 'Add policy' })).toBeDisabled();
+
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(page).toHaveURL(`/accounts/104?${view}`);
+  await expect(add).toBeFocused();
+  expect(await scrollTop()).toBe(before);
+});
+
+test.describe('adding a policy', () => {
+  // All tests share one mock API. No other test looks at the policies of this account.
+
+  test.afterEach(async ({ request }) => {
+    const response = await request.get(`${API}/policies?accountId=101`);
+    for (const { id, lob } of (await response.json()) as { id: number; lob: string }[]) {
+      if (lob !== 'Property') await request.delete(`${API}/policies/${id}`);
+    }
+    await request.patch(`${API}/accounts/101`, { data: { premium: 12500 } });
+  });
+
+  test('is done with the keyboard, after a number that is in use, and lasts, as does a later edit', async ({
+    page,
+  }) => {
+    const table = block(page, 'Policies table');
+    const cards = block(page, 'Policies');
+    const total = table.getByRole('row', { name: /^Total/ });
+    const added = table.getByRole('row', { name: /Cyber Liability PL-2026-0101/ });
+    const actions = added.getByRole('button', {
+      name: 'Actions for Cyber Liability policy PL-2026-0101',
+    });
+    const addForm = page.getByRole('dialog', { name: 'Add policy' });
+    const editForm = page.getByRole('dialog', { name: 'Edit policy' });
+    const number = addForm.getByLabel('Policy number');
+    const submit = addForm.getByRole('button', { name: 'Add policy' });
+
+    await page.goto('accounts/101');
+    await expect(total).toContainText('Total (1)');
+    await table.getByRole('button', { name: 'Add policy' }).press('Enter');
+    await expect(number).toBeFocused();
+    // The number of the other policy, in small letters.
+    await page.keyboard.type('pl-2025-0001');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Cyber');
+    await expect(addForm.getByLabel('Line of business')).toHaveValue('Cyber Liability');
+    // Not typed, because the order of day and month follows the system.
+    await addForm.getByLabel('Effective date').fill('2026-09-01');
+    await addForm.getByLabel('Expiration date').fill('2027-08-31');
+    await addForm.getByLabel('Renewal premium, USD').focus();
+    await page.keyboard.type('7500');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('Active');
+    await expect(addForm.getByLabel('Status')).toHaveValue('Active');
+    await expect(number).toHaveAccessibleDescription(
+      'This number is already in use. Enter another.',
+    );
+    await expect(submit).toBeDisabled();
+
+    await number.focus();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('PL-2026-0101');
+    await expect(submit).toBeEnabled();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('PL-2026-0101 is now in the list.')).toBeVisible();
+    await expect(page).toHaveURL('/accounts/101');
+    await expect(table.getByRole('button', { name: 'Add policy' })).toBeFocused();
+    async function expectAdded(premium: string, sum: string) {
+      await expect(added).toContainText('09/01/202608/31/2027');
+      await expect(added).toContainText(premium);
+      await expect(total).toContainText('Total (2)');
+      await expect(total).toContainText(sum);
+      // Only the other policy has an expiring premium to compare with.
+      await expect(total).toContainText('4.2%');
+      await expect(cards).toContainText(`Premium: ${premium}`);
+    }
+    await expectAdded('$7,500', '$20,000');
+    await page.reload();
+    await expectAdded('$7,500', '$20,000');
+
+    await actions.press('Enter');
+    await page.keyboard.press('Enter');
+    await editForm.getByLabel('Renewal premium, USD').press('ControlOrMeta+A');
+    await page.keyboard.type('8,000');
+    // Not until the last digit is the comma a thousands separator.
+    await expect(editForm.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('PL-2026-0101 now has your changes.')).toBeVisible();
+    await expect(actions).toBeFocused();
+    await expectAdded('$8,000', '$20,500');
+    await page.reload();
+    await expectAdded('$8,000', '$20,500');
+  });
+});
+
+test('a policy is edited with the keyboard, which goes back to its row or to the table', async ({
+  page,
+}) => {
+  // All tests share one mock API, so the change does not reach it.
+  await page.route(`${API}/policies/5002`, async (route) => {
+    const [cargo] = await (await page.request.get(`${API}/policies?id=5002`)).json();
+    await route.fulfill({ json: { ...cargo, ...route.request().postDataJSON() } });
+  });
+  const table = block(page, 'Policies table');
+  const actions = table.getByRole('button', { name: 'Actions for Marine Cargo policy 17030212' });
+  const form = page.getByRole('dialog', { name: 'Edit policy' });
+  await page.goto('accounts/104?policyStatus=active');
+
+  await actions.press('Enter');
+  await page.getByRole('menuitem', { name: 'Edit policy' }).press('Enter');
+  await expect(page).toHaveURL('/accounts/104/policies/5002/edit?policyStatus=active');
+  await expect(form.getByLabel('Policy number')).toBeFocused();
+  await expect(form.getByLabel('Line of business')).toHaveValue('Marine Cargo');
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(actions).toBeFocused();
+
+  await actions.press('Enter');
+  await page.keyboard.press('Enter');
+  await form.getByLabel('Status').selectOption('Pending');
+  await form.getByRole('button', { name: 'Save changes' }).press('Enter');
+  await expect(page.getByText('17030212 now has your changes.')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await expect(table).toContainText('Total (2)');
+  await expect(table).toBeFocused();
+});
+
+test('a change that is not saved is undone, and is tried again with the keyboard', async ({
+  page,
+}) => {
+  // All tests share one mock API, so the change does not reach it.
+  let isBroken = true;
+  const waiting: (() => void)[] = [];
+  const answer = async () => {
+    await expect.poll(() => waiting.length).toBe(1);
+    waiting.pop()?.();
+  };
+  await page.route(`${API}/policies/5002`, async (route) => {
+    await new Promise<void>((resolve) => waiting.push(resolve));
+    if (isBroken) return route.abort();
+    const [cargo] = await (await page.request.get(`${API}/policies?id=5002`)).json();
+    return route.fulfill({ json: { ...cargo, ...route.request().postDataJSON() } });
+  });
+  // Behind the dialog, which hides it from `getByRole`.
+  const total = page.locator('#policies-table tfoot');
+  const form = page.getByRole('dialog', { name: 'Edit policy' });
+  await page.goto('dashboard');
+  await block(page, 'My accounts').getByRole('link', { name: 'Maritime Logistics Corp' }).click();
+  await page
+    .getByRole('button', { name: 'Actions for Marine Cargo policy 17030212' })
+    .press('Enter');
+  await page.keyboard.press('Enter');
+  await form.getByLabel('Renewal premium, USD').fill('665500');
+  await form.getByRole('button', { name: 'Save changes' }).press('Enter');
+  await expect(form.getByRole('button', { name: 'Saving…' })).toBeFocused();
+  await expect(total).toContainText('$1,255,330');
+
+  await answer();
+  await expect(form.getByRole('alert')).toContainText('Your change was undone.');
+  await expect(total).toContainText('$1,214,830');
+  await expect(form.getByLabel('Renewal premium, USD')).toHaveValue('665,500');
+  await expect(form.getByRole('button', { name: 'Save changes' })).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(form.getByRole('button', { name: 'Close' })).toBeFocused();
+  isBroken = false;
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(form.getByRole('button', { name: 'Saving…' })).toBeFocused();
+  await expect(total).toContainText('$1,255,330');
+  await answer();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Policy saved' })).toBeVisible();
+  await expect(total).toContainText('$1,255,330');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/dashboard');
+});
+
 const BLOCKS = [
   { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },
+  { path: '/policies', name: 'Policies table', content: '$1,214,830' },
   { path: '/recommendations', name: 'AI-Powered Recommendations', content: DISCOUNT },
 ];
 
@@ -127,4 +335,70 @@ test.describe('on a tablet', () => {
     }
     expect(problems).toEqual([]);
   });
+
+  test('the policies table scrolls inside its block, and its form fits', async ({ page }) => {
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await page.goto('accounts/104');
+    const lastMenu = page.getByRole('button', { name: 'Actions for Umbrella policy 5274936' });
+    await expect(lastMenu).toBeAttached();
+    await expect(lastMenu).not.toBeInViewport();
+    await lastMenu.focus();
+    await expect(lastMenu).toBeInViewport({ ratio: 1 });
+    expect(await pageWidth()).toBe(834);
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Edit policy' })).toBeInViewport({ ratio: 1 });
+    expect(await pageWidth()).toBe(834);
+  });
+});
+
+test('policies are searched, filtered and grouped with the keyboard, and the address restores it', async ({
+  page,
+}) => {
+  const table = block(page, 'Policies table');
+  const names = table.locator('tbody th[scope="row"] .line');
+  const headings = table.locator('th[scope="rowgroup"]');
+  const search = table.getByRole('searchbox');
+  const headerSearch = page.getByRole('banner').getByRole('searchbox');
+  const total = (count: number) => table.getByRole('rowheader', { name: `Total (${count})` });
+
+  await page.goto('accounts/104');
+  await expect(total(5)).toBeVisible();
+  await search.pressSequentially('pending');
+  await expect(names).toHaveText(['Workers Comp', 'Property']);
+  await expect(total(2)).toBeVisible();
+  await expect(headerSearch).toHaveValue('');
+  await expect(block(page, 'Policies').getByText('Premium:')).toHaveCount(5);
+
+  await table.getByRole('button', { name: 'Filter' }).press('Enter');
+  await expect(page.getByRole('checkbox', { name: 'Active' })).toBeFocused();
+  await page.getByRole('checkbox', { name: 'Property' }).press('Space');
+  await page.keyboard.press('Enter');
+  await expect(names).toHaveText(['Property']);
+  await expect(table.getByRole('button', { name: 'Filter (1)' })).toBeFocused();
+
+  await table.getByRole('button', { name: 'Group' }).press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(headings).toHaveText([/Pending\s+1 policy/]);
+  const address = '/accounts/104?policySearch=pending&policyLine=property&policyGroup=status';
+  await expect(page).toHaveURL(address);
+
+  await page.reload();
+  await expect(headings).toHaveText([/Pending\s+1 policy/]);
+  await expect(search).toHaveValue('pending');
+  await page.goBack();
+  await expect(total(1)).toBeVisible();
+  await expect(headings).toHaveCount(0);
+  await page.goForward();
+  await expect(page).toHaveURL(address);
+  await expect(headings).toHaveCount(1);
+
+  await search.fill('nothing like this');
+  await expect(table.getByRole('heading', { name: 'No policies match' })).toBeVisible();
+  await table.getByRole('button', { name: 'Clear filters' }).press('Enter');
+  await expect(total(5)).toBeVisible();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('body')).not.toBeFocused();
 });

@@ -1,4 +1,5 @@
 import type { AccountAppetite, AccountStatus } from '../../../shared/account/account-summary';
+import type { FilterGroup, Option } from '../../../shared/toolbar/filters';
 
 /** What My Accounts can be filtered, sorted and grouped by, in the order of the menus. */
 export const ACCOUNT_STATUSES = ['Active', 'Under Review'] as const satisfies AccountStatus[];
@@ -37,8 +38,24 @@ export const SORT_LABELS: Record<AccountSortField, string> = {
   lossRatio: 'Loss ratio',
   triageScore: 'Triage',
 };
-export const GROUPING_LABELS: Record<AccountGrouping, string> = {
+const GROUPING_LABELS: Record<AccountGrouping, string> = {
   status: 'Status',
   broker: 'Broker',
   lineOfBusiness: 'Line',
 };
+
+export const FILTER_GROUPS: readonly FilterGroup<AccountFilters>[] = [
+  {
+    name: 'statuses',
+    label: 'Status',
+    options: ACCOUNT_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
+  },
+  {
+    name: 'appetites',
+    label: 'Appetite',
+    options: ACCOUNT_APPETITES.map((value) => ({ value, label: value })),
+  },
+];
+export const GROUPING_OPTIONS: readonly Option<AccountGrouping>[] = ACCOUNT_GROUPINGS.map(
+  (value) => ({ value, label: GROUPING_LABELS[value] }),
+);

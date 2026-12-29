@@ -13,9 +13,20 @@
       (keydown.enter)="search.finish()"
       (blur)="search.finish()"
     />
-    <app-account-filter-menu #filter [filters]="view()" (filtersChange)="filterBy($event)" />
+    <app-filter-menu
+      #filter
+      panelLabel="Filter accounts"
+      [groups]="filterGroups"
+      [filters]="view()"
+      (filtersChange)="filterBy($event)"
+    />
     <app-account-sort-menu [sort]="view().sort" (sortChange)="sortBy($event)" />
-    <app-account-group-menu [group]="view().group" (groupChange)="groupBy($event)" />
+    <app-group-menu
+      menuLabel="Group accounts"
+      [groupings]="groupings"
+      [group]="view().group"
+      (groupChange)="groupBy($event)"
+    />
     <button
       class="button button-primary"
       type="button"
@@ -28,6 +39,7 @@
     </button>
   </div>
   <app-active-filters
+    [groups]="filterGroups"
     [filters]="view()"
     (filtersChange)="filterBy($event)"
     (focusLost)="filter.focus()"
@@ -136,12 +148,10 @@
                   <td class="amount premium">{{ formatShortMoney(account.premium) }}</td>
                   <td class="amount">{{ formatShortMoney(account.ratedPremium) }}</td>
                   <td class="centered">
-                    <span [class]="['badge', 'loss-ratio', lossRatioColour(account.lossRatio)]"
-                      >{{ account.lossRatio }}%</span
-                    >
+                    <app-loss-ratio-badge [percent]="account.lossRatio" />
                   </td>
                   <td>
-                    <span class="badge appetite">{{ account.appetite }}</span>
+                    <span class="appetite">{{ account.appetite }}</span>
                   </td>
                   <td>
                     <span [class]="['status', status.color]">{{ status.label }}</span>

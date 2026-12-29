@@ -8,23 +8,25 @@ import type { AccountStatus } from '../../../shared/account/account-summary';
 import { injectAddressState } from '../../../shared/address/address-state';
 import { formatShortMoney } from '../../../shared/format/short-money';
 import { LoadState } from '../../../shared/load/load-state';
+import { LossRatioBadge } from '../../../shared/loss-ratio/loss-ratio-badge';
 import { lastPage } from '../../../shared/paging/page';
 import { Paging } from '../../../shared/paging/paging';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
+import { ActiveFilters } from '../../../shared/toolbar/active-filters';
+import { FilterMenu } from '../../../shared/toolbar/filter-menu';
+import { GroupMenu } from '../../../shared/toolbar/group-menu';
 import { WinnabilityDots } from '../../../shared/winnability-dots/winnability-dots';
 import { AccountMenu } from '../account-menu/account-menu';
 import { DashboardStore } from '../dashboard-store';
-import { AccountFilterMenu } from './account-filter-menu';
-import { AccountGroupMenu } from './account-group-menu';
 import { AccountSortMenu } from './account-sort-menu';
-import { ActiveFilters } from './active-filters';
-import { lossRatioColour } from './loss-ratio';
 import { MyAccountsView, readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
 import {
   AccountFilters,
   AccountGrouping,
   AccountSort,
   AccountSortField,
+  FILTER_GROUPS,
+  GROUPING_OPTIONS,
   NO_FILTERS,
   STATUS_LABELS,
 } from './my-accounts-options';
@@ -33,13 +35,14 @@ import { MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
 @Component({
   selector: 'app-my-accounts',
   imports: [
-    AccountFilterMenu,
-    AccountGroupMenu,
     AccountMenu,
     AccountSortMenu,
     ActiveFilters,
     DatePipe,
+    FilterMenu,
+    GroupMenu,
     LoadState,
+    LossRatioBadge,
     Paging,
     RouterLink,
     StatePanel,
@@ -83,13 +86,14 @@ export class MyAccounts {
     return `${count} ${total === 1 ? 'matches' : 'match'}`;
   });
 
+  protected readonly filterGroups = FILTER_GROUPS;
+  protected readonly groupings = GROUPING_OPTIONS;
   protected readonly pageSize = MY_ACCOUNTS_PAGE_SIZE;
   protected readonly statuses: Record<AccountStatus, { label: string; color: string }> = {
     Active: { label: STATUS_LABELS['Active'], color: 'status-green' },
     'Under Review': { label: STATUS_LABELS['Under Review'], color: 'status-blue' },
   };
   protected readonly formatShortMoney = formatShortMoney;
-  protected readonly lossRatioColour = lossRatioColour;
 
   constructor() {
     this.store.loadMyAccounts(this.view);

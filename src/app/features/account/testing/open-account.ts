@@ -31,10 +31,17 @@ export const pending: Respond = () => undefined;
 
 export const policiesUrl = ({ id }: Account) => `api/policies?accountId=${id}`;
 export const recommendationsUrl = ({ id }: Account) => `api/recommendations?accountId=${id}`;
+export const linesOfBusinessUrl = 'api/linesOfBusiness';
+export const checkNumberUrl = (policyNo: string) =>
+  `api/policies/check-unique?policyNo=${policyNo}`;
 
 interface Answers {
+  /** What follows the account in the address, such as "/policies/new". */
+  path?: string;
   policies?: Respond;
   recommendations?: Respond;
+  /** Follows the path in the address, such as "?policyStatus=active". */
+  query?: string;
 }
 
 /** Opens the page of an account. Without other answers it has no policies or recommendations. */
@@ -55,6 +62,7 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
     ],
   });
   const router = TestBed.inject(Router);
+  router.setUpLocationChangeListener();
   const http = TestBed.inject(HttpTestingController);
   /** Not `whenStable`, which would wait for the requests that are still open. */
   const settle = () => fixture.detectChanges();
@@ -66,8 +74,9 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
   };
 
   /** Moves to another account in the same way. */
-  const goTo = async (next: Account, { policies, recommendations }: Answers = {}) => {
-    const opened = router.navigateByUrl(`/accounts/${next.id}`);
+  const goTo = async (next: Account, answers: Answers = {}) => {
+    const { path = '', query = '', policies, recommendations } = answers;
+    const opened = router.navigateByUrl(`/accounts/${next.id}${path}${query}`);
     await answer(`api/accounts/${next.id}`, reply(next));
     await opened;
     settle();
