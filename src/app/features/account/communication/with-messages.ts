@@ -77,7 +77,9 @@ export function withMessages() {
             ),
           ),
           tap((messagesLoad) => {
-            if (messagesLoad.status === 'loaded') store._sender.noteLoaded(messagesLoad.value);
+            if (messagesLoad.status === 'loaded') {
+              store._sender.noteLoaded(messagesLoad.value, store.sentBefore());
+            }
             patchState(store, { messagesLoad });
           }),
         ),

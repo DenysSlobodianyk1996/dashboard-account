@@ -48,8 +48,8 @@ export class ReplySender {
   });
 
   private readonly openForms = signal<ReadonlyMap<number, OpenForm>>(new Map());
-  /** The messages as the API returned them last, by their id. */
-  private readonly loaded = new Map<number, Message>();
+  /** What the API said last about each message, by its id. The page shows the same. */
+  private readonly latest = new Map<number, Message>();
 
   readonly sending = this.saves.saving;
   /** The messages with their replies, in the order in which these were sent. */
@@ -64,9 +64,16 @@ export class ReplySender {
     });
   }
 
-  /** Says what the API knows, which can be more than this page has sent. */
-  noteLoaded(messages: readonly Message[]): void {
-    for (const message of messages) this.loaded.set(message.id, message);
+  /**
+   * Says what the API knows, which can be more than this page has sent.
+   *
+   * @param sentBefore How many of the sent replies were there when the messages were requested.
+   */
+  noteLoaded(messages: readonly Message[], sentBefore: number): void {
+    const sentSince = this.sent().slice(sentBefore);
+    for (const message of withReplies(messages, sentSince, [])) {
+      this.latest.set(message.id, message);
+    }
   }
 
   /** Opens the form because the user asked for it. One that is open already keeps its text. */
@@ -120,7 +127,10 @@ export class ReplySender {
     );
     this.removeForm(id);
     this.saves.start({ id, message, reply }, request, {
-      succeeded: () => this.reportSuccess(message),
+      succeeded: (saved) => {
+        this.latest.set(id, saved);
+        this.reportSuccess(message);
+      },
       failed: (error) => this.undo(message, reply, error),
     });
     this.events.next({ message, what: 'sending' });
@@ -136,7 +146,7 @@ export class ReplySender {
   private undo(message: Message, reply: Reply, error: unknown): void {
     const { id, sender } = message;
     // Only the answer was lost. The reply arrived, and was loaded again since.
-    if (this.loaded.get(id)?.replies.some((other) => isSame(other, reply))) {
+    if (this.latest.get(id)?.replies.some((other) => isSame(other, reply))) {
       this.reportSuccess(message);
       return;
     }
@@ -167,11 +177,8 @@ export class ReplySender {
     this.events.next({ message, what: 'refused' });
   }
 
-  /** What was sent from here counts also when an older answer of the API arrives after it. */
   private isAnswered(id: number): boolean {
-    return (
-      this.sent().some((message) => message.id === id) || !!this.loaded.get(id)?.replies.length
-    );
+    return !!this.latest.get(id)?.replies.length;
   }
 
   private setForm(id: number, form: OpenForm): void {

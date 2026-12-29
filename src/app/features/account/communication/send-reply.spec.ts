@@ -231,6 +231,22 @@ describe('Sending a reply', () => {
       isUndone('Policy Renewal');
     });
 
+    it('can be sent again when a later answer does not have it', async () => {
+      const page = await openAndSend('Policy Renewal');
+      const request = page.http.expectOne(RENEWAL);
+      request.flush(answered(renewal, request));
+      await page.goTo(atlas);
+      // The demo data was reset meanwhile.
+      await page.goTo(maritime, { messages: reply(messages) });
+
+      await send(page, 'Policy Renewal', 'Once more');
+
+      expect(screen.queryByText('This message already has a reply')).not.toBeInTheDocument();
+      isShown('Policy Renewal');
+      expect(replies('Policy Renewal')[0]).toHaveTextContent('Once more');
+      page.http.expectOne(RENEWAL);
+    });
+
     it('has its form open when the user returns, unlike one that was never sent', async () => {
       const page = await openAndSend();
       const request = page.http.expectOne(QUOTE);
