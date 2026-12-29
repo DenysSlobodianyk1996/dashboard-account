@@ -57,6 +57,7 @@ describe('Search of the policies table', () => {
       '$139,830',
       'N/A',
       'N/A',
+      '',
     ]);
     expect(announced()).toBe('2 policies match');
     expect(field()).toHaveFocus();

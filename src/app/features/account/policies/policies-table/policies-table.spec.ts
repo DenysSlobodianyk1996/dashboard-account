@@ -36,6 +36,7 @@ describe('PoliciesTable', () => {
       'Renewal premium',
       'Rate change',
       'Loss ratio',
+      'Actions',
     ]);
     expect(cells(/Marine Cargo/)).toEqual([
       'Marine Cargo 17030212',
@@ -49,8 +50,9 @@ describe('PoliciesTable', () => {
       '$625,000',
       '3.3%',
       '22%',
+      '',
     ]);
-    expect(cells(/Umbrella/).slice(-2)).toEqual(['10.0%', '78%']);
+    expect(cells(/Umbrella/).slice(-3)).toEqual(['10.0%', '78%', '']);
   });
 
   it('says what is missing', async () => {
@@ -70,6 +72,7 @@ describe('PoliciesTable', () => {
       '$64,830',
       'N/A',
       'N/A',
+      '',
     ]);
     expect(cells(/Cyber/)[5]).toBe('—');
   });
@@ -102,13 +105,14 @@ describe('PoliciesTable', () => {
       '$1,214,830',
       '5.4%',
       '41.1%',
+      '',
     ]);
   });
 
   it('has no total rate change or loss ratio without a policy to compare', async () => {
     await openAccount(maritime, { policies: reply([workersComp]) });
 
-    expect(cells(/Total/).slice(-2)).toEqual(['N/A', 'N/A']);
+    expect(cells(/Total/).slice(-3)).toEqual(['N/A', 'N/A', '']);
   });
 
   it('says that they are loading', async () => {

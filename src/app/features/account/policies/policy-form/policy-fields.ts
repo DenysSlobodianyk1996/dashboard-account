@@ -58,6 +58,19 @@ export function createPolicyForm(): PolicyFormGroup {
   );
 }
 
+/** Fills in the form. */
+export function writeFields(form: PolicyFormGroup, fields: PolicyFields): void {
+  const { policyNo, lob, effective, expiration, premium, status } = fields;
+  form.setValue({
+    policyNo: policyNo ?? '',
+    lob,
+    effective: effective ?? '',
+    expiration: expiration ?? '',
+    premium: formatAmount(premium),
+    status,
+  });
+}
+
 /** The message of each field that breaks a rule. */
 export function errorsOf(form: PolicyFormGroup): Partial<Record<FieldName, string>> {
   const messages: Partial<Record<FieldName, string>> = {};
@@ -85,6 +98,11 @@ export function readFields(form: PolicyFormGroup): PolicyFields {
 export function readAmount(text: string): number | null {
   const digits = text.trim().replaceAll(',', '');
   return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
+/** With thousands separators, such as "64,830". */
+export function formatAmount(amount: number): string {
+  return amount.toLocaleString('en-US');
 }
 
 type Errors = ValidationErrors | null;

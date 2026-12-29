@@ -1,4 +1,14 @@
-import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { merge, startWith, Subject, switchMap } from 'rxjs';
@@ -11,8 +21,10 @@ import {
   createPolicyForm,
   errorsOf,
   type FieldName,
+  formatAmount,
   readAmount,
   readFields,
+  writeFields,
 } from './policy-fields';
 import { ValidDate } from './valid-date';
 
@@ -23,14 +35,17 @@ import { ValidDate } from './valid-date';
   templateUrl: './policy-form.html',
   styleUrl: './policy-form.scss',
 })
-export class PolicyForm {
+export class PolicyForm implements OnInit {
   /** Such as "Add policy". */
   readonly submitLabel = input.required<string>();
+  /** Fills in the form when it opens. A new policy has none. */
+  readonly policy = input<PolicyFields>();
   /** Nothing can be changed or sent meanwhile. */
   readonly saving = input(false);
   readonly submitted = output<PolicyFields>();
   readonly cancelled = output();
 
+  private readonly firstField = viewChild.required<ElementRef<HTMLElement>>('firstField');
   private readonly submitButton = viewChild.required<ElementRef<HTMLElement>>('submitButton');
 
   protected readonly form = createPolicyForm();
@@ -68,9 +83,22 @@ export class PolicyForm {
   );
   protected readonly lines = computed(() => {
     const load = this.linesLoad();
-    return load.status === 'loaded' ? load.value : [];
+    const lines = load.status === 'loaded' ? load.value : [];
+    // The policy keeps its line also while they load, or without them.
+    const own = this.policy()?.lob;
+    return own === undefined || lines.includes(own) ? lines : [...lines, own];
   });
   protected readonly linesFailed = computed(() => this.linesLoad().status === 'failed');
+
+  constructor() {
+    // The policy can arrive after the dialog around the form has opened.
+    afterNextRender(() => this.firstField().nativeElement.focus());
+  }
+
+  ngOnInit(): void {
+    const policy = this.policy();
+    if (policy) writeFields(this.form, policy);
+  }
 
   protected loadLines(): void {
     this.retryLines.next();
@@ -79,7 +107,7 @@ export class PolicyForm {
   protected formatPremium(): void {
     const { premium } = this.form.controls;
     const amount = readAmount(premium.value);
-    if (amount !== null && premium.valid) premium.setValue(amount.toLocaleString('en-US'));
+    if (amount !== null && premium.valid) premium.setValue(formatAmount(amount));
   }
 
   protected submit(): void {

@@ -4,7 +4,7 @@ import { AccountLayout } from './account-layout';
 import { accountTitle, needsAccount, resolveAccount } from './account-load';
 import { AccountPage } from './account-page';
 import { AddPolicy } from './policies/policy-form/add-policy';
-import { PolicyFormPage } from './policy-form-page';
+import { EditPolicy } from './policies/policy-form/edit-policy';
 import { underwriterGuard, UnderwriterOnly } from './underwriter-only';
 
 // Titles depend on the account, so they run again when a retry loads it at the same address.
@@ -38,20 +38,13 @@ export const accountRoutes: Routes = [
                 runGuardsAndResolvers: 'always',
                 component: AddPolicy,
               },
+              {
+                path: 'policies/:policyId/edit',
+                title: accountTitle(() => 'Edit policy'),
+                runGuardsAndResolvers: 'always',
+                component: EditPolicy,
+              },
             ],
-          },
-        ],
-      },
-      {
-        path: '',
-        component: UnderwriterOnly,
-        canActivate: [underwriterGuard],
-        children: [
-          {
-            path: 'policies/:policyId/edit',
-            title: accountTitle(() => 'Edit policy'),
-            runGuardsAndResolvers: 'always',
-            component: PolicyFormPage,
           },
         ],
       },

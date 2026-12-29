@@ -1,5 +1,5 @@
 <!-- Not named by its heading, which it shares with the policy cards. -->
-<section aria-label="Policies table">
+<section id="policies-table" aria-label="Policies table" tabindex="-1">
   <div class="section-heading">
     <h2 id="policies-table-heading">Policies</h2>
   </div>
@@ -94,13 +94,18 @@
               <th scope="col" class="premium-column amount">Renewal premium</th>
               <th scope="col" class="ratio-column amount">Rate change</th>
               <th scope="col" class="ratio-column centered">Loss ratio</th>
+              @if (isUnderwriter()) {
+                <th scope="col" class="menu-column">
+                  <span class="visually-hidden">Actions</span>
+                </th>
+              }
             </tr>
           </thead>
           @for (section of sections(); track section.name) {
             <tbody>
               @if (section.name !== null) {
                 <tr class="table-group">
-                  <th scope="rowgroup" colspan="11">
+                  <th scope="rowgroup" [attr.colspan]="isUnderwriter() ? 12 : 11">
                     <div class="group">
                       {{ section.name }}
                       <span class="table-detail">{{ section.count }}</span>
@@ -140,6 +145,16 @@
                       N/A
                     }
                   </td>
+                  @if (isUnderwriter()) {
+                    <td>
+                      <app-row-menu
+                        action="Edit policy"
+                        [triggerId]="'policy-menu-' + policy.id"
+                        [rowName]="menuName(policy)"
+                        (chosen)="editPolicy(policy)"
+                      />
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -164,6 +179,9 @@
                   N/A
                 }
               </td>
+              @if (isUnderwriter()) {
+                <td></td>
+              }
             </tr>
           </tfoot>
         </table>

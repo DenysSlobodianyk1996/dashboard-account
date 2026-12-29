@@ -3,6 +3,7 @@
   <fieldset [disabled]="saving()">
     <app-form-field controlId="policy-number" label="Policy number" [error]="errors().policyNo">
       <input
+        #firstField
         id="policy-number"
         type="text"
         autocomplete="off"

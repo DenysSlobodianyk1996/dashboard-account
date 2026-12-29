@@ -85,27 +85,43 @@ export function withPolicies() {
         ),
       ),
     })),
-    withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
-      /** Saves a new policy, and then shows it if the page still belongs to the same account. */
-      addPolicy: (accountId: number, fields: PolicyFields): Observable<Policy> =>
-        http
-          .post<Policy>(
-            `${apiBaseUrl}/policies`,
-            { ...WITHOUT_FIGURES, ...fields, accountId },
-            { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) },
-          )
-          .pipe(
-            tap((policy) => {
-              if (store.policiesAccountId() !== accountId) return;
-              const load = store.policiesLoad();
-              if (load.status === 'loaded') {
-                patchState(store, { policiesLoad: { ...load, value: [...load.value, policy] } });
-              } else {
-                // An answer that is still on its way may not have the new policy.
-                store.loadPolicies(accountId);
-              }
-            }),
-          ),
-    })),
+    withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => {
+      const options = { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) };
+
+      /** Shows a saved policy, if the page still belongs to the same account. */
+      const show = (accountId: number, change: (policies: Policy[], saved: Policy) => Policy[]) =>
+        tap((saved: Policy) => {
+          if (store.policiesAccountId() !== accountId) return;
+          const load = store.policiesLoad();
+          if (load.status === 'loaded') {
+            patchState(store, { policiesLoad: { ...load, value: change(load.value, saved) } });
+          } else {
+            // An answer that is still on its way may not have the saved policy.
+            store.loadPolicies(accountId);
+          }
+        });
+
+      return {
+        /** Saves a new policy, and then shows it. */
+        addPolicy: (accountId: number, fields: PolicyFields): Observable<Policy> =>
+          http
+            .post<Policy>(
+              `${apiBaseUrl}/policies`,
+              { ...WITHOUT_FIGURES, ...fields, accountId },
+              options,
+            )
+            .pipe(show(accountId, (policies, added) => [...policies, added])),
+
+        /** Saves the fields of the form, and then shows them. The rest of the policy stays. */
+        editPolicy: (accountId: number, id: number, fields: PolicyFields): Observable<Policy> =>
+          http
+            .patch<Policy>(`${apiBaseUrl}/policies/${id}`, fields, options)
+            .pipe(
+              show(accountId, (policies, edited) =>
+                policies.map((policy) => (policy.id === id ? edited : policy)),
+              ),
+            ),
+      };
+    }),
   );
 }

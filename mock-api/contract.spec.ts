@@ -295,6 +295,25 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await (await send('/policies/11')).json()).toEqual(changed);
     });
 
+    it('changes a policy with everything the form sends, and keeps its other fields', async () => {
+      const fields = {
+        policyNo: 'PL-7',
+        lob: 'Property',
+        premium: 64830,
+        status: 'Active',
+        effective: '2026-09-01',
+        expiration: '2027-09-01',
+      };
+
+      const response = await send('/policies/12', 'PATCH', fields);
+      const changed = { id: 12, accountId: 2, lossRatio: null, ...fields };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(changed);
+      const reloaded = await send('/policies?accountId=2');
+      expect(await reloaded.json()).toEqual([seed['policies'][0], changed]);
+    });
+
     it('applies a recommendation and keeps it applied', async () => {
       const response = await send('/recommendations/31', 'PATCH', { applied: true });
       const applied = { id: 31, accountId: 2, title: 'Offer a discount', applied: true };

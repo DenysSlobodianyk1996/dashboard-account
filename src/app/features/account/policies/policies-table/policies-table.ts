@@ -9,6 +9,7 @@ import { inAddress, readOptions } from '../../../../shared/address/address-value
 import { formatMoney } from '../../../../shared/format/money';
 import { LoadState } from '../../../../shared/load/load-state';
 import { LossRatioBadge } from '../../../../shared/loss-ratio/loss-ratio-badge';
+import { RowMenu } from '../../../../shared/row-menu/row-menu';
 import { StatePanel } from '../../../../shared/state-panel/state-panel';
 import { ActiveFilters } from '../../../../shared/toolbar/active-filters';
 import { FilterMenu } from '../../../../shared/toolbar/filter-menu';
@@ -16,7 +17,7 @@ import { GroupMenu } from '../../../../shared/toolbar/group-menu';
 import type { Account } from '../../account';
 import { AccountStore } from '../../account-store';
 import { LineOfBusinessIcon } from '../line-of-business-icon';
-import type { PolicyStatus } from '../with-policies';
+import type { Policy, PolicyStatus } from '../with-policies';
 import { findPolicies, groupPolicies, linesOf } from './find-policies';
 import {
   PoliciesView,
@@ -44,6 +45,7 @@ const ACCOUNT_PAGE = /^\/accounts\/[^/]+$/;
     LineOfBusinessIcon,
     LoadState,
     LossRatioBadge,
+    RowMenu,
     StatePanel,
   ],
   templateUrl: './policies-table.html',
@@ -119,7 +121,19 @@ export class PoliciesTable {
   }
 
   protected addPolicy(): void {
-    void this.router.navigate(['/accounts', this.account().id, 'policies', 'new'], {
+    this.openForm('new');
+  }
+
+  protected editPolicy({ id }: Policy): void {
+    this.openForm(id, 'edit');
+  }
+
+  protected menuName({ lob, policyNo }: Policy): string {
+    return `${lob} policy ${policyNo ?? ''}`.trim();
+  }
+
+  private openForm(...path: (string | number)[]): void {
+    void this.router.navigate(['/accounts', this.account().id, 'policies', ...path], {
       // With a search that is still on its way to the address, which `preserve` would lose.
       queryParams: latestAddress(this.router).queryParams,
       scroll: 'manual',

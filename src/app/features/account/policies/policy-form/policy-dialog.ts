@@ -5,6 +5,8 @@ import {
   afterNextRender,
   Component,
   DestroyRef,
+  DOCUMENT,
+  EnvironmentInjector,
   inject,
   input,
   output,
@@ -53,7 +55,7 @@ import {
 export class PolicyDialog {
   readonly heading = input.required<string>();
   readonly accountName = input.required<string>();
-  /** Finds the control that gets the focus back, such as "#add-policy". */
+  /** The id of the control that gets the focus back. Without it on the page, the table does. */
   readonly returnFocusTo = input.required<string>();
   /** Keeps the dialog open. */
   readonly locked = input(false);
@@ -63,14 +65,25 @@ export class PolicyDialog {
 
   constructor() {
     const dialog = inject(Dialog);
+    const document = inject(DOCUMENT);
     const destroyRef = inject(DestroyRef);
+    // Outlives this component.
+    const injector = inject(EnvironmentInjector);
+
+    const returnFocus = (id: string) => {
+      // The user may already be somewhere else.
+      if (document.activeElement !== document.body) return;
+      const target = document.getElementById(id) ?? document.getElementById('policies-table');
+      target?.focus();
+    };
 
     afterNextRender(() => {
       const opened = dialog.open(this.content(), {
         ariaLabelledBy: 'policy-dialog-heading',
         ariaModal: true,
-        autoFocus: 'input',
-        restoreFocus: this.returnFocusTo(),
+        // The form moves the focus on to its first field.
+        autoFocus: 'dialog',
+        restoreFocus: false,
         backdropClass: 'dialog-backdrop',
         width: '640px',
         maxWidth: 'calc(100vw - 48px)',
@@ -84,7 +97,12 @@ export class PolicyDialog {
         event.preventDefault();
         this.closed.emit();
       });
-      destroyRef.onDestroy(() => opened.close());
+      destroyRef.onDestroy(() => {
+        const id = this.returnFocusTo();
+        opened.close();
+        // Not before the table shows a change that has just been saved, which can move or hide a row.
+        afterNextRender(() => returnFocus(id), { injector });
+      });
     });
   }
 }
