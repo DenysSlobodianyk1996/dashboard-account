@@ -281,6 +281,54 @@ describe('Sending a reply', () => {
       expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
     });
 
+    describe('and it arrived although it seemed to fail', () => {
+      async function failAfterArriving() {
+        const page = await openAndSend();
+        const request = sending(page, quote);
+        const arrived = answered(quote, request);
+        fail(page, request);
+        return { page, arrived };
+      }
+
+      it('counts as sent once the messages are loaded again', async () => {
+        const { page, arrived } = await failAfterArriving();
+        await page.goTo(atlas);
+        expect(tryAgain()).toBeVisible();
+
+        await page.goTo(maritime, { messages: reply([renewal, arrived]) });
+
+        await page.user.click(
+          card('New Quote Request').getByRole('button', { name: /^Show more/ }),
+        );
+        isShown();
+        expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
+        expect(screen.getByText('Reply sent')).toBeVisible();
+      });
+
+      it('counts as sent when "Try again" finds it', async () => {
+        const { page, arrived } = await failAfterArriving();
+
+        await page.user.click(tryAgain());
+        page.http.expectOne({ method: 'GET', url: QUOTE_URL }).flush(arrived);
+        page.settle();
+
+        page.http.expectNone(QUOTE_URL);
+        isShown();
+        expect(screen.getByText('Reply sent')).toBeVisible();
+      });
+
+      it('leaves another text that was written since in the form', async () => {
+        const { page, arrived } = await failAfterArriving();
+        await page.user.type(field('New Quote Request')!, ' And the figures.');
+        await page.goTo(atlas);
+
+        await page.goTo(maritime, { messages: reply([renewal, arrived]) });
+
+        expect(field('New Quote Request')).toHaveValue(`${TEXT} And the figures.`);
+        expect(screen.queryByText('Reply was not sent')).not.toBeInTheDocument();
+      });
+    });
+
     it('gives way to a later answer', async () => {
       const page = await openAndSend('Policy Renewal');
       const request = sending(page, renewal);

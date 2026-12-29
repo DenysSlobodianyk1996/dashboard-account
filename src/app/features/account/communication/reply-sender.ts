@@ -50,6 +50,11 @@ export class ReplySender {
   private readonly openForms = signal<ReadonlyMap<number, OpenForm>>(new Map());
   /** What the API said last about each message, by its id. The page shows the same. */
   private readonly latest = new Map<number, Message>();
+  /**
+   * The replies that were sent but not confirmed, by the id of the message. One that failed can
+   * have arrived, when only the answer was lost.
+   */
+  private readonly unconfirmed = new Map<number, readonly Reply[]>();
 
   readonly sending = this.saves.saving;
   /**
@@ -76,6 +81,9 @@ export class ReplySender {
     const sentSince = this.sent().slice(sentBefore);
     for (const message of withReplies(messages, sentSince, [])) {
       this.latest.set(message.id, message);
+      const arrived = this.arrived(message);
+      // One that is still being sent is settled when that ends.
+      if (arrived && !this.isSending(message.id)) this.confirm(message, arrived);
     }
   }
 
@@ -114,7 +122,7 @@ export class ReplySender {
    */
   send(message: Message, text: string): void {
     const { id } = message;
-    if (this.sending().some((other) => other.id === id) || !this.saves.mayChange()) return;
+    if (this.isSending(id) || !this.saves.mayChange()) return;
     if (this.isAnswered(id)) {
       this.refuse(message, text);
       this.events.next({ message, what: 'refused' });
@@ -137,6 +145,7 @@ export class ReplySender {
       }),
     );
     this.removeForm(id);
+    this.unconfirmed.set(id, [...(this.unconfirmed.get(id) ?? []), reply]);
     this.saves.start({ id, message, reply }, request, {
       succeeded: (saved) => {
         this.latest.set(id, saved);
@@ -147,14 +156,33 @@ export class ReplySender {
     this.events.next({ message, what: 'sending' });
   }
 
-  /** Says whether the reply that the message has is this one. */
-  private settle(message: Message, reply: Reply): void {
-    if (this.latest.get(message.id)?.replies.some((other) => isSame(other, reply))) {
-      this.reportSuccess(message);
+  /** The message has a reply. Says whether it is this one, also if it was sent earlier. */
+  private settle(message: Message, { body }: Reply): void {
+    const latest = this.latest.get(message.id);
+    const arrived = latest && this.arrived(latest);
+    if (arrived?.body === body) {
+      this.confirm(message, arrived);
       return;
     }
-    this.refuse(message, reply.body);
+    this.unconfirmed.delete(message.id);
+    this.refuse(message, body);
     this.events.next({ message, what: 'failed' });
+  }
+
+  /** The reply of the message that was sent from here without being confirmed. */
+  private arrived({ id, replies }: Message): Reply | undefined {
+    return this.unconfirmed.get(id)?.find((sent) => replies.some((other) => isSame(other, sent)));
+  }
+
+  /** Also takes back that it failed. Another text that was written since stays in the form. */
+  private confirm({ id, sender }: Message, { body }: Reply): void {
+    this.unconfirmed.delete(id);
+    const text = this.openForms().get(id)?.text.trim();
+    if (!text || text === body) this.removeForm(id);
+    this.notifications.success('Reply sent', {
+      detail: `Your reply to ${sender} was sent.`,
+      key: keyOf(id),
+    });
   }
 
   /** The text stays in the form, for the user to copy. */
@@ -162,13 +190,6 @@ export class ReplySender {
     this.setForm(id, { text, hasFailed: true });
     this.notifications.warning('This message already has a reply', {
       detail: `Your reply to ${sender} was not sent. Its text is still in the form.`,
-      key: keyOf(id),
-    });
-  }
-
-  private reportSuccess({ id, sender }: Message): void {
-    this.notifications.success('Reply sent', {
-      detail: `Your reply to ${sender} was sent.`,
       key: keyOf(id),
     });
   }
@@ -208,6 +229,10 @@ export class ReplySender {
       key: keyOf(message.id),
     });
     this.events.next({ message, what: 'refused' });
+  }
+
+  private isSending(id: number): boolean {
+    return this.sending().some((other) => other.id === id);
   }
 
   private isAnswered(id: number): boolean {
