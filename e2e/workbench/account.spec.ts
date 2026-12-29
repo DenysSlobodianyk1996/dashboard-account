@@ -64,6 +64,8 @@ test('the policy form leaves the page as it was, and refuses an incomplete date'
   const form = page.getByRole('dialog', { name: 'Add policy' });
   await page.goto(`accounts/104?${view}`);
   await expect(block(page, 'Policies table')).toContainText('Total (3)');
+  // Above the table, which moves down when they arrive.
+  await expect(block(page, 'Communication')).toContainText('Policy Renewal');
   await add.focus();
   await expect(add).toBeInViewport();
   const before = await scrollTop();
@@ -303,6 +305,38 @@ for (const failing of BLOCKS) {
     await expect(page.locator('body')).not.toBeFocused();
   });
 }
+
+test('a long message is cut after one or two lines, and opened with the keyboard', async ({
+  page,
+}) => {
+  const card = (name: RegExp) => block(page, 'Communication').getByRole('article', { name });
+  const lines = (name: RegExp, text: RegExp) =>
+    card(name)
+      .getByText(text)
+      .evaluate((element) =>
+        Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      );
+  const newest = () => lines(/^Policy Renewal/, /Hello Arthur/);
+  const quote = () => lines(/^New Quote Request/, /Hi Arthur/);
+  const toggle = card(/^New Quote Request/).getByRole('button', { name: /^Show/ });
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('accounts/104');
+  await expect(toggle).toHaveText('Show more');
+  expect(await newest()).toBe(4);
+  await expect(card(/^Policy Renewal/).getByRole('button', { name: /^Show/ })).toHaveCount(0);
+  expect(await quote()).toBe(2);
+  expect(await lines(/^Fwd: New Submission/, /Arthur, attached/)).toBe(1);
+  expect(await lines(/^New Business/, /Hello Arthur/)).toBe(1);
+
+  await toggle.press('Enter');
+  await expect(toggle).toHaveText('Show less');
+  await expect(toggle).toBeFocused();
+  expect(await quote()).toBeGreaterThan(2);
+  await toggle.press('Enter');
+  await expect(toggle).toHaveText('Show more');
+  expect(await quote()).toBe(2);
+});
 
 test.describe('on a tablet', () => {
   test.use({ viewport: { width: 834, height: 1112 } });
