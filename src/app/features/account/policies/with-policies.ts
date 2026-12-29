@@ -37,6 +37,12 @@ export interface Policy {
   lossRatio: number | null;
 }
 
+/** What the policy form sets. */
+export type PolicyFields = Pick<
+  Policy,
+  'policyNo' | 'lob' | 'effective' | 'expiration' | 'premium' | 'status'
+>;
+
 const initialState: { policiesLoad: Load<Policy[]> } = { policiesLoad: { status: 'loading' } };
 
 /** The page asks for the policies once. The blocks that show them share the answer. */

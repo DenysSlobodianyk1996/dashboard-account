@@ -31,8 +31,11 @@ export const pending: Respond = () => undefined;
 
 export const policiesUrl = ({ id }: Account) => `api/policies?accountId=${id}`;
 export const recommendationsUrl = ({ id }: Account) => `api/recommendations?accountId=${id}`;
+export const linesOfBusinessUrl = 'api/linesOfBusiness';
 
 interface Answers {
+  /** What follows the account in the address, such as "/policies/new". */
+  path?: string;
   policies?: Respond;
   recommendations?: Respond;
 }
@@ -66,8 +69,8 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
   };
 
   /** Moves to another account in the same way. */
-  const goTo = async (next: Account, { policies, recommendations }: Answers = {}) => {
-    const opened = router.navigateByUrl(`/accounts/${next.id}`);
+  const goTo = async (next: Account, { path = '', policies, recommendations }: Answers = {}) => {
+    const opened = router.navigateByUrl(`/accounts/${next.id}${path}`);
     await answer(`api/accounts/${next.id}`, reply(next));
     await opened;
     settle();
