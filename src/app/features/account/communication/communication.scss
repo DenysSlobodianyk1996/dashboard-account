@@ -1,3 +1,24 @@
+// As above the policies table.
+.toolbar {
+  gap: 10px;
+  margin-bottom: var(--space-24);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+}
+
+.group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: baseline;
+  margin-bottom: var(--space-16);
+  overflow-wrap: anywhere;
+}
+
 .columns,
 .column {
   display: grid;
