@@ -13,10 +13,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { merge, startWith, Subject, switchMap } from 'rxjs';
 
+import { FormField } from '../../../../shared/form-field/form-field';
 import { type Load, toLoad } from '../../../../shared/load/load';
 import type { ChangeForm } from '../policy-changes';
 import type { PolicyFields } from '../with-policies';
-import { FormField } from './form-field';
 import { LinesOfBusiness } from './lines-of-business';
 import {
   createPolicyForm,
