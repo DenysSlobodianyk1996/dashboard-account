@@ -38,12 +38,22 @@ The e2e tests need a browser, installed once with `npx playwright install chromi
 
 ## Account page
 
-Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data. Communication is not built yet.
+Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data.
 
 - **Shared data**: the policies are requested once, for Exposure Distribution, the policy cards and the policies table. If that request fails, "Try again" in any of these blocks loads them for all three.
 - **Recommendations**: an Underwriter can apply one, and it stays applied after a reload. To undo it, use "Reset demo data" on the live site, or restart the mock API locally. Applying does not change the winnability score, because the data has no expected effect to calculate with.
 - **Roles**: switch to Viewer in the avatar menu, and "Apply" disappears.
 - **Demo limits**: the Needs Attention links, "View history", "View trend", "See history" and the Account Details sections other than Winnability show "Not available in this demo".
+
+## Communication
+
+The messages about an account, newest first, above the policies table.
+
+- **Reading**: only the newest message is shown in full. "Show more" opens the rest of a longer text, and the replies.
+- **Shareable views**: the address holds the search, filters and grouping of the messages, separately from those of the policies table. For example: `/accounts/104?messageStatus=new&messageGroup=sender`.
+- **Replying**: an Underwriter can answer each message once, which marks it "Responded". Opening a message does not change its status, so "NEW" stays until it is answered. A Viewer can only read.
+- **Sending**: a reply appears at once. If sending fails, it is undone, and the form opens again with the text. To see this locally, open the form, stop the mock API and send.
+- **Demo limits**: attachments have a name and size but no content, so choosing one shows "Not available in this demo". A reply reaches nobody, and no new messages arrive. Leaving the page discards a text that was not sent, without asking.
 
 ## Policies
 
@@ -104,6 +114,20 @@ Calculated values win over drawn ones, and typos are corrected.
 | No design for an applied recommendation | "Saving…" on the button, then "Applied" in its place | The result has to be visible |
 | A logo for the only account drawn | Initials for the other accounts | No logos were supplied |
 | "Prorerty", "Desicion Support", "Brokers relationship" | Property, Decision Support, Broker relationship | Typos |
+
+### Communication
+
+| In the supplied design | In the app | Why |
+| --- | --- | --- |
+| Texts are cut, with no way to read the rest | "Show more" and "Show less" | The whole message has to be readable |
+| No replies and no form for one, only "Reply" and "Responded" | Both inside the card of the message | The message stays readable while answering |
+| Dates without a year | "Apr 5, 2025", and "Apr 5" only in the current year | The messages are from 2025 |
+| Two shades of blue around the new messages | One | Both are new |
+| The second message is cut without "…" | With "…" | It shows that the text goes on |
+| `client&#39;s` | client's | Typo |
+| White text on a lighter blue "Reply", and dimmed sender and date | Darker blue, and lighter grey | Contrast |
+
+The texts of the messages are as supplied, although they name another company than the account.
 
 ### Policies table and form
 
