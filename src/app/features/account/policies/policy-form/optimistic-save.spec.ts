@@ -481,24 +481,64 @@ describe('A policy that is still being edited', () => {
     expect(button('Save changes')).toBeEnabled();
   });
 
-  it('keeps the focus on its menu when undoing moves the row to another group', async () => {
-    const page = await openAccount(maritime, {
-      policies: reply([cargo, liability]),
-      query: '?policyGroup=status',
-    });
-    await editing.fill(page);
-    await page.user.selectOptions(field('Status'), 'Pending');
-    await page.user.click(button('Save changes'));
-    await page.router.navigateByUrl('/accounts/104?policyGroup=status');
-    page.settle();
+  describe('that undoing moves to another group', () => {
     const menu = () =>
-      table().getByRole('button', { name: 'Actions for Marine Cargo policy 17030212' });
-    await waitFor(() => expect(menu()).toHaveFocus());
+      table().getByRole('button', {
+        name: 'Actions for Marine Cargo policy 17030212',
+        hidden: true,
+      });
 
-    broken(page.http.expectOne(editing.request));
-    page.settle();
+    async function saveInAnotherGroup() {
+      const page = await openAccount(maritime, {
+        policies: reply([cargo, liability]),
+        query: '?policyGroup=status',
+      });
+      await editing.fill(page);
+      await page.user.selectOptions(field('Status'), 'Pending');
+      await page.user.click(button('Save changes'));
+      await page.router.navigateByUrl('/accounts/104?policyGroup=status');
+      page.settle();
+      await waitFor(() => expect(menu()).toHaveFocus());
+      return page;
+    }
 
-    await waitFor(() => expect(menu()).toHaveFocus());
+    it('keeps the focus on its menu', async () => {
+      const page = await saveInAnotherGroup();
+
+      broken(page.http.expectOne(editing.request));
+      page.settle();
+
+      await waitFor(() => expect(menu()).toHaveFocus());
+    });
+
+    it('gives the focus back to its menu when that was open', async () => {
+      const page = await saveInAnotherGroup();
+      const moved = menu();
+      await page.user.click(moved);
+      expect(screen.getByRole('menuitem', { name: 'Edit policy' })).toHaveFocus();
+
+      broken(page.http.expectOne(editing.request));
+      page.settle();
+
+      expect(menu()).not.toBe(moved);
+      await waitFor(() => expect(menu()).toHaveFocus());
+    });
+
+    it('does not take the focus out of a dialog that its menu opened', async () => {
+      const page = await saveInAnotherGroup();
+      const moved = menu();
+      await page.user.click(moved);
+      await page.user.click(screen.getByRole('menuitem', { name: 'Edit policy' }));
+      await waitFor(() => expect(dialog()).toContainElement(document.activeElement as HTMLElement));
+      // As after a click on the background of the dialog.
+      (document.activeElement as HTMLElement).blur();
+
+      broken(page.http.expectOne(editing.request));
+      page.settle();
+
+      expect(menu()).not.toBe(moved);
+      expect(document.body).toHaveFocus();
+    });
   });
 });
 

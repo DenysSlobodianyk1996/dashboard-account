@@ -68,23 +68,32 @@ describe('Attachments', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('keep the focus on their button when the message moves to another group', async () => {
-    const { user } = await openAccount(maritime, {
-      messages: reply([renewal, submission, newBusiness]),
-      query: '?messageGroup=status',
-    });
-    await user.click(button('Group'));
-    await user.click(screen.getByRole('menuitemradio', { name: 'No grouping' }));
-    const name = '2 attachments: New Business';
-    const groups = () => block('Communication').queryAllByRole('heading', { level: 4 });
-    await vi.waitFor(() => expect(groups()).toEqual([]));
-    const moved = button(name);
-    moved.focus();
+  it.each(['closed', 'open'])(
+    'keep the focus on their button when the message moves to another group, while %s',
+    async (state) => {
+      const { user, settle } = await openAccount(maritime, {
+        messages: reply([renewal, submission, newBusiness]),
+        query: '?messageGroup=status',
+      });
+      await user.click(button('Group'));
+      await user.click(screen.getByRole('menuitemradio', { name: 'No grouping' }));
+      const name = '2 attachments: New Business';
+      const groups = () => block('Communication').queryAllByRole('heading', { level: 4 });
+      await vi.waitFor(() => expect(groups()).toEqual([]));
+      const moved = button(name);
+      moved.focus();
+      if (state === 'open') {
+        await user.keyboard('{Enter}');
+        expect(files()[0]).toHaveFocus();
+      }
 
-    TestBed.inject(Location).back();
+      TestBed.inject(Location).back();
 
-    await vi.waitFor(() => expect(groups()).toHaveLength(3));
-    expect(button(name)).not.toBe(moved);
-    expect(button(name)).toHaveFocus();
-  });
+      await vi.waitFor(() => expect(groups()).toHaveLength(3));
+      settle();
+      expect(button(name)).not.toBe(moved);
+      expect(button(name)).toHaveFocus();
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    },
+  );
 });

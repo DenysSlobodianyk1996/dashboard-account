@@ -1,4 +1,4 @@
-import { afterRenderEffect, DOCUMENT, ElementRef, inject } from '@angular/core';
+import { afterRenderEffect, DestroyRef, DOCUMENT, ElementRef, inject } from '@angular/core';
 
 /**
  * For a component in which a focused element can disappear, such as "Try again", which would take
@@ -14,11 +14,14 @@ export function keepFocus(
   const document = inject(DOCUMENT);
   /** The element inside that has the focus, or had it when it was removed. */
   let focused: EventTarget | null = null;
-  host.addEventListener('focusin', ({ target }) => (focused = target));
-  host.addEventListener('focusout', ({ relatedTarget }) => {
-    // The focus moved on. Without another element, this one may have been removed.
-    if (relatedTarget) focused = null;
-  });
+  const follow = ({ target }: FocusEvent) => {
+    if (host.contains(target as Node)) focused = target;
+    // The menu of the element goes away together with it, and leaves the focus nowhere.
+    else if (!isInMenu(target as Element)) focused = null;
+  };
+  // On the document, because a menu is outside the host, and the focus can move on from there.
+  document.addEventListener('focusin', follow);
+  inject(DestroyRef).onDestroy(() => document.removeEventListener('focusin', follow));
 
   afterRenderEffect(() => {
     changes();
@@ -29,4 +32,9 @@ export function keepFocus(
       (replacement?.(lost) ?? host).focus({ preventScroll: true });
     }
   });
+}
+
+/** In an overlay that belongs to the element that had the focus before. A dialog does not. */
+function isInMenu(element: Element): boolean {
+  return !!element.closest('.cdk-overlay-container') && !element.closest('[aria-modal="true"]');
 }
