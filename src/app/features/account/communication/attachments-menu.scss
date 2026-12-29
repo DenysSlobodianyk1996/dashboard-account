@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  margin-top: 10px;
+}
+
+.trigger {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  min-height: 30px;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-green-fill);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu {
+  max-width: min(360px, 100%);
+}
+
+.menu-item {
+  gap: var(--space-24);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.size {
+  flex-shrink: 0;
+}

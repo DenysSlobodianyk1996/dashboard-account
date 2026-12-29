@@ -31,6 +31,8 @@ export const pending: Respond = () => undefined;
 
 export const policiesUrl = ({ id }: Account) => `api/policies?accountId=${id}`;
 export const recommendationsUrl = ({ id }: Account) => `api/recommendations?accountId=${id}`;
+export const messagesUrl = ({ id }: Account) =>
+  `api/messages?accountId=${id}&_sort=sentAt&_order=desc`;
 export const linesOfBusinessUrl = 'api/linesOfBusiness';
 export const checkNumberUrl = (policyNo: string) =>
   `api/policies/check-unique?policyNo=${policyNo}`;
@@ -38,13 +40,14 @@ export const checkNumberUrl = (policyNo: string) =>
 interface Answers {
   /** What follows the account in the address, such as "/policies/new". */
   path?: string;
+  messages?: Respond;
   policies?: Respond;
   recommendations?: Respond;
   /** Follows the path in the address, such as "?policyStatus=active". */
   query?: string;
 }
 
-/** Opens the page of an account. Without other answers it has no policies or recommendations. */
+/** Opens the page of an account. Without other answers it has no policies, recommendations or messages. */
 export async function openAccount(account = maritime, answers: Answers = {}) {
   const { fixture } = await render('<router-outlet /><app-notification-outlet />', {
     imports: [NotificationOutlet, RouterOutlet],
@@ -75,13 +78,14 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
 
   /** Moves to another account in the same way. */
   const goTo = async (next: Account, answers: Answers = {}) => {
-    const { path = '', query = '', policies, recommendations } = answers;
+    const { path = '', query = '', messages, policies, recommendations } = answers;
     const opened = router.navigateByUrl(`/accounts/${next.id}${path}${query}`);
     await answer(`api/accounts/${next.id}`, reply(next));
     await opened;
     settle();
     await answer(policiesUrl(next), policies ?? reply([]));
     await answer(recommendationsUrl(next), recommendations ?? reply([]));
+    await answer(messagesUrl(next), messages ?? reply([]));
   };
 
   await goTo(account, answers);

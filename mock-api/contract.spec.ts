@@ -26,6 +26,12 @@ const seed: Database = {
     { id: 1, name: 'Marine Cargo' },
     { id: 2, name: 'Property' },
   ],
+  messages: [
+    { id: 41, accountId: 2, subject: 'Second', sentAt: '2025-04-05T09:45:00Z' },
+    { id: 42, accountId: 3, subject: 'Of another account', sentAt: '2025-08-29T08:30:00Z' },
+    { id: 43, accountId: 2, subject: 'Oldest', sentAt: '2025-02-28T11:15:00Z' },
+    { id: 44, accountId: 2, subject: 'Newest', sentAt: '2025-04-05T14:20:00Z' },
+  ],
   news: [
     { id: 1, title: 'Second', publishedAt: '2025-09-02T13:30:00Z' },
     { id: 2, title: 'Oldest', publishedAt: '2025-08-31T10:00:00Z' },
@@ -213,6 +219,17 @@ describe.each(targets)('$name', ({ start }) => {
       });
     });
 
+    it.each([
+      [2, [44, 41, 43]],
+      [1, []],
+    ])('returns the messages of account %i, newest first', async (accountId, ids) => {
+      expect(await list(`/messages?accountId=${accountId}&_sort=sentAt&_order=desc`)).toEqual({
+        status: 200,
+        total: String(ids.length),
+        ids,
+      });
+    });
+
     it('returns the lines of business', async () => {
       const response = await send('/linesOfBusiness');
 
@@ -322,6 +339,21 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await response.json()).toEqual(applied);
       const reloaded = await send('/recommendations?accountId=2');
       expect(await reloaded.json()).toEqual([applied, seed['recommendations'][2]]);
+    });
+
+    it('adds a reply with its status to a message, and keeps the other fields', async () => {
+      const answered = {
+        status: 'Responded',
+        replies: [{ author: 'Arthur', sentAt: '2025-04-06T10:00:00.000Z', body: 'Yes.\nThanks!' }],
+      };
+
+      const response = await send('/messages/44', 'PATCH', answered);
+      const changed = { ...seed['messages'][3], ...answered };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(changed);
+      const reloaded = await send('/messages?accountId=2&_sort=sentAt&_order=desc');
+      expect(await reloaded.json()).toEqual([changed, seed['messages'][0], seed['messages'][2]]);
     });
 
     it('replaces every field but the id with PUT', async () => {

@@ -6,6 +6,7 @@ import { AccountHeader } from './account-header/account-header';
 import { type AccountLoad, accountOf } from './account-load';
 import { AccountStatus } from './account-status/account-status';
 import { AccountStore } from './account-store';
+import { Communication } from './communication/communication';
 import { Compliance } from './compliance/compliance';
 import { PerformanceMetrics } from './performance-metrics/performance-metrics';
 import { PoliciesTable } from './policies/policies-table/policies-table';
@@ -17,6 +18,7 @@ import { PolicyCards } from './policies/policy-cards';
     AccountDetails,
     AccountHeader,
     AccountStatus,
+    Communication,
     Compliance,
     PerformanceMetrics,
     PoliciesTable,
@@ -35,6 +37,7 @@ import { PolicyCards } from './policies/policy-cards';
           <app-compliance [account]="account" />
         </div>
         <app-account-details [account]="account" />
+        <app-communication [account]="account" />
         <app-policies-table [account]="account" />
       </div>
     }
@@ -61,6 +64,7 @@ export class AccountPage {
       untracked(() => {
         store.loadPolicies(id);
         store.loadRecommendations(id);
+        store.loadMessages(id);
       });
     });
   }

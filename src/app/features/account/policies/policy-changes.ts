@@ -1,12 +1,12 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Subject, type Subscription } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { describeError, SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { Notifications } from '../../../core/notifications/notifications';
-import { RoleStore } from '../../../core/role/role-store';
 import type { Account } from '../account';
+import { OptimisticSaves } from '../optimistic-saves';
 import { UniqueNumber } from './policy-form/unique-number';
 import type { Policy, PolicyFields } from './with-policies';
 
@@ -49,21 +49,20 @@ export class PolicyChanges {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/policies`;
   private readonly notifications = inject(Notifications);
-  private readonly roles = inject(RoleStore);
   private readonly uniqueNumber = inject(UniqueNumber);
 
-  private readonly running = signal<readonly PolicyChange[]>([]);
-  private readonly done = signal<readonly Policy[]>([]);
+  private readonly saves = new OptimisticSaves<PolicyChange, Policy>({
+    keyOf,
+    readOnlyDetail: 'Switch to Underwriter in the avatar menu to edit policies.',
+  });
   /** By the id of the policy. */
   private readonly forms = new Map<number, ChangeForm>();
   /** The checks before a change is sent again, by the id of the policy. */
   private readonly checks = new Map<number, Subscription>();
   private lastNewId = 0;
 
-  /** The changes that are being saved. One that fails is no longer here, which undoes it. */
-  readonly saving = this.running.asReadonly();
-  /** What the API answered, in the order in which the saves ended. */
-  readonly saved = this.done.asReadonly();
+  readonly saving = this.saves.saving;
+  readonly saved = this.saves.saved;
   /** Emits each change once it is saved. */
   readonly succeeded = new Subject<PolicyChange>();
 
@@ -80,11 +79,7 @@ export class PolicyChanges {
   openForm(id: number, form: ChangeForm): () => void {
     this.forms.set(id, form);
     this.checks.get(id)?.unsubscribe();
-    const key = keyOf(id);
-    // The same key can also hold the news that the policy was saved, which stays true.
-    if (this.notifications.list().some((shown) => shown.key === key && shown.kind === 'error')) {
-      this.notifications.withdraw(key);
-    }
+    this.saves.withdrawError(id);
     return () => {
       if (this.forms.get(id) === form) this.forms.delete(id);
     };
@@ -92,8 +87,6 @@ export class PolicyChanges {
 
   save(change: PolicyChange): void {
     const { id, account, fields } = change;
-    if (this.running().some((other) => other.id === id)) return;
-    if (!this.mayChange()) return;
     const isNew = isUnsaved(change);
     const key = keyOf(id);
     const context = new HttpContext().set(SKIP_ERROR_NOTIFICATION, true);
@@ -105,16 +98,8 @@ export class PolicyChanges {
         )
       : this.http.patch<Policy>(`${this.url}/${id}`, fields, { context });
 
-    // Of an earlier attempt.
-    this.notifications.withdraw(key);
-    this.running.update((running) => [...running, change]);
-    const stop = () =>
-      this.running.update((running) => running.filter((other) => other !== change));
-
-    request.subscribe({
-      next: (policy) => {
-        stop();
-        this.done.update((done) => [...done, policy]);
+    this.saves.start(change, request, {
+      succeeded: (policy) => {
         const name = nameOf(policy);
         if (isNew) {
           this.notifications.success('Policy added', {
@@ -129,10 +114,7 @@ export class PolicyChanges {
         }
         this.succeeded.next(change);
       },
-      error: (error: unknown) => {
-        stop();
-        this.reportFailure(change, error);
-      },
+      failed: (error) => this.reportFailure(change, error),
     });
   }
 
@@ -143,7 +125,7 @@ export class PolicyChanges {
       form.submit();
       return;
     }
-    if (!this.mayChange()) return;
+    if (!this.saves.mayChange()) return;
 
     // Another policy may have taken the number since the form checked it.
     const check = this.uniqueNumber.isFree(fields.policyNo, ownNumber).subscribe({
@@ -172,15 +154,6 @@ export class PolicyChanges {
       action: { label: 'Try again', run: () => this.tryAgain(change) },
       key: keyOf(id),
     });
-  }
-
-  /** The role can change while a notification still offers "Try again". */
-  private mayChange(): boolean {
-    if (this.roles.isUnderwriter()) return true;
-    this.notifications.warning('You have read-only access', {
-      detail: 'Switch to Underwriter in the avatar menu to edit policies.',
-    });
-    return false;
   }
 }
 

@@ -1,6 +1,6 @@
 import type { AccountSummary } from '../../shared/account/account-summary';
 
-/** Everything the API returns about one account, except its policies and recommendations. */
+/** Everything the API returns about one account, except its policies, recommendations and messages. */
 export interface Account extends AccountSummary {
   /** Address of the picture, relative to the app. Most accounts have none. */
   logo?: string;

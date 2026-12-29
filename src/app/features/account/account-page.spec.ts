@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/angular';
 
 import { atlas, maritime } from './testing/accounts';
 import { block, broken, openAccount, reply } from './testing/open-account';
+import { renewal } from './testing/messages';
 import { cargo } from './testing/policies';
 import { discount } from './testing/recommendations';
 
@@ -101,6 +102,7 @@ describe('AccountPage', () => {
     await openAccount(maritime, {
       policies: reply([cargo]),
       recommendations: reply([discount]),
+      messages: reply([renewal]),
     });
 
     expect(headings()).toEqual([
@@ -125,12 +127,14 @@ describe('AccountPage', () => {
       'H4 Increasing Winnability',
       'H4 Decreasing Winnability',
       'H4 AI-Powered Recommendations',
+      'H2 Communication',
+      'H3 Policy Renewal',
       'H2 Policies',
     ]);
   });
 
   describe('loading', () => {
-    it('requests the policies and the recommendations once each', async () => {
+    it('requests the policies, the recommendations and the messages once each', async () => {
       const { http, settle } = await openAccount(maritime);
 
       settle();
@@ -141,6 +145,7 @@ describe('AccountPage', () => {
     it.each([
       ['policies', { policies: broken }],
       ['recommendations', { recommendations: broken }],
+      ['messages', { messages: broken }],
     ])('shows no notification when the %s fail', async (_, answers) => {
       await openAccount(maritime, answers);
 
@@ -154,11 +159,12 @@ describe('AccountPage', () => {
       const { http, goTo } = await openAccount(maritime, {
         policies: leaveOpen,
         recommendations: leaveOpen,
+        messages: leaveOpen,
       });
 
       await goTo(atlas);
 
-      expect(late.map(({ cancelled }) => cancelled)).toEqual([true, true]);
+      expect(late.map(({ cancelled }) => cancelled)).toEqual([true, true, true]);
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Atlas Freight Services');
       expect(screen.queryByText('Needs Attention')).not.toBeInTheDocument();

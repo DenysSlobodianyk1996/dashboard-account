@@ -9,6 +9,7 @@
     >
       <input
         #numberField
+        class="field"
         id="policy-number"
         type="text"
         autocomplete="off"
@@ -33,6 +34,7 @@
     >
       <select
         #lineField
+        class="field"
         id="policy-line"
         formControlName="lob"
         aria-required="true"
@@ -60,6 +62,7 @@
     >
       <input
         appValidDate
+        class="field"
         id="policy-effective"
         type="date"
         min="1900-01-01"
@@ -78,6 +81,7 @@
     >
       <input
         appValidDate
+        class="field"
         id="policy-expiration"
         type="date"
         min="1900-01-01"
@@ -95,6 +99,7 @@
       [error]="errors().premium"
     >
       <input
+        class="field"
         id="policy-premium"
         type="text"
         inputmode="numeric"
@@ -108,7 +113,7 @@
     </app-form-field>
 
     <app-form-field controlId="policy-status" label="Status">
-      <select id="policy-status" formControlName="status" aria-required="true">
+      <select class="field" id="policy-status" formControlName="status" aria-required="true">
         <option value="Active">Active</option>
         <option value="Pending">Pending</option>
       </select>

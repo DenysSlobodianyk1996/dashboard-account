@@ -16,6 +16,7 @@ import { ActiveFilters } from '../../../../shared/toolbar/active-filters';
 import { FilterMenu } from '../../../../shared/toolbar/filter-menu';
 import { GroupMenu } from '../../../../shared/toolbar/group-menu';
 import type { Account } from '../../account';
+import { isAccountPage } from '../../account-path';
 import { AccountStore } from '../../account-store';
 import { LineOfBusinessIcon } from '../line-of-business-icon';
 import { isUnsaved } from '../policy-changes';
@@ -34,9 +35,6 @@ import { rateChange, totalsOf } from './policy-figures';
 
 /** In percent. From here on a rate change is red. */
 const HIGH_RATE_CHANGE = 6;
-
-/** Not that of a form for its policies. */
-const ACCOUNT_PAGE = /^\/accounts\/[^/]+$/;
 
 @Component({
   selector: 'app-policies-table',
@@ -61,7 +59,7 @@ export class PoliciesTable {
   protected readonly search = new AddressSearch({
     read: readPoliciesSearch,
     write: writePoliciesSearch,
-    isSearchedOn: (path) => ACCOUNT_PAGE.test(path),
+    isSearchedOn: isAccountPage,
   });
   private readonly address = injectAddressState(readPoliciesView, writePoliciesView);
 

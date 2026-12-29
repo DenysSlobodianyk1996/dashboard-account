@@ -1,0 +1,101 @@
+<section id="communication" aria-labelledby="communication-heading" tabindex="-1">
+  <div class="section-heading">
+    <h2 id="communication-heading">Communication</h2>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <input
+        #field
+        class="search"
+        type="search"
+        aria-label="Search messages"
+        placeholder="Search"
+        [value]="search.text()"
+        (input)="search.type(field.value)"
+        (keydown.enter)="search.finish()"
+        (blur)="search.finish()"
+      />
+      <app-filter-menu
+        #filter
+        panelLabel="Filter messages"
+        [groups]="filterGroups"
+        [filters]="view()"
+        (filtersChange)="filterBy($event)"
+      />
+      <app-group-menu
+        menuLabel="Group messages"
+        [groupings]="groupings"
+        [group]="view().group"
+        (groupChange)="groupBy($event)"
+      />
+    </div>
+    <app-active-filters
+      [groups]="filterGroups"
+      [filters]="view()"
+      (filtersChange)="filterBy($event)"
+      (focusLost)="filter.focus()"
+    />
+
+    <!-- Always on the page, so that screen readers notice the change. -->
+    <p class="visually-hidden" aria-live="polite" data-testid="matching-messages">
+      {{ announcement() }}
+    </p>
+
+    <app-load-state
+      [load]="store.messagesLoad()"
+      [isEmpty]="shown().length === 0"
+      loadingText="Loading messages"
+      failedText="Messages could not be loaded"
+      (retry)="store.loadMessages(account().id)"
+    >
+      @if (store.messages().length > 0) {
+        <app-state-panel
+          whenEmpty
+          inBlock
+          kind="noMatch"
+          heading="No messages match"
+          detail="Try fewer filters or a different search."
+        >
+          <button class="button" type="button" (click)="clearSearchAndFilters()">
+            Clear filters
+          </button>
+        </app-state-panel>
+      } @else {
+        <app-state-panel
+          whenEmpty
+          inBlock
+          kind="empty"
+          heading="No messages yet"
+          detail="Messages about this account appear here."
+        />
+      }
+      <div class="groups">
+        @for (section of sections(); track section.name) {
+          <div>
+            @if (section.name !== null) {
+              <h3 class="group-heading">
+                {{ section.name }}
+                <span class="table-detail">{{ section.count }}</span>
+              </h3>
+            }
+            <div class="columns">
+              @for (column of section.columns; track $index) {
+                <div class="column">
+                  @for (message of column; track message.id) {
+                    <app-message-card
+                      [message]="message"
+                      [headingLevel]="section.name === null ? 3 : 4"
+                      [isNewest]="message.id === newestId()"
+                      [isOpen]="openIds().includes(message.id)"
+                      (isOpenChange)="setOpen(message.id, $event)"
+                    />
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </app-load-state>
+  </div>
+</section>
