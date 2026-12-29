@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { computed, inject, signal } from '@angular/core';
+import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
@@ -12,6 +12,8 @@ interface PolicySaveOptions {
   account: () => Account | undefined;
   /** Of the policy in the form. */
   policyId: () => number;
+  /** Missing while the policy is loading. */
+  form: () => ChangeForm | undefined;
 }
 
 /**
@@ -37,11 +39,18 @@ export class PolicySave {
       this.isSaved.set(true);
       this.close();
     });
+    effect((onCleanup) => {
+      const form = options.form();
+      const id = options.policyId();
+      if (!form) return;
+      onCleanup(untracked(() => this.changes.openForm(id, form)));
+    });
   }
 
-  start(fields: PolicyFields, form: ChangeForm): void {
+  /** @param ownNumber Of the policy before this change. A new one has none. */
+  start(fields: PolicyFields, ownNumber: string | null = null): void {
     const account = this.options.account();
-    if (account) this.changes.save({ id: this.options.policyId(), account, fields }, form);
+    if (account) this.changes.save({ id: this.options.policyId(), account, ownNumber, fields });
   }
 
   /** Leaves no step in the history that opens the form again, or that seems to do nothing. */

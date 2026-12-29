@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, viewChild } from '@angular/core';
 
 import { LoadState } from '../../../../shared/load/load-state';
 import { StatePanel } from '../../../../shared/state-panel/state-panel';
@@ -45,11 +45,10 @@ import { PolicySave } from './policy-save';
           <!-- A loop, so that another policy at this address starts a new form. -->
           @for (policy of found(); track policy.id) {
             <app-policy-form
-              #form
               submitLabel="Save changes"
               [policy]="policy"
               [saving]="policySave.saving()"
-              (submitted)="policySave.start($event, form)"
+              (submitted)="policySave.start($event, policy.policyNo)"
               (cancelled)="policySave.close()"
             />
           }
@@ -72,8 +71,10 @@ export class EditPolicy {
       .policies()
       .filter((policy) => String(policy.id) === this.policyId() && !isUnsaved(policy)),
   );
+  private readonly form = viewChild(PolicyForm);
   protected readonly policySave = new PolicySave({
     account: this.account,
     policyId: () => Number(this.policyId()),
+    form: this.form,
   });
 }

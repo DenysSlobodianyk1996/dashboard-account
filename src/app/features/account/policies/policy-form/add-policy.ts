@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, viewChild } from '@angular/core';
 
 import { type AccountLoad, accountOf } from '../../account-load';
 import { PolicyChanges } from '../policy-changes';
@@ -20,10 +20,9 @@ import { PolicySave } from './policy-save';
         (closed)="policySave.close()"
       >
         <app-policy-form
-          #form
           submitLabel="Add policy"
           [saving]="policySave.saving()"
-          (submitted)="policySave.start($event, form)"
+          (submitted)="policySave.start($event)"
           (cancelled)="policySave.close()"
         />
       </app-policy-dialog>
@@ -34,9 +33,11 @@ export class AddPolicy {
   readonly accountLoad = input.required<AccountLoad>();
 
   protected readonly account = computed(() => accountOf(this.accountLoad()));
+  private readonly form = viewChild(PolicyForm);
   private readonly newId = inject(PolicyChanges).newId();
   protected readonly policySave = new PolicySave({
     account: this.account,
     policyId: () => this.newId,
+    form: this.form,
   });
 }

@@ -2,7 +2,6 @@ import {
   afterNextRender,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -47,8 +46,6 @@ export class PolicyForm implements OnInit, ChangeForm {
   readonly saving = input(false);
   readonly submitted = output<PolicyFields>();
   readonly cancelled = output();
-
-  isOpen = true;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly numberField = viewChild.required<ElementRef<HTMLElement>>('numberField');
@@ -108,7 +105,6 @@ export class PolicyForm implements OnInit, ChangeForm {
   constructor() {
     // For a policy that arrives after the dialog has opened. Before that, the form is not on the page.
     afterNextRender(() => this.numberField().nativeElement.focus());
-    inject(DestroyRef).onDestroy(() => (this.isOpen = false));
   }
 
   ngOnInit(): void {

@@ -73,6 +73,10 @@ const adding = {
     await page.user.type(field('Renewal premium, USD'), '64830');
     await page.answer(checkNumberUrl('PL-2026-0042'), reply({ unique: true }));
   },
+  /** Answers the check of the number before the change is sent without its form. */
+  async checkAgain(page: Page) {
+    await page.answer(checkNumberUrl('PL-2026-0042'), reply({ unique: true }));
+  },
 };
 
 const editing: typeof adding = {
@@ -99,6 +103,8 @@ const editing: typeof adding = {
     await page.user.clear(field('Renewal premium, USD'));
     await page.user.type(field('Renewal premium, USD'), '665500');
   },
+  // It keeps its own number.
+  checkAgain: () => Promise.resolve(),
 };
 
 const PREMIUMS_BEFORE = ['Premium: $625,000', 'Premium: $175,000'];
@@ -230,8 +236,12 @@ describe.each([adding, editing])('Saving $how', (change) => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     page.settle();
 
-    await page.user.click(tryAgain());
-    page.settle();
+    const sendAgain = async () => {
+      await page.user.click(tryAgain());
+      await change.checkAgain(page);
+      page.settle();
+    };
+    await sendAgain();
     isShown();
     broken(saveOf(page));
     page.settle();
@@ -239,7 +249,7 @@ describe.each([adding, editing])('Saving $how', (change) => {
     // Without the form, the notification has to say what it is about.
     isUndone();
     expect(screen.getByText(new RegExp(`^${change.retried} Your change was undone`))).toBeVisible();
-    await page.user.click(tryAgain());
+    await sendAgain();
     saveOf(page).flush(change.saved);
     page.settle();
     isShown();
@@ -489,5 +499,130 @@ describe('A policy that is still being edited', () => {
     page.settle();
 
     await waitFor(() => expect(menu()).toHaveFocus());
+  });
+});
+
+describe('"Try again" after the form was closed', () => {
+  beforeEach(() => localStorage.clear());
+
+  const NUMBER = 'PL-2026-0042';
+  const tryAgain = () => screen.getByRole('button', { name: 'Try again' });
+
+  /** The save fails, and then the form is closed. */
+  async function failAndClose(change: typeof adding, number?: string) {
+    const page = await openAccount(maritime, { policies: reply([cargo, liability]) });
+    await change.fill(page);
+    if (number) {
+      await page.user.clear(field('Policy number'));
+      await page.user.type(field('Policy number'), number);
+      await page.answer(checkNumberUrl(number), reply({ unique: true }));
+    }
+    await page.user.click(button(change.submit));
+    broken(page.http.expectOne(change.request));
+    page.settle();
+    await page.user.click(button('Cancel'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    page.settle();
+    return page;
+  }
+
+  async function openEditForm(page: Page) {
+    await page.router.navigateByUrl('/accounts/104/policies/5002/edit');
+    page.settle();
+    await screen.findByRole('dialog');
+  }
+
+  it.each([
+    ['an added policy', adding, undefined, NUMBER],
+    ['an edited policy', editing, 'PL-7', 'PL-7'],
+  ])('does not send %s whose number is now in use', async (_, change, number, sent) => {
+    const page = await failAndClose(change, number);
+
+    await page.user.click(tryAgain());
+    await page.answer(checkNumberUrl(sent), reply({ unique: false }));
+
+    page.http.expectNone(change.request);
+    expect(rowNames()).toEqual(change.before);
+    expect(screen.getByText('Policy was not saved')).toBeVisible();
+    expect(
+      screen.getByText(
+        `Maritime Logistics Corp, ${sent}. This number is now in use by another policy.`,
+      ),
+    ).toBeVisible();
+    // It would only be refused again.
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  it('does not check the own number of the policy', async () => {
+    const page = await failAndClose(editing);
+
+    await page.user.click(tryAgain());
+
+    page.http.expectNone(checkNumberUrl('17030212'));
+    page.http.expectOne(editing.request);
+  });
+
+  it('can be used again when the number could not be checked', async () => {
+    const page = await failAndClose(adding);
+
+    await page.user.click(tryAgain());
+    await page.answer(checkNumberUrl(NUMBER), broken);
+
+    page.http.expectNone(adding.request);
+    expect(screen.getByText('Policy was not saved')).toBeVisible();
+    await page.user.click(tryAgain());
+    await page.answer(checkNumberUrl(NUMBER), reply({ unique: true }));
+    page.http.expectOne(adding.request).flush(adding.saved);
+    page.settle();
+    expect(screen.getByText('Policy added')).toBeVisible();
+  });
+
+  it('is no longer offered once the policy is edited again', async () => {
+    const page = await failAndClose(editing);
+    expect(tryAgain()).toBeVisible();
+
+    await openEditForm(page);
+
+    expect(screen.queryByText('Policy was not saved')).not.toBeInTheDocument();
+  });
+
+  it('is still offered while another policy is edited', async () => {
+    const page = await failAndClose(editing);
+
+    await page.router.navigateByUrl('/accounts/104/policies/5003/edit');
+    page.settle();
+    await screen.findByRole('dialog');
+
+    expect(screen.getByText('Policy was not saved')).toBeInTheDocument();
+  });
+
+  it('gives way to the form when that opens during the check', async () => {
+    const page = await failAndClose(editing, 'PL-7');
+    await page.user.click(tryAgain());
+    const check = page.http.expectOne(checkNumberUrl('PL-7'));
+
+    await openEditForm(page);
+
+    expect(check.cancelled).toBe(true);
+    expect(field('Policy number')).toHaveValue('17030212');
+    expect(field('Policy number')).toBeEnabled();
+  });
+
+  it('sends what the form holds when it was opened again before the save failed', async () => {
+    const page = await openAccount(maritime, { policies: reply([cargo, liability]) });
+    await editing.fill(page);
+    await page.user.click(button('Save changes'));
+    const save = page.http.expectOne(editing.request);
+    await page.router.navigateByUrl('/accounts/104');
+    page.settle();
+    await openEditForm(page);
+    broken(save);
+    page.settle();
+    await page.user.clear(field('Renewal premium, USD'));
+    await page.user.type(field('Renewal premium, USD'), '700000');
+
+    await page.user.click(tryAgain());
+
+    expect(page.http.expectOne(editing.request).request.body).toMatchObject({ premium: 700_000 });
   });
 });
