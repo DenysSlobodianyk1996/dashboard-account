@@ -21,6 +21,15 @@ describe('PerformanceMetrics', () => {
     );
   });
 
+  it('keeps the search, filters and grouping of the policies table on the way there', async () => {
+    const view = '?policySearch=cargo&policyStatus=active&policyGroup=status';
+    const { user, router } = await openAccount(maritime, { query: view });
+
+    await user.click(metrics().getByRole('link', { name: 'See all factors' }));
+
+    await vi.waitFor(() => expect(router.url).toBe(`/accounts/104${view}#winnability`));
+  });
+
   it('shows the loss ratio and its target', async () => {
     await openAccount(maritime);
 

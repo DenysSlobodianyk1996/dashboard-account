@@ -16,7 +16,13 @@ import { Notifications } from '../../../../core/notifications/notifications';
         </div>
         <ul>
           <li>
-            <a [routerLink]="[]" fragment="winnability" aria-current="true">Winnability</a>
+            <a
+              [routerLink]="[]"
+              queryParamsHandling="preserve"
+              fragment="winnability"
+              aria-current="true"
+              >Winnability</a
+            >
           </li>
           @for (section of decisionSupport; track section) {
             <li>
