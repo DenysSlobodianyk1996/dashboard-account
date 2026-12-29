@@ -89,7 +89,7 @@ export class Communication {
     manageFocus(accountId, this.sections);
     effect((onCleanup) => {
       accountId();
-      onCleanup(() => untracked(() => sender.leave()));
+      onCleanup(() => untracked(() => sender.discardUnsent()));
     });
   }
 

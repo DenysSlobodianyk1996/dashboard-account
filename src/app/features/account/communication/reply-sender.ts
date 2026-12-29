@@ -63,7 +63,7 @@ export class ReplySender {
 
   constructor() {
     effect(() => {
-      if (!this.roles.isUnderwriter()) this.openForms.set(new Map());
+      if (!this.roles.isUnderwriter()) this.discardUnsent();
     });
   }
 
@@ -99,8 +99,11 @@ export class ReplySender {
     this.events.next({ message, what: 'closed' });
   }
 
-  /** Discards the texts that were never sent, because the user leaves the page. */
-  leave(): void {
+  /**
+   * Discards the texts that were never sent, because the user leaves the page or becomes a Viewer.
+   * One that failed stays for when the form can be shown again.
+   */
+  discardUnsent(): void {
     this.openForms.update((forms) => new Map([...forms].filter(([, { hasFailed }]) => hasFailed)));
   }
 
@@ -182,7 +185,6 @@ export class ReplySender {
       action: { label: 'Try again', run: () => this.tryAgain(message, reply.body) },
       key: keyOf(id),
     });
-    if (!this.roles.isUnderwriter()) return;
     this.setForm(id, { text: reply.body, hasFailed: true });
     this.events.next({ message, what: 'failed' });
   }
@@ -190,6 +192,10 @@ export class ReplySender {
   /** Sends what the form holds now, or without a form what was not sent. */
   private tryAgain(message: Message, failedText: string): void {
     const text = this.openForms().get(message.id)?.text ?? failedText;
+    if (!this.saves.mayChange()) {
+      this.setForm(message.id, { text, hasFailed: true });
+      return;
+    }
     const problem = replyProblem(text);
     if (!problem) {
       this.send(message, text);

@@ -442,9 +442,27 @@ describe('Sending a reply', () => {
 
       page.http.expectNone(QUOTE_URL);
       expect(screen.getByText('You have read-only access')).toBeVisible();
-      setRole(page, 'Underwriter');
       expect(field('New Quote Request')).not.toBeInTheDocument();
     });
+
+    it.each(['while it is being sent', 'after it failed', 'after its form was closed'])(
+      'keeps the text of one that failed for an Underwriter, when the role changes %s',
+      async (when) => {
+        const page = await openAndSend();
+        if (when === 'while it is being sent') setRole(page, 'Viewer');
+        fail(page, sending(page, quote));
+        if (when === 'after its form was closed') {
+          await page.user.click(card('New Quote Request').getByRole('button', { name: 'Cancel' }));
+        }
+        setRole(page, 'Viewer');
+        expect(field('New Quote Request')).not.toBeInTheDocument();
+        await page.user.click(tryAgain());
+
+        setRole(page, 'Underwriter');
+
+        expect(field('New Quote Request')).toHaveValue(TEXT);
+      },
+    );
   });
 
   describe('focus', () => {
