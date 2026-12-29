@@ -35,6 +35,13 @@
     {{ toggleLabel() }}
   </button>
 }
+@if (message().attachments.length > 0) {
+  <app-attachments-menu
+    [attachments]="message().attachments"
+    [subject]="message().subject"
+    [triggerId]="id() + '-attachments'"
+  />
+}
 @if (canReply()) {
   <button
     class="button button-primary reply"

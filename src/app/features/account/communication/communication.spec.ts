@@ -8,7 +8,6 @@ import type { Reply } from './with-messages';
 const communication = () => block('Communication');
 const card = (subject: string) => within(communication().getByRole('article', { name: subject }));
 
-/** The only button of a card so far. */
 const toggle = (subject: string) => card(subject).queryByRole('button', { name: /^Show/ });
 
 describe('Communication', () => {

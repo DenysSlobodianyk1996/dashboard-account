@@ -338,6 +338,28 @@ test('a long message is cut after one or two lines, and opened with the keyboard
   expect(await quote()).toBe(2);
 });
 
+test('attachments are listed and chosen with the keyboard', async ({ page }) => {
+  const button = block(page, 'Communication').getByRole('button', {
+    name: '3 attachments: Policy Renewal - Auto Insurance 5/15/25',
+  });
+  const file = (name: string) => page.getByRole('menuitem', { name, exact: true });
+
+  await page.goto('accounts/104');
+  await button.press('Enter');
+  await expect(file('Current policy.pdf 842 KB')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await expect(file('Premium breakdown.xlsx 96 KB')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Not available in this demo')).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test.describe('on a tablet', () => {
   test.use({ viewport: { width: 834, height: 1112 } });
 
