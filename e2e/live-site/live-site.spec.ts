@@ -55,6 +55,31 @@ test('keeps an applied recommendation after a reload until the demo data is rese
   await expect(applied).toHaveCount(0);
 });
 
+test('shows the new account premium on the Dashboard after a policy is added, also after a reload', async ({
+  page,
+}) => {
+  const account = page
+    .getByRole('region', { name: 'My accounts' })
+    .getByRole('row', { name: /Maritime Logistics Corp/ });
+  await page.goto('dashboard?q=maritime');
+  await expect(account).toContainText('$1.2M');
+  await expect(account).toContainText('$1.3M');
+
+  // The policy form is not built yet, so the page sends the request itself.
+  const status = await page.evaluate(async () => {
+    const body = JSON.stringify({ accountId: 104, lob: 'Property', premium: 1000000 });
+    return (await fetch('api/policies', { method: 'POST', body })).status;
+  });
+  expect(status).toBe(201);
+
+  for (let reload = 1; reload <= 2; reload++) {
+    await page.reload();
+    await expect(account).toContainText('$2.2M');
+    // The rated premium stays.
+    await expect(account).toContainText('$1.3M');
+  }
+});
+
 test('opens a copied Dashboard address, and the same view again after a reload', async ({
   page,
 }) => {

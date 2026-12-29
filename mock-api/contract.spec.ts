@@ -8,7 +8,14 @@ const seed: Database = {
     { id: 1, name: 'Borealis Shipping', broker: 'Aon Risk', premium: 900, status: 'Active' },
     { id: 2, name: 'acme GmbH', broker: 'Marsh McLennan', premium: 12500, status: 'Active' },
     { id: 3, name: 'Cobalt Energy', broker: 'Aon Risk', premium: 1000, status: 'Under Review' },
-    { id: 4, name: 'Delta Foods', broker: 'Willis Towers', premium: 1000, status: 'Declined' },
+    {
+      id: 4,
+      name: 'Delta Foods',
+      broker: 'Willis Towers',
+      premium: 1000,
+      ratedPremium: 1100,
+      status: 'Declined',
+    },
   ],
   policies: [
     { id: 11, accountId: 2, policyNo: 'PL-2025-0001', lossRatio: 22 },
@@ -282,6 +289,57 @@ describe.each(targets)('$name', ({ start }) => {
 
     it('answers 404 when creating in an unknown collection', async () => {
       expect((await send('/invoices', 'POST', { total: 1 })).status).toBe(404);
+    });
+  });
+
+  describe('account premium', () => {
+    const accounts = async () => (await (await send('/accounts')).json()) as ApiRecord[];
+    const withPremium = (premium: number) =>
+      seed['accounts'].map((account) => (account.id === 4 ? { ...account, premium } : account));
+
+    /** Account 4 has no policies in the seed. The new ones get the ids 14 and 15. */
+    const addPolicies = async () => {
+      await send('/policies', 'POST', { accountId: 4, premium: 400, status: 'Active' });
+      await send('/policies', 'POST', { accountId: 4, premium: 250, status: 'Pending' });
+    };
+
+    it('is the total of the policies after one is added, and nothing else changes', async () => {
+      await addPolicies();
+
+      expect(await accounts()).toEqual(withPremium(650));
+    });
+
+    it.each([
+      ['PATCH', { premium: 900 }],
+      ['PUT', { accountId: 4, premium: 900, status: 'Active' }],
+    ])('follows a premium changed with %s', async (method, body) => {
+      await addPolicies();
+
+      await send('/policies/14', method, body);
+
+      expect(await accounts()).toEqual(withPremium(1150));
+    });
+
+    it('stays the same when another field of a policy changes', async () => {
+      await addPolicies();
+
+      await send('/policies/14', 'PATCH', { status: 'Pending', policyNo: 'PL-3' });
+
+      expect(await accounts()).toEqual(withPremium(650));
+    });
+
+    it('counts a policy without a premium as nothing', async () => {
+      await addPolicies();
+
+      await send('/policies/14', 'PATCH', { premium: null });
+
+      expect(await accounts()).toEqual(withPremium(250));
+    });
+
+    it('does not change when a policy is only read', async () => {
+      await send('/policies/11');
+
+      expect(await accounts()).toEqual(seed['accounts']);
     });
   });
 
