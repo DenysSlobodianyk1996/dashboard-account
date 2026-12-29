@@ -341,6 +341,21 @@ describe.each(targets)('$name', ({ start }) => {
       expect(await reloaded.json()).toEqual([applied, seed['recommendations'][2]]);
     });
 
+    it('adds a reply with its status to a message, and keeps the other fields', async () => {
+      const answered = {
+        status: 'Responded',
+        replies: [{ author: 'Arthur', sentAt: '2025-04-06T10:00:00.000Z', body: 'Yes.\nThanks!' }],
+      };
+
+      const response = await send('/messages/44', 'PATCH', answered);
+      const changed = { ...seed['messages'][3], ...answered };
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(changed);
+      const reloaded = await send('/messages?accountId=2&_sort=sentAt&_order=desc');
+      expect(await reloaded.json()).toEqual([changed, seed['messages'][0], seed['messages'][2]]);
+    });
+
     it('replaces every field but the id with PUT', async () => {
       const response = await send('/policies/11', 'PUT', { id: 77, policyNo: 'PL-2' });
 
