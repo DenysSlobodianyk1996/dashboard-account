@@ -5,7 +5,7 @@ import { Component, computed, input, output } from '@angular/core';
 import type { Option } from './filters';
 
 /** In the same places as the Filter and Sort panels. */
-const POSITIONS = (['start', 'end'] as const).flatMap((edge): ConnectedPosition[] => [
+export const MENU_POSITIONS = (['start', 'end'] as const).flatMap((edge): ConnectedPosition[] => [
   { originX: edge, overlayX: edge, originY: 'bottom', overlayY: 'top', offsetY: 8 },
   { originX: edge, overlayX: edge, originY: 'top', overlayY: 'bottom', offsetY: -8 },
 ]);
@@ -52,7 +52,7 @@ export class GroupMenu<G extends string> {
     { value: null, label: 'No grouping' },
     ...this.groupings(),
   ]);
-  protected readonly positions = POSITIONS;
+  protected readonly positions = MENU_POSITIONS;
 
   protected choose(group: G | null): void {
     // The same choice again must not lead back to the first page.

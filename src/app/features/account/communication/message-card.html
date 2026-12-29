@@ -34,3 +34,6 @@
     {{ toggleLabel() }}
   </button>
 }
+@if (message().attachments.length > 0) {
+  <app-attachments-menu [attachments]="message().attachments" [subject]="message().subject" />
+}

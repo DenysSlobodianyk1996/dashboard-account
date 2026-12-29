@@ -14,13 +14,14 @@ import {
 
 import { keepFocus } from '../../../shared/focus/keep-focus';
 import { formatDay } from '../../../shared/format/day';
+import { AttachmentsMenu } from './attachments-menu';
 import { MessageReplies } from './message-replies';
 import type { Message } from './with-messages';
 
-/** One message, with its replies. A long text is cut until "Show more". */
+/** One message, with its attachments and replies. A long text is cut until "Show more". */
 @Component({
   selector: 'app-message-card',
-  imports: [MessageReplies],
+  imports: [AttachmentsMenu, MessageReplies],
   templateUrl: './message-card.html',
   styleUrl: './message-card.scss',
   host: {
