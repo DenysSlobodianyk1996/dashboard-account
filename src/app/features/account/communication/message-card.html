@@ -2,7 +2,7 @@
   @if (message().status !== 'Read') {
     <span class="label">{{ message().status }}</span>
   }
-  <h3 [id]="id() + '-subject'">{{ message().subject }}</h3>
+  <h3 [id]="id() + '-subject'" [attr.aria-level]="headingLevel()">{{ message().subject }}</h3>
 </div>
 <p class="origin">
   {{ message().sender }} //
@@ -24,6 +24,7 @@
 @if (hasToggle()) {
   <!-- One button for both, so that it keeps the focus. -->
   <button
+    [id]="id() + '-toggle'"
     class="text-link"
     type="button"
     [attr.aria-label]="toggleLabel() + ': ' + message().subject"

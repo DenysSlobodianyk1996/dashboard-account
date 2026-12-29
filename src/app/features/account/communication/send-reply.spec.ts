@@ -391,5 +391,74 @@ describe('Sending a reply', () => {
 
       expect(elsewhere).toHaveFocus();
     });
+
+    it('stays in a dialog where "Try again" is pressed', async () => {
+      const page = await openAndSend();
+      fail(page, page.http.expectOne(QUOTE));
+      await page.user.click(screen.getByRole('button', { name: 'Add policy' }));
+      const dialog = await screen.findByRole('dialog');
+
+      await page.user.click(within(dialog).getByRole('button', { name: 'Try again' }));
+      page.settle();
+
+      page.http.expectOne(QUOTE);
+      expect(document.activeElement?.closest('[role="dialog"]')).toBe(dialog);
+    });
+  });
+
+  describe('while the messages are filtered or grouped', () => {
+    const responded = () => block('Communication').getByRole('heading', { name: /^Responded/ });
+    async function openAndSendIn(query: string, shown = messages) {
+      const page = await openAccount(maritime, { messages: reply(shown), query });
+      await send(page, 'New Quote Request');
+      return page;
+    }
+
+    it('moves to the group "Responded" and back, with the focus', async () => {
+      const page = await openAndSendIn('?messageGroup=status');
+      expect(responded()).toHaveTextContent('2 messages');
+      expect(article('New Quote Request')).toHaveFocus();
+      isShown();
+
+      fail(page, page.http.expectOne(QUOTE));
+
+      expect(responded()).toHaveTextContent('1 message');
+      expect(field('New Quote Request')).toHaveValue(TEXT);
+      expect(field('New Quote Request')).toHaveFocus();
+    });
+
+    it.each([
+      ['others are left', messages],
+      ['no other is left', [quote]],
+    ])('leaves the filter "New" and comes back when it fails, while %s', async (_, shown) => {
+      const page = await openAndSendIn('?messageStatus=new', shown);
+      expect(screen.queryByRole('article', { name: 'New Quote Request' })).toBeNull();
+      expect(screen.getByRole('region', { name: 'Communication' })).toHaveFocus();
+
+      fail(page, page.http.expectOne(QUOTE));
+
+      expect(field('New Quote Request')).toHaveValue(TEXT);
+      expect(field('New Quote Request')).toHaveFocus();
+    });
+
+    it('stays at its place in a text whose card is created anew', async () => {
+      const page = await openAccount(maritime, {
+        messages: reply(messages.map((message) => ({ ...message, status: 'New', replies: [] }))),
+        query: '?messageStatus=new',
+      });
+      await send(page, 'Policy Renewal');
+      await write(page, 'Fwd: New Submission', 'Half a sentence');
+      const before = field('Fwd: New Submission') as HTMLTextAreaElement;
+      before.setSelectionRange(5, 7);
+
+      // It returns to the first column, which moves this one to the second.
+      fail(page, page.http.expectOne(RENEWAL));
+
+      const after = field('Fwd: New Submission') as HTMLTextAreaElement;
+      expect(after).not.toBe(before);
+      expect(after).toHaveValue('Half a sentence');
+      expect(after).toHaveFocus();
+      expect([after.selectionStart, after.selectionEnd]).toEqual([5, 7]);
+    });
   });
 });

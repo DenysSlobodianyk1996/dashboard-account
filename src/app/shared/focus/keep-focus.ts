@@ -12,9 +12,13 @@ export function keepFocus(
 ): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const document = inject(DOCUMENT);
-  /** The last element inside that had the focus. */
+  /** The element inside that has the focus, or had it when it was removed. */
   let focused: EventTarget | null = null;
   host.addEventListener('focusin', ({ target }) => (focused = target));
+  host.addEventListener('focusout', ({ relatedTarget }) => {
+    // The focus moved on. Without another element, this one may have been removed.
+    if (relatedTarget) focused = null;
+  });
 
   afterRenderEffect(() => {
     changes();

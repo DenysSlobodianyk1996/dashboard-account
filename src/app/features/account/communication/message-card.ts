@@ -12,8 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { keepFocus } from '../../../shared/focus/keep-focus';
 import { RoleStore } from '../../../core/role/role-store';
+import { keepFocus } from '../../../shared/focus/keep-focus';
 import { formatDay } from '../../../shared/format/day';
 import { MessageReplies } from './message-replies';
 import { ReplyForm } from './reply-form';
@@ -45,6 +45,8 @@ export class MessageCard {
   readonly message = input.required<Message>();
   /** The newest message of the account is always shown in full. */
   readonly isNewest = input(false);
+  /** One below the heading of the block, or of the group. */
+  readonly headingLevel = input(3);
   /** Kept by the block, because a card can be created anew in another place. */
   readonly isOpen = model(false);
 
