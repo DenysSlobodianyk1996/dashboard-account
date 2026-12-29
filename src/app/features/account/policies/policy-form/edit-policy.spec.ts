@@ -25,6 +25,8 @@ const lines = reply([
 const dialog = () => screen.getByRole('dialog', { name: 'Edit policy' });
 const field = (label: string) => within(dialog()).getByLabelText(label);
 const button = (name: string) => within(dialog()).getByRole('button', { name });
+/** The first one, because the notifications of the dialog come after its content. */
+const loadState = () => within(dialog()).getAllByRole('status')[0];
 const table = () => block('Policies table');
 const menuButton = (name: string) =>
   table().getByRole('button', { name: `Actions for ${name}`, hidden: true });
@@ -133,7 +135,7 @@ describe('EditPolicy', () => {
     it('says that the policy is loading, and then starts at the first field', async () => {
       let policies: TestRequest | undefined;
       const { settle } = await openDirectly(5002, (request) => (policies = request));
-      expect(within(dialog()).getByRole('status')).toHaveTextContent('Loading the policy');
+      expect(loadState()).toHaveTextContent('Loading the policy');
       expect(within(dialog()).queryByRole('textbox')).not.toBeInTheDocument();
 
       policies?.flush([cargo]);
@@ -145,9 +147,7 @@ describe('EditPolicy', () => {
 
     it('says that the policy could not be loaded, and loads it with "Try again"', async () => {
       const { user, answer } = await openDirectly(5002, broken);
-      expect(within(dialog()).getByRole('status')).toHaveTextContent(
-        'The policy could not be loaded',
-      );
+      expect(loadState()).toHaveTextContent('The policy could not be loaded');
 
       await user.click(button('Try again'));
       await answer(policiesUrl(maritime), reply([cargo]));

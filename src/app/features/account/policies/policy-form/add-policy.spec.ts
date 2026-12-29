@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/angular';
 
@@ -89,6 +90,29 @@ describe('AddPolicy', () => {
         http.expectNone(savePolicies);
       },
     );
+
+    it('leaves no step in the history that seems to do nothing', async () => {
+      const { user, router } = await openForm();
+      const location = TestBed.inject(Location);
+
+      // The second press comes before the browser has gone back.
+      await user.keyboard('{Escape}{Escape}');
+      await waitFor(() => expect(router.url).toBe('/accounts/104'));
+
+      location.forward();
+      await waitFor(() => expect(router.url).toBe('/accounts/104/policies/new'));
+    });
+
+    it('does not go back when it was opened directly', async () => {
+      const { user, router, answer } = await openAccount(maritime, { path: '/policies/new' });
+      await answer(linesOfBusinessUrl, lines);
+      const back = vi.spyOn(TestBed.inject(Location), 'back');
+
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => expect(router.url).toBe('/accounts/104'));
+      expect(back).not.toHaveBeenCalled();
+    });
 
     it('keeps a search that was typed just before it opened', async () => {
       const { user, router } = await openAccount(maritime, { policies: reply([cargo, liability]) });
@@ -429,7 +453,7 @@ describe('AddPolicy', () => {
 
       expect(screen.getByText('Policy was not saved')).toBeInTheDocument();
       expect(
-        screen.getByText('The server has a problem. What you entered is still in the form.'),
+        screen.getByText('Your change was undone. Try again in a few minutes.'),
       ).toBeInTheDocument();
       expect(field('Policy number')).toHaveValue('PL-2026-0042');
       expect(field('Policy number')).toBeEnabled();

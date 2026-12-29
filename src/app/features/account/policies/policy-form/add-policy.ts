@@ -1,9 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 
-import type { Account } from '../../account';
 import { type AccountLoad, accountOf } from '../../account-load';
-import { AccountStore } from '../../account-store';
-import type { PolicyFields } from '../with-policies';
+import { PolicyChanges } from '../policy-changes';
 import { PolicyDialog } from './policy-dialog';
 import { PolicyForm } from './policy-form';
 import { PolicySave } from './policy-save';
@@ -19,31 +17,26 @@ import { PolicySave } from './policy-save';
         returnFocusTo="add-policy"
         [accountName]="account.name"
         [locked]="policySave.saving()"
-        (closed)="policySave.close(account)"
+        (closed)="policySave.close()"
       >
         <app-policy-form
+          #form
           submitLabel="Add policy"
           [saving]="policySave.saving()"
-          (submitted)="save($event, account)"
-          (cancelled)="policySave.close(account)"
+          (submitted)="policySave.start($event, form)"
+          (cancelled)="policySave.close()"
         />
       </app-policy-dialog>
     }
   `,
 })
 export class AddPolicy {
-  private readonly store = inject(AccountStore);
-
   readonly accountLoad = input.required<AccountLoad>();
 
   protected readonly account = computed(() => accountOf(this.accountLoad()));
+  private readonly newId = inject(PolicyChanges).newId();
   protected readonly policySave = new PolicySave({
-    notificationKey: 'add-policy',
-    savedTitle: 'Policy added',
-    savedDetail: (name) => `${name} is now in the list.`,
+    account: this.account,
+    policyId: () => this.newId,
   });
-
-  protected save(fields: PolicyFields, account: Account): void {
-    this.policySave.start(this.store.addPolicy(account.id, fields), account);
-  }
 }

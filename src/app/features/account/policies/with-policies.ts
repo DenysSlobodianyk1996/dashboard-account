@@ -1,18 +1,21 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { computed, inject } from '@angular/core';
+import { computed, effect, inject, untracked } from '@angular/core';
 import {
   patchState,
   signalStoreFeature,
   withComputed,
+  withHooks,
   withMethods,
+  withProps,
   withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { type Observable, pipe, switchMap, tap } from 'rxjs';
+import { pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { type Load, toLoad } from '../../../shared/load/load';
+import { PolicyChanges, withChanges } from './policy-changes';
 
 export type PolicyStatus = 'Active' | 'Pending';
 
@@ -43,36 +46,35 @@ export type PolicyFields = Pick<
   'policyNo' | 'lob' | 'effective' | 'expiration' | 'premium' | 'status'
 >;
 
-/** A new policy has nothing to compare with yet. */
-const WITHOUT_FIGURES = {
-  expiringTechnicalPremium: null,
-  expiringPremium: null,
-  renewalToTechnicalPremium: null,
-  renewalTechnicalPremium: null,
-  lossRatio: null,
-} satisfies Partial<Policy>;
-
 const initialState: {
   policiesLoad: Load<Policy[]>;
   /** The account whose policies were requested last. */
   policiesAccountId: number | null;
-} = { policiesLoad: { status: 'loading' }, policiesAccountId: null };
+  /** How many of the saved changes were there when the policies were requested. */
+  savedBefore: number;
+} = { policiesLoad: { status: 'loading' }, policiesAccountId: null, savedBefore: 0 };
 
 /** The page asks for the policies once. The blocks that show them share the answer. */
 export function withPolicies() {
   return signalStoreFeature(
     withState(initialState),
-    withComputed(({ policiesLoad }) => ({
-      /** Empty until they are loaded. */
+    withProps(() => ({ _changes: inject(PolicyChanges) })),
+    withComputed(({ policiesLoad, policiesAccountId, savedBefore, _changes }) => ({
+      /** Empty until they are loaded. With the changes that are being saved. */
       policies: computed(() => {
         const load = policiesLoad();
-        return load.status === 'loaded' ? load.value : [];
+        if (load.status !== 'loaded') return [];
+        // The answer may not know of these yet. It does know of the earlier ones, and wins over them.
+        const savedSince = _changes.saved().slice(savedBefore());
+        return withChanges(load.value, policiesAccountId(), savedSince, _changes.saving());
       }),
     })),
     withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
       loadPolicies: rxMethod<number>(
         pipe(
-          tap((policiesAccountId) => patchState(store, { policiesAccountId })),
+          tap((policiesAccountId) =>
+            patchState(store, { policiesAccountId, savedBefore: store._changes.saved().length }),
+          ),
           switchMap((accountId) =>
             toLoad(
               http.get<Policy[]>(`${apiBaseUrl}/policies`, {
@@ -85,43 +87,18 @@ export function withPolicies() {
         ),
       ),
     })),
-    withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => {
-      const options = { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) };
-
-      /** Shows a saved policy, if the page still belongs to the same account. */
-      const show = (accountId: number, change: (policies: Policy[], saved: Policy) => Policy[]) =>
-        tap((saved: Policy) => {
-          if (store.policiesAccountId() !== accountId) return;
-          const load = store.policiesLoad();
-          if (load.status === 'loaded') {
-            patchState(store, { policiesLoad: { ...load, value: change(load.value, saved) } });
-          } else {
-            // An answer that is still on its way may not have the saved policy.
-            store.loadPolicies(accountId);
-          }
+    withHooks((store) => ({
+      onInit: () => {
+        // A save can end before there is anything to change, also after loading has failed.
+        effect(() => {
+          const accountId = store.policiesAccountId();
+          const saved = store._changes.saved().slice(store.savedBefore());
+          if (accountId === null || !saved.some((policy) => policy.accountId === accountId)) return;
+          untracked(() => {
+            if (store.policiesLoad().status !== 'loaded') store.loadPolicies(accountId);
+          });
         });
-
-      return {
-        /** Saves a new policy, and then shows it. */
-        addPolicy: (accountId: number, fields: PolicyFields): Observable<Policy> =>
-          http
-            .post<Policy>(
-              `${apiBaseUrl}/policies`,
-              { ...WITHOUT_FIGURES, ...fields, accountId },
-              options,
-            )
-            .pipe(show(accountId, (policies, added) => [...policies, added])),
-
-        /** Saves the fields of the form, and then shows them. The rest of the policy stays. */
-        editPolicy: (accountId: number, id: number, fields: PolicyFields): Observable<Policy> =>
-          http
-            .patch<Policy>(`${apiBaseUrl}/policies/${id}`, fields, options)
-            .pipe(
-              show(accountId, (policies, edited) =>
-                policies.map((policy) => (policy.id === id ? edited : policy)),
-              ),
-            ),
-      };
-    }),
+      },
+    })),
   );
 }

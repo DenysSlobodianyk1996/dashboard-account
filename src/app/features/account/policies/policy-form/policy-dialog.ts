@@ -14,6 +14,8 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { NotificationOutlet } from '../../../../core/notifications/notification-outlet';
+
 /**
  * A dialog over the account page, open for as long as this component exists. The content is what
  * comes below the heading. It does not close itself: `closed` asks the component around it to
@@ -43,8 +45,11 @@ import {
         </header>
         <ng-content />
       </div>
+      <!-- Everything outside the dialog is hidden from screen readers and out of the Tab order. -->
+      <app-notification-outlet />
     </ng-template>
   `,
+  imports: [NotificationOutlet],
   styleUrl: './policy-dialog.scss',
   providers: [
     Dialog,

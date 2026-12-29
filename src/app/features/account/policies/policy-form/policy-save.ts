@@ -1,19 +1,17 @@
-import { DestroyRef, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { Observable } from 'rxjs';
 
-import { describeError } from '../../../../core/http/error-interceptor';
-import { Notifications } from '../../../../core/notifications/notifications';
 import type { Account } from '../../account';
-import type { Policy } from '../with-policies';
+import { type ChangeForm, type PolicyChange, PolicyChanges } from '../policy-changes';
+import type { PolicyFields } from '../with-policies';
+import { openedFromAccountPage } from './open-policy-form';
 
 interface PolicySaveOptions {
-  /** Lets a result replace the one of an earlier attempt. */
-  notificationKey: string;
-  /** Such as "Policy added". */
-  savedTitle: string;
-  /** What to say about the policy with this name. */
-  savedDetail: (name: string) => string;
+  account: () => Account | undefined;
+  /** Of the policy in the form. */
+  policyId: () => number;
 }
 
 /**
@@ -22,42 +20,48 @@ interface PolicySaveOptions {
  */
 export class PolicySave {
   private readonly router = inject(Router);
-  private readonly notifications = inject(Notifications);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly location = inject(Location);
+  private readonly changes = inject(PolicyChanges);
 
-  private readonly running = signal(false);
-  readonly saving = this.running.asReadonly();
+  private isClosing = false;
+  /** Keeps the form blocked until it is gone. */
+  private readonly isSaved = signal(false);
+  /** Also when the save began in a form that was open earlier. */
+  readonly saving = computed(
+    () => this.isSaved() || this.changes.saving().some((change) => this.isOwn(change)),
+  );
 
-  constructor(private readonly options: PolicySaveOptions) {}
-
-  start(request: Observable<Policy>, account: Account): void {
-    const { notificationKey: key, savedTitle, savedDetail } = this.options;
-    this.running.set(true);
-    // Goes on when the user leaves with Back, because the API may have the policy by then.
-    request.subscribe({
-      next: ({ policyNo, lob }) => {
-        this.notifications.success(savedTitle, {
-          detail: savedDetail(policyNo ?? `The ${lob} policy`),
-          key,
-        });
-        if (!this.destroyRef.destroyed) this.close(account);
-      },
-      error: (error: unknown) => {
-        this.running.set(false);
-        this.notifications.error('Policy was not saved', {
-          detail: `${describeError(error).title}. What you entered is still in the form.`,
-          key,
-        });
-      },
+  constructor(private readonly options: PolicySaveOptions) {
+    this.changes.succeeded.pipe(takeUntilDestroyed()).subscribe((change) => {
+      if (!this.isOwn(change)) return;
+      this.isSaved.set(true);
+      this.close();
     });
   }
 
-  /** Replaces the address, so that Back does not open the form again. */
-  close({ id }: Account): void {
-    void this.router.navigate(['/accounts', id], {
-      queryParamsHandling: 'preserve',
-      replaceUrl: true,
-      scroll: 'manual',
-    });
+  start(fields: PolicyFields, form: ChangeForm): void {
+    const account = this.options.account();
+    if (account) this.changes.save({ id: this.options.policyId(), account, fields }, form);
+  }
+
+  /** Leaves no step in the history that opens the form again, or that seems to do nothing. */
+  close(): void {
+    const account = this.options.account();
+    // A second step back could leave the app.
+    if (!account || this.isClosing) return;
+    this.isClosing = true;
+    if (openedFromAccountPage(this.location)) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['/accounts', account.id], {
+        queryParamsHandling: 'preserve',
+        replaceUrl: true,
+        scroll: 'manual',
+      });
+    }
+  }
+
+  private isOwn({ id, account }: PolicyChange): boolean {
+    return id === this.options.policyId() && account.id === this.options.account()?.id;
   }
 }

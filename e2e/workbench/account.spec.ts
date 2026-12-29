@@ -123,6 +123,60 @@ test('a policy is edited with the keyboard, which goes back to its row or to the
   await expect(table).toBeFocused();
 });
 
+test('a change that is not saved is undone, and is tried again with the keyboard', async ({
+  page,
+}) => {
+  // All tests share one mock API, so the change does not reach it.
+  let isBroken = true;
+  const waiting: (() => void)[] = [];
+  const answer = async () => {
+    await expect.poll(() => waiting.length).toBe(1);
+    waiting.pop()?.();
+  };
+  await page.route(`${API}/policies/5002`, async (route) => {
+    await new Promise<void>((resolve) => waiting.push(resolve));
+    if (isBroken) return route.abort();
+    const [cargo] = await (await page.request.get(`${API}/policies?id=5002`)).json();
+    return route.fulfill({ json: { ...cargo, ...route.request().postDataJSON() } });
+  });
+  // Behind the dialog, which hides it from `getByRole`.
+  const total = page.locator('#policies-table tfoot');
+  const form = page.getByRole('dialog', { name: 'Edit policy' });
+  await page.goto('dashboard');
+  await block(page, 'My accounts').getByRole('link', { name: 'Maritime Logistics Corp' }).click();
+  await page
+    .getByRole('button', { name: 'Actions for Marine Cargo policy 17030212' })
+    .press('Enter');
+  await page.keyboard.press('Enter');
+  await form.getByLabel('Renewal premium, USD').fill('665500');
+  await form.getByRole('button', { name: 'Save changes' }).press('Enter');
+  await expect(form.getByRole('button', { name: 'Saving…' })).toBeFocused();
+  await expect(total).toContainText('$1,255,330');
+
+  await answer();
+  await expect(form.getByRole('alert')).toContainText('Your change was undone.');
+  await expect(total).toContainText('$1,214,830');
+  await expect(form.getByLabel('Renewal premium, USD')).toHaveValue('665,500');
+  await expect(form.getByRole('button', { name: 'Save changes' })).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(form.getByRole('button', { name: 'Close' })).toBeFocused();
+  isBroken = false;
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(form.getByRole('button', { name: 'Saving…' })).toBeFocused();
+  await expect(total).toContainText('$1,255,330');
+  await answer();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Policy saved' })).toBeVisible();
+  await expect(total).toContainText('$1,255,330');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/dashboard');
+});
+
 const BLOCKS = [
   { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },

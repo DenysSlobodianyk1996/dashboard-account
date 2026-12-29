@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { RoleStore } from '../../../../core/role/role-store';
 import { AddressSearch } from '../../../../shared/address/address-search';
-import { injectAddressState, latestAddress } from '../../../../shared/address/address-state';
+import { injectAddressState } from '../../../../shared/address/address-state';
 import { inAddress, readOptions } from '../../../../shared/address/address-values';
+import { keepFocus } from '../../../../shared/focus/keep-focus';
 import { formatMoney } from '../../../../shared/format/money';
 import { LoadState } from '../../../../shared/load/load-state';
 import { LossRatioBadge } from '../../../../shared/loss-ratio/loss-ratio-badge';
@@ -17,6 +18,8 @@ import { GroupMenu } from '../../../../shared/toolbar/group-menu';
 import type { Account } from '../../account';
 import { AccountStore } from '../../account-store';
 import { LineOfBusinessIcon } from '../line-of-business-icon';
+import { isUnsaved } from '../policy-changes';
+import { openPolicyForm } from '../policy-form/open-policy-form';
 import type { Policy, PolicyStatus } from '../with-policies';
 import { findPolicies, groupPolicies, linesOf } from './find-policies';
 import {
@@ -105,6 +108,16 @@ export class PoliciesTable {
     Pending: 'status-yellow',
   };
   protected readonly rateChange = rateChange;
+  protected readonly isUnsaved = isUnsaved;
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    // Undoing a change can move or remove its row, which the user may have reached by then.
+    keepFocus(
+      this.sections,
+      ({ id }) => document.getElementById(id) ?? document.getElementById('policies-table'),
+    );
+  }
 
   protected filterBy({ statuses, lines }: PolicyFilters): void {
     // Lines that are not offered while there are no policies stay as they are.
@@ -133,11 +146,7 @@ export class PoliciesTable {
   }
 
   private openForm(...path: (string | number)[]): void {
-    void this.router.navigate(['/accounts', this.account().id, 'policies', ...path], {
-      // With a search that is still on its way to the address, which `preserve` would lose.
-      queryParams: latestAddress(this.router).queryParams,
-      scroll: 'manual',
-    });
+    openPolicyForm(this.router, this.account().id, path);
   }
 
   protected formatPremium(amount: number | null): string {

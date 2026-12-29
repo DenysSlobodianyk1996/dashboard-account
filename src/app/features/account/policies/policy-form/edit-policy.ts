@@ -2,10 +2,9 @@ import { Component, computed, inject, input } from '@angular/core';
 
 import { LoadState } from '../../../../shared/load/load-state';
 import { StatePanel } from '../../../../shared/state-panel/state-panel';
-import type { Account } from '../../account';
 import { type AccountLoad, accountOf } from '../../account-load';
 import { AccountStore } from '../../account-store';
-import type { Policy, PolicyFields } from '../with-policies';
+import { isUnsaved } from '../policy-changes';
 import { PolicyDialog } from './policy-dialog';
 import { PolicyForm } from './policy-form';
 import { PolicySave } from './policy-save';
@@ -21,7 +20,7 @@ import { PolicySave } from './policy-save';
         [returnFocusTo]="'policy-menu-' + policyId()"
         [accountName]="account.name"
         [locked]="policySave.saving()"
-        (closed)="policySave.close(account)"
+        (closed)="policySave.close()"
       >
         <app-load-state
           [load]="store.policiesLoad()"
@@ -39,18 +38,19 @@ import { PolicySave } from './policy-save';
             detail="The link may be old or mistyped."
             [headingLevel]="2"
           >
-            <button class="button button-primary" type="button" (click)="policySave.close(account)">
+            <button class="button button-primary" type="button" (click)="policySave.close()">
               Go to the account
             </button>
           </app-state-panel>
           <!-- A loop, so that another policy at this address starts a new form. -->
           @for (policy of found(); track policy.id) {
             <app-policy-form
+              #form
               submitLabel="Save changes"
               [policy]="policy"
               [saving]="policySave.saving()"
-              (submitted)="save(policy, $event, account)"
-              (cancelled)="policySave.close(account)"
+              (submitted)="policySave.start($event, form)"
+              (cancelled)="policySave.close()"
             />
           }
         </app-load-state>
@@ -68,15 +68,12 @@ export class EditPolicy {
   protected readonly account = computed(() => accountOf(this.accountLoad()));
   /** The policy, or nothing when the account does not have it. */
   protected readonly found = computed(() =>
-    this.store.policies().filter(({ id }) => String(id) === this.policyId()),
+    this.store
+      .policies()
+      .filter((policy) => String(policy.id) === this.policyId() && !isUnsaved(policy)),
   );
   protected readonly policySave = new PolicySave({
-    notificationKey: 'edit-policy',
-    savedTitle: 'Policy saved',
-    savedDetail: (name) => `${name} now has your changes.`,
+    account: this.account,
+    policyId: () => Number(this.policyId()),
   });
-
-  protected save({ id }: Policy, fields: PolicyFields, account: Account): void {
-    this.policySave.start(this.store.editPolicy(account.id, id, fields), account);
-  }
 }

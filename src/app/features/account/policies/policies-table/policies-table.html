@@ -147,12 +147,14 @@
                   </td>
                   @if (isUnderwriter()) {
                     <td>
-                      <app-row-menu
-                        action="Edit policy"
-                        [triggerId]="'policy-menu-' + policy.id"
-                        [rowName]="menuName(policy)"
-                        (chosen)="editPolicy(policy)"
-                      />
+                      @if (!isUnsaved(policy)) {
+                        <app-row-menu
+                          action="Edit policy"
+                          [triggerId]="'policy-menu-' + policy.id"
+                          [rowName]="menuName(policy)"
+                          (chosen)="editPolicy(policy)"
+                        />
+                      }
                     </td>
                   }
                 </tr>
