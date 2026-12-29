@@ -1,7 +1,10 @@
 import jsonServer from 'json-server';
 
-import type { Database } from './database';
+import { updateAccountPremium } from './account-premium';
+import type { ApiRecord, Database } from './database';
 import { isPolicyNoUnique, queryRecords } from './query';
+
+type RequestHandler = ReturnType<typeof jsonServer.defaults>[number];
 
 export interface ApiServerOptions {
   /** Prints each request. */
@@ -29,7 +32,17 @@ export function createApiServer(seed: Database, { logger }: ApiServerOptions) {
     });
   }
 
-  server.use(jsonServer.router(database));
+  const router = jsonServer.router<Database>(database);
+  // json-server answers every request to its router with `render`, which its types leave out.
+  // After a write, `data` is the written record.
+  const render: RequestHandler = (request, response) => {
+    const written = response.locals['data'] as Partial<ApiRecord>;
+    if (request.method !== 'GET' && request.path.startsWith('/policies')) {
+      updateAccountPremium(database, written);
+    }
+    response.jsonp(written);
+  };
+  server.use(Object.assign(router, { render }));
   return server;
 }
 

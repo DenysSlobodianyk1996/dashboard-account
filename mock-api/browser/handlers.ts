@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw/http';
 
+import { updateAccountPremium } from '../account-premium';
 import type { ApiRecord, Database } from '../database';
 import { isPolicyNoUnique, queryRecords } from '../query';
 import type { DemoDatabase } from './demo-database';
@@ -53,7 +54,7 @@ export function createHandlers(baseUrl: string, demo: DemoDatabase): HttpHandler
         return HttpResponse.json({}, { status: 500 });
       }
       records.push(created);
-      demo.write(database);
+      save(database, params, created);
       return HttpResponse.json(created, { status: 201 });
     }),
 
@@ -94,8 +95,16 @@ export function createHandlers(baseUrl: string, demo: DemoDatabase): HttpHandler
     const changed = update(record);
     const records = database[params.collection];
     records[records.indexOf(record)] = changed;
-    demo.write(database);
+    save(database, params, changed);
     return HttpResponse.json(changed);
+  }
+
+  /** Stores a database in which one record was added or changed. */
+  function save(database: Database, { collection }: CollectionParams, written: ApiRecord) {
+    if (collection === 'policies') {
+      updateAccountPremium(database, written);
+    }
+    demo.write(database);
   }
 }
 
