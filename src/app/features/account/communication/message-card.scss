@@ -23,7 +23,7 @@ h3 {
   line-height: var(--line-height-body);
 }
 
-.status {
+.label {
   padding: 3px 13px;
   border-radius: 14px;
   background: var(--color-navy);
@@ -32,7 +32,7 @@ h3 {
 }
 
 // Not in the text itself, where a screen reader could spell the letters.
-:host(.new) .status {
+:host(.new) .label {
   text-transform: uppercase;
 }
 
@@ -45,4 +45,25 @@ h3 {
 .body {
   font-size: var(--font-size-item-title);
   font-weight: var(--font-weight-light);
+}
+
+.one-line,
+.two-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.one-line {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.two-lines {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.text-link {
+  margin-top: 6px;
 }

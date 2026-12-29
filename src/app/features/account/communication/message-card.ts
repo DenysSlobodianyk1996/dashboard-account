@@ -1,11 +1,26 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  input,
+  model,
+  signal,
+  viewChild,
+} from '@angular/core';
 
+import { keepFocus } from '../../../shared/focus/keep-focus';
 import { formatDay } from '../../../shared/format/day';
+import { MessageReplies } from './message-replies';
 import type { Message } from './with-messages';
 
-/** One message. The block keeps what is open, because a card can be created anew in another place. */
+/** One message, with its replies. A long text is cut until "Show more". */
 @Component({
   selector: 'app-message-card',
+  imports: [MessageReplies],
   templateUrl: './message-card.html',
   styleUrl: './message-card.scss',
   host: {
@@ -18,9 +33,49 @@ import type { Message } from './with-messages';
   },
 })
 export class MessageCard {
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+
   protected readonly formatDay = formatDay;
 
   readonly message = input.required<Message>();
+  /** The newest message of the account is always shown in full. */
+  readonly isNewest = input(false);
+  /** Kept by the block, because a card can be created anew in another place. */
+  readonly isOpen = model(false);
 
   protected readonly id = computed(() => `message-${this.message().id}`);
+  protected readonly isInFull = computed(() => this.isNewest() || this.isOpen());
+  /** Whether the text has more lines than are shown while the message is not open. */
+  private readonly isCut = signal(false);
+  protected readonly hasToggle = computed(
+    () => !this.isNewest() && (this.isOpen() || this.isCut() || this.message().replies.length > 0),
+  );
+  protected readonly toggleLabel = computed(() => (this.isOpen() ? 'Show less' : 'Show more'));
+
+  constructor() {
+    keepFocus(this.hasToggle);
+
+    const destroyRef = inject(DestroyRef);
+    const { fonts } = inject(DOCUMENT);
+    afterNextRender(() => {
+      const measure = () => this.measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(this.body().nativeElement);
+      // The web font can change where lines end, but not the height of a text that is cut.
+      // jsdom has no fonts.
+      fonts?.addEventListener('loadingdone', measure);
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        fonts?.removeEventListener('loadingdone', measure);
+      });
+    });
+  }
+
+  private measure(): void {
+    // In full, nothing is cut, so the last answer stays.
+    if (this.isInFull()) return;
+    const { clientHeight, scrollHeight } = this.body().nativeElement;
+    // Both are rounded, so they can differ by one when the text fits.
+    this.isCut.set(scrollHeight > clientHeight + 1);
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 
 import { LoadState } from '../../../shared/load/load-state';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
@@ -19,6 +19,17 @@ export class Communication {
   readonly account = input.required<Account>();
 
   protected readonly columns = computed(() => inColumns(this.store.messages()));
+  /** Of the whole account, whatever is shown. */
+  protected readonly newestId = computed(() => this.store.messages().at(0)?.id);
+  /** The messages after "Show more". The page stays when only the account changes, these do not. */
+  protected readonly openIds = linkedSignal<number, number[]>({
+    source: () => this.account().id,
+    computation: () => [],
+  });
+
+  protected setOpen(id: number, isOpen: boolean): void {
+    this.openIds.update((ids) => (isOpen ? [...ids, id] : ids.filter((other) => other !== id)));
+  }
 }
 
 /**

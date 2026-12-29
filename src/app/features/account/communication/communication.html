@@ -21,7 +21,12 @@
         @for (column of columns(); track $index) {
           <div class="column">
             @for (message of column; track message.id) {
-              <app-message-card [message]="message" />
+              <app-message-card
+                [message]="message"
+                [isNewest]="message.id === newestId()"
+                [isOpen]="openIds().includes(message.id)"
+                (isOpenChange)="setOpen(message.id, $event)"
+              />
             }
           </div>
         }

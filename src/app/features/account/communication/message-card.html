@@ -1,6 +1,6 @@
 <div class="title">
   @if (message().status !== 'Read') {
-    <span class="status">{{ message().status }}</span>
+    <span class="label">{{ message().status }}</span>
   }
   <h3 [id]="id() + '-subject'">{{ message().subject }}</h3>
 </div>
@@ -8,4 +8,29 @@
   {{ message().sender }} //
   <time [attr.datetime]="message().sentAt">{{ formatDay(message().sentAt) }}</time>
 </p>
-<p class="body">{{ message().body }}</p>
+<div [id]="id() + '-text'">
+  <p
+    #body
+    class="body"
+    [class.one-line]="!isInFull() && message().status !== 'New'"
+    [class.two-lines]="!isInFull() && message().status === 'New'"
+  >
+    {{ message().body }}
+  </p>
+  @if (isInFull() && message().replies.length > 0) {
+    <app-message-replies [replies]="message().replies" />
+  }
+</div>
+@if (hasToggle()) {
+  <!-- One button for both, so that it keeps the focus. -->
+  <button
+    class="text-link"
+    type="button"
+    [attr.aria-label]="toggleLabel() + ': ' + message().subject"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="id() + '-text'"
+    (click)="isOpen.set(!isOpen())"
+  >
+    {{ toggleLabel() }}
+  </button>
+}

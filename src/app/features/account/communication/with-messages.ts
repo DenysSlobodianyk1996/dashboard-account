@@ -24,7 +24,6 @@ export interface Message {
   status: MessageStatus;
   body: string;
   attachments: Attachment[];
-  /** Oldest first. */
   replies: Reply[];
 }
 
