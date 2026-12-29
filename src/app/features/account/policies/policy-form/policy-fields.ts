@@ -98,8 +98,9 @@ export function readFields(form: PolicyFormGroup): PolicyFields {
 
 /** Whole dollars, or `null` for anything else. */
 export function readAmount(text: string): number | null {
-  const digits = text.trim().replaceAll(',', '');
-  return /^\d+$/.test(digits) ? Number(digits) : null;
+  const digits = text.trim();
+  // A comma anywhere else may be meant as a decimal separator, as in "64830,50".
+  return /^(\d+|\d{1,3}(,\d{3})+)$/.test(digits) ? Number(digits.replaceAll(',', '')) : null;
 }
 
 /** With thousands separators, such as "64,830". */
