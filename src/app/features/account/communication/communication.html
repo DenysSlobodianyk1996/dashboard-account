@@ -22,6 +22,12 @@
         [filters]="view()"
         (filtersChange)="filterBy($event)"
       />
+      <app-group-menu
+        menuLabel="Group messages"
+        [groupings]="groupings"
+        [group]="view().group"
+        (groupChange)="groupBy($event)"
+      />
     </div>
     <app-active-filters
       [groups]="filterGroups"
@@ -63,17 +69,30 @@
           detail="Messages about this account appear here."
         />
       }
-      <div class="columns">
-        @for (column of columns(); track $index) {
-          <div class="column">
-            @for (message of column; track message.id) {
-              <app-message-card
-                [message]="message"
-                [isNewest]="message.id === newestId()"
-                [isOpen]="openIds().includes(message.id)"
-                (isOpenChange)="setOpen(message.id, $event)"
-              />
+      <div class="groups">
+        @for (section of sections(); track section.name) {
+          <div>
+            @if (section.name !== null) {
+              <h3 class="group-heading">
+                {{ section.name }}
+                <span class="table-detail">{{ section.count }}</span>
+              </h3>
             }
+            <div class="columns">
+              @for (column of section.columns; track $index) {
+                <div class="column">
+                  @for (message of column; track message.id) {
+                    <app-message-card
+                      [message]="message"
+                      [headingLevel]="section.name === null ? 3 : 4"
+                      [isNewest]="message.id === newestId()"
+                      [isOpen]="openIds().includes(message.id)"
+                      (isOpenChange)="setOpen(message.id, $event)"
+                    />
+                  }
+                </div>
+              }
+            </div>
           </div>
         }
       </div>

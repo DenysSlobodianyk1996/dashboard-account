@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { screen, within } from '@testing-library/angular';
 
 import { atlas, maritime } from '../testing/accounts';
-import { messages, quote } from '../testing/messages';
+import { messages, quote, submission } from '../testing/messages';
 import { block, openAccount, reply } from '../testing/open-account';
 import { cargo, property } from '../testing/policies';
 
@@ -174,6 +174,58 @@ describe('Filter of the messages', () => {
 
     await vi.waitFor(() => expect(subjects()).toEqual(['Fwd: New Submission']));
     expect(screen.getByRole('region', { name: 'Communication' })).toHaveFocus();
+  });
+});
+
+describe('Group of the messages', () => {
+  const groups = () =>
+    communication()
+      .getAllByRole('heading', { level: 3 })
+      .map(({ textContent }) => textContent?.replace(/\s+/g, ' ').trim());
+
+  it('has a heading with the number of messages for each status', async () => {
+    const { user, router } = await openAt('?messageAttachments=at-least-one');
+
+    await user.click(button('Group'));
+    expect(
+      screen.getAllByRole('menuitemradio').map(({ textContent }) => textContent?.trim()),
+    ).toEqual(['No grouping', 'Status', 'Sender']);
+    await user.click(screen.getByRole('menuitemradio', { name: 'Status' }));
+
+    await vi.waitFor(() => expect(groups()).toEqual(['New 2 messages', 'Read 1 message']));
+    expect(router.url).toBe(`${ACCOUNT}?messageAttachments=at-least-one&messageGroup=status`);
+    expect(button('Group')).toHaveFocus();
+    expect(announced()).toBe('3 messages match');
+    expect(communication().getAllByRole('heading', { level: 4 })).toHaveLength(3);
+  });
+
+  it('is restored from the address, with the senders by name', async () => {
+    await openAt('?messageGroup=sender&messageStatus=new&messageStatus=read');
+
+    expect(groups()).toEqual([
+      'Isabel Kreller 1 message',
+      'Michael Roberts 1 message',
+      'Sarah Chen 1 message',
+    ]);
+    expect(subjects()).toEqual(['New Business', 'Policy Renewal', 'New Quote Request']);
+  });
+
+  it('keeps an open message open, and the focus on its button, when the message moves', async () => {
+    const { user } = await openAt('?messageGroup=status');
+    await user.click(button('Group'));
+    await user.click(screen.getByRole('menuitemradio', { name: 'No grouping' }));
+    await vi.waitFor(() =>
+      expect(communication().queryAllByRole('heading', { level: 4 })).toEqual([]),
+    );
+    const moved = card(submission.subject);
+    await user.click(within(moved).getByRole('button', { name: /^Show more/ }));
+
+    TestBed.inject(Location).back();
+
+    await vi.waitFor(() => expect(groups()).toHaveLength(3));
+    expect(card(submission.subject)).not.toBe(moved);
+    const toggle = within(card(submission.subject)).getByRole('button', { name: /^Show less/ });
+    expect(toggle).toHaveFocus();
   });
 });
 

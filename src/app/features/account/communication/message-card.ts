@@ -40,6 +40,8 @@ export class MessageCard {
   readonly message = input.required<Message>();
   /** The newest message of the account is always shown in full. */
   readonly isNewest = input(false);
+  /** One below the heading of the block, or of the group. */
+  readonly headingLevel = input(3);
   /** Kept by the block, because a card can be created anew in another place. */
   readonly isOpen = model(false);
 

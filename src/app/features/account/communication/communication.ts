@@ -7,10 +7,11 @@ import { LoadState } from '../../../shared/load/load-state';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
 import { ActiveFilters } from '../../../shared/toolbar/active-filters';
 import { FilterMenu } from '../../../shared/toolbar/filter-menu';
+import { GroupMenu } from '../../../shared/toolbar/group-menu';
 import type { Account } from '../account';
 import { isAccountPage } from '../account-path';
 import { AccountStore } from '../account-store';
-import { findMessages } from './find-messages';
+import { findMessages, groupMessages } from './find-messages';
 import { MessageCard } from './message-card';
 import {
   type MessagesView,
@@ -19,12 +20,17 @@ import {
   writeMessagesSearch,
   writeMessagesView,
 } from './messages-address';
-import { FILTER_GROUPS, type MessageFilters } from './messages-options';
+import {
+  FILTER_GROUPS,
+  GROUPING_OPTIONS,
+  type MessageFilters,
+  type MessageGrouping,
+} from './messages-options';
 import type { Message } from './with-messages';
 
 @Component({
   selector: 'app-communication',
-  imports: [ActiveFilters, FilterMenu, LoadState, MessageCard, StatePanel],
+  imports: [ActiveFilters, FilterMenu, GroupMenu, LoadState, MessageCard, StatePanel],
   templateUrl: './communication.html',
   styleUrl: './communication.scss',
 })
@@ -41,7 +47,16 @@ export class Communication {
 
   protected readonly view = this.address.value;
   protected readonly shown = computed(() => findMessages(this.store.messages(), this.view()));
-  protected readonly columns = computed(() => inColumns(this.shown()));
+  /** One for each group, or a single one without a name. */
+  protected readonly sections = computed(() => {
+    const { group } = this.view();
+    if (!group) return [{ name: null, count: '', columns: inColumns(this.shown()) }];
+    return groupMessages(this.shown(), group).map(({ name, messages }) => ({
+      name,
+      count: countMessages(messages.length),
+      columns: inColumns(messages),
+    }));
+  });
   /** Nothing is said when no message is left, because the text in place of them is. */
   protected readonly announcement = computed(() => {
     const total = this.shown().length;
@@ -59,13 +74,14 @@ export class Communication {
   });
 
   protected readonly filterGroups = FILTER_GROUPS;
+  protected readonly groupings = GROUPING_OPTIONS;
 
   constructor() {
     const document = inject(DOCUMENT);
     // A message can move to another place, where its card is created anew, or be filtered out. The
     // focus then goes to the same element of the new card, to the card, or to the block.
     keepFocus(
-      this.shown,
+      this.sections,
       (lost) =>
         document.getElementById(lost.id) ??
         document.getElementById(lost.closest('app-message-card')?.id ?? '') ??
@@ -75,6 +91,10 @@ export class Communication {
 
   protected filterBy({ statuses, attachments }: MessageFilters): void {
     this.change({ statuses, attachments });
+  }
+
+  protected groupBy(group: MessageGrouping | null): void {
+    this.change({ group });
   }
 
   protected clearSearchAndFilters(): void {
