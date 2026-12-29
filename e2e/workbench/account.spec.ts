@@ -269,6 +269,7 @@ const BLOCKS = [
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },
   { path: '/policies', name: 'Policies table', content: '$1,214,830' },
   { path: '/recommendations', name: 'AI-Powered Recommendations', content: DISCOUNT },
+  { path: '/messages', name: 'Communication', content: 'Policy Renewal' },
 ];
 
 for (const failing of BLOCKS) {
@@ -360,6 +361,96 @@ test('attachments are listed and chosen with the keyboard', async ({ page }) => 
   await expect(button).toBeFocused();
 });
 
+test.describe('answering a message', () => {
+  // All tests share one mock API. No other test looks at the message of this account.
+  test.afterEach(async ({ request }) => {
+    await request.patch(`${API}/messages/5`, { data: { status: 'New', replies: [] } });
+  });
+
+  test('is done with the keyboard, marks it "Responded" and survives a reload', async ({
+    page,
+  }) => {
+    const card = block(page, 'Communication').getByRole('article');
+    const reply = card.getByRole('button', { name: /^Reply/ });
+    const field = card.getByLabel('Your reply');
+
+    await page.goto('accounts/101');
+    await expect(card).toContainText('New');
+    await reply.press('Enter');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('Thank you, I will look at it today.');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(card.getByRole('button', { name: 'Send' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Reply sent')).toBeVisible();
+    await expect(card).toBeFocused();
+    async function expectAnswered() {
+      await expect(card.getByText('Responded', { exact: true })).toBeVisible();
+      await expect(card.getByRole('listitem')).toHaveText(
+        /^\s*Arthur \/\/.*Thank you, I will look at it today\.$/,
+      );
+      await expect(card.getByText('Sending…')).toHaveCount(0);
+      await expect(reply).toHaveCount(0);
+    }
+    await expectAnswered();
+    await page.reload();
+    await expectAnswered();
+  });
+});
+
+test('a reply that is not sent is undone, and is tried again with the keyboard', async ({
+  page,
+}) => {
+  // All tests share one mock API, so the reply does not reach it.
+  let isBroken = true;
+  const waiting: (() => void)[] = [];
+  const answer = async () => {
+    await expect.poll(() => waiting.length).toBe(1);
+    waiting.pop()?.();
+  };
+  await page.route(`${API}/messages/2`, async (route) => {
+    await new Promise<void>((resolve) => waiting.push(resolve));
+    if (isBroken) return route.abort();
+    const [quote] = await (await page.request.get(`${API}/messages?id=2`)).json();
+    return route.fulfill({ json: { ...quote, ...route.request().postDataJSON() } });
+  });
+  const card = block(page, 'Communication').getByRole('article', { name: /^New Quote Request/ });
+  const field = card.getByLabel('Your reply');
+  const text = 'Please send the payroll figures.';
+
+  await page.goto('accounts/104');
+  await card.getByRole('button', { name: /^Reply/ }).press('Enter');
+  await expect(field).toBeFocused();
+  await page.keyboard.type(text);
+  await card.getByRole('button', { name: 'Send' }).press('Enter');
+  await expect(card.getByRole('listitem')).toContainText('Sending…');
+  await expect(card.getByText('Responded', { exact: true })).toBeVisible();
+  await expect(field).toHaveCount(0);
+  await expect(card).toBeFocused();
+
+  await answer();
+  await expect(page.getByText('Your reply to Sarah Chen was undone.')).toBeVisible();
+  await expect(card.getByRole('listitem')).toHaveCount(0);
+  await expect(card.getByText('New', { exact: true })).toBeVisible();
+  await expect(field).toHaveValue(text);
+  await expect(field).toBeFocused();
+
+  // The message is out of view when the page is somewhere else.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(card).not.toBeInViewport();
+  isBroken = false;
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(card.getByRole('listitem')).toContainText('Sending…');
+  await expect(card).toBeFocused();
+  await expect(card).toBeInViewport();
+  await answer();
+  await expect(page.getByText('Your reply to Sarah Chen was sent.')).toBeVisible();
+  await expect(card.getByRole('listitem')).toContainText(text);
+  await expect(card.getByText('Responded', { exact: true })).toBeVisible();
+});
+
 test.describe('on a tablet', () => {
   test.use({ viewport: { width: 834, height: 1112 } });
 
@@ -405,6 +496,30 @@ test.describe('on a tablet', () => {
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Edit policy' })).toBeInViewport({ ratio: 1 });
+    expect(await pageWidth()).toBe(834);
+  });
+
+  test('messages fit with filters, a group, a long reply and open attachments', async ({
+    page,
+  }) => {
+    const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+    const communication = block(page, 'Communication');
+    await page.goto(
+      'accounts/104?messageStatus=new&messageStatus=responded&messageStatus=read&messageAttachments=at-least-one&messageGroup=sender',
+    );
+    await expect(communication.getByRole('article')).toHaveCount(3);
+    await expect(communication.getByRole('button', { name: /^Remove filter/ })).toHaveCount(4);
+    expect(await pageWidth()).toBe(834);
+
+    const card = communication.getByRole('article', { name: /^Policy Renewal/ });
+    await card.getByRole('button', { name: /^Reply/ }).click();
+    await expect(card.getByLabel('Your reply')).toBeFocused();
+    await page.keyboard.type('x'.repeat(950));
+    await expect(card.getByText('50 characters left')).toBeVisible();
+    expect(await pageWidth()).toBe(834);
+
+    await card.getByRole('button', { name: /^3 attachments/ }).click();
+    await expect(page.getByRole('menu')).toBeInViewport({ ratio: 1 });
     expect(await pageWidth()).toBe(834);
   });
 });

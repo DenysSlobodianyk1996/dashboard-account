@@ -99,6 +99,31 @@ test('keeps an added and then edited policy after a reload, and its premium on t
   await expect(account).toContainText('$1.3M');
 });
 
+test('keeps a reply after a reload until the demo data is reset', async ({ page }) => {
+  const card = page
+    .getByRole('region', { name: 'Communication' })
+    .getByRole('article', { name: /^Policy Renewal/ });
+  const reply = card.getByRole('button', { name: /^Reply/ });
+  const text = 'Yes, please send the options.';
+
+  await page.goto('accounts/104');
+  await reply.click();
+  await expect(card.getByLabel('Your reply')).toBeFocused();
+  await page.keyboard.type(text);
+  await card.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText('Your reply to Michael Roberts was sent.')).toBeVisible();
+
+  await page.reload();
+  await expect(card.getByRole('listitem')).toContainText(text);
+  await expect(card.getByText('Responded', { exact: true })).toBeVisible();
+  await expect(reply).toHaveCount(0);
+
+  await page.getByRole('button', { name: /Open account menu$/ }).click();
+  await page.getByRole('button', { name: 'Reset demo data' }).click();
+  await expect(reply).toBeVisible();
+  await expect(card.getByRole('listitem')).toHaveCount(0);
+});
+
 test('opens a copied Dashboard address, and the same view again after a reload', async ({
   page,
 }) => {
