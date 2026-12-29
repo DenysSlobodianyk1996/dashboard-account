@@ -7,6 +7,7 @@ import { AccountStatus } from './account-status/account-status';
 import { AccountStore } from './account-store';
 import { Compliance } from './compliance/compliance';
 import { PerformanceMetrics } from './performance-metrics/performance-metrics';
+import { PoliciesTable } from './policies/policies-table/policies-table';
 import { PolicyCards } from './policies/policy-cards';
 
 @Component({
@@ -17,6 +18,7 @@ import { PolicyCards } from './policies/policy-cards';
     AccountStatus,
     Compliance,
     PerformanceMetrics,
+    PoliciesTable,
     PolicyCards,
   ],
   providers: [AccountStore],
@@ -31,6 +33,7 @@ import { PolicyCards } from './policies/policy-cards';
           <app-compliance [account]="account" />
         </div>
         <app-account-details [account]="account" />
+        <app-policies-table [account]="account" />
       </div>
     }
   `,

@@ -1,8 +1,5 @@
-import { cargo, liability, workersComp } from '../../testing/policies';
+import { cargo, liability, property, umbrella, workersComp } from '../../testing/policies';
 import { exposureOf } from './exposure';
-
-const property = { ...cargo, id: 5005, lob: 'Property', premium: 64_830 };
-const umbrella = { ...cargo, id: 5006, lob: 'Umbrella', premium: 275_000 };
 
 describe('exposureOf', () => {
   it('gives each line of business its share of the total premium, largest first', () => {

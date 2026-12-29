@@ -125,6 +125,7 @@ describe('AccountPage', () => {
       'H4 Increasing Winnability',
       'H4 Decreasing Winnability',
       'H4 AI-Powered Recommendations',
+      'H2 Policies',
     ]);
   });
 

@@ -58,6 +58,7 @@ test.describe('applying a recommendation', () => {
 const BLOCKS = [
   { path: '/policies', name: 'Exposure Distribution', content: 'Marine Cargo: 51.4%' },
   { path: '/policies', name: 'Policies', content: 'Premium: $625,000' },
+  { path: '/policies', name: 'Policies table', content: '$1,214,830' },
   { path: '/recommendations', name: 'AI-Powered Recommendations', content: DISCOUNT },
 ];
 

@@ -136,12 +136,10 @@
                   <td class="amount premium">{{ formatShortMoney(account.premium) }}</td>
                   <td class="amount">{{ formatShortMoney(account.ratedPremium) }}</td>
                   <td class="centered">
-                    <span [class]="['badge', 'loss-ratio', lossRatioColour(account.lossRatio)]"
-                      >{{ account.lossRatio }}%</span
-                    >
+                    <app-loss-ratio-badge [percent]="account.lossRatio" />
                   </td>
                   <td>
-                    <span class="badge appetite">{{ account.appetite }}</span>
+                    <span class="appetite">{{ account.appetite }}</span>
                   </td>
                   <td>
                     <span [class]="['status', status.color]">{{ status.label }}</span>

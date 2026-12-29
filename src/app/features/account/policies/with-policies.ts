@@ -14,13 +14,27 @@ import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { type Load, toLoad } from '../../../shared/load/load';
 
+export type PolicyStatus = 'Active' | 'Pending';
+
 export interface Policy {
   id: number;
   accountId: number;
+  /** `null` until it has one. */
+  policyNo: string | null;
   lob: string;
+  /** The renewal premium. */
   premium: number;
+  status: PolicyStatus;
   /** Such as "2026-06-30". `null` while it is pending. */
   effective: string | null;
+  expiration: string | null;
+  expiringTechnicalPremium: number | null;
+  /** 0 or `null` for a policy that was not insured before. */
+  expiringPremium: number | null;
+  renewalToTechnicalPremium: number | null;
+  renewalTechnicalPremium: number | null;
+  /** In percent. */
+  lossRatio: number | null;
 }
 
 const initialState: { policiesLoad: Load<Policy[]> } = { policiesLoad: { status: 'loading' } };

@@ -110,39 +110,15 @@
   font-weight: var(--font-weight-bold);
 }
 
-.badge {
+.appetite {
   display: inline-block;
+  min-width: 84px;
   padding: var(--space-4) 10px;
   border-radius: 12px;
-  text-align: center;
-}
-
-.loss-ratio {
-  min-width: 52px;
-  font-size: var(--font-size-badge);
-  font-weight: var(--font-weight-bold);
-}
-
-.green {
-  background: var(--color-green);
-  color: var(--color-on-fill-dark);
-}
-
-.yellow {
-  background: var(--color-yellow);
-  color: var(--color-on-fill-dark);
-}
-
-.red {
-  background: var(--color-red);
-  color: var(--color-on-fill);
-}
-
-.appetite {
-  min-width: 84px;
   background: var(--color-tag);
   font-size: var(--font-size-table-header);
   font-weight: 600;
+  text-align: center;
   text-transform: uppercase;
 }
 

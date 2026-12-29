@@ -1,0 +1,57 @@
+.table {
+  min-width: 1360px;
+
+  .amount {
+    text-align: right;
+  }
+
+  .centered {
+    text-align: center;
+  }
+
+  .premium,
+  tfoot :is(th, td) {
+    font-weight: 600;
+  }
+}
+
+.line-column {
+  width: 15%;
+}
+
+.date-column,
+.status-column {
+  width: 8%;
+}
+
+.technical-premium-column {
+  width: 9%;
+}
+
+.premium-column {
+  width: 10%;
+}
+
+.ratio-column {
+  width: 7%;
+}
+
+.line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: var(--font-weight-medium);
+}
+
+// Roomier than in the other tables, as in the design.
+.number {
+  line-height: 1.6;
+}
+
+.high {
+  color: var(--color-red-text);
+}
+
+.total {
+  text-transform: uppercase;
+}

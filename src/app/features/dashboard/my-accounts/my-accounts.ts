@@ -8,6 +8,7 @@ import type { AccountStatus } from '../../../shared/account/account-summary';
 import { injectAddressState } from '../../../shared/address/address-state';
 import { formatShortMoney } from '../../../shared/format/short-money';
 import { LoadState } from '../../../shared/load/load-state';
+import { LossRatioBadge } from '../../../shared/loss-ratio/loss-ratio-badge';
 import { lastPage } from '../../../shared/paging/page';
 import { Paging } from '../../../shared/paging/paging';
 import { StatePanel } from '../../../shared/state-panel/state-panel';
@@ -18,7 +19,6 @@ import { AccountFilterMenu } from './account-filter-menu';
 import { AccountGroupMenu } from './account-group-menu';
 import { AccountSortMenu } from './account-sort-menu';
 import { ActiveFilters } from './active-filters';
-import { lossRatioColour } from './loss-ratio';
 import { MyAccountsView, readMyAccountsView, writeMyAccountsView } from './my-accounts-address';
 import {
   AccountFilters,
@@ -40,6 +40,7 @@ import { MY_ACCOUNTS_PAGE_SIZE } from './with-my-accounts';
     ActiveFilters,
     DatePipe,
     LoadState,
+    LossRatioBadge,
     Paging,
     RouterLink,
     StatePanel,
@@ -89,7 +90,6 @@ export class MyAccounts {
     'Under Review': { label: STATUS_LABELS['Under Review'], color: 'status-blue' },
   };
   protected readonly formatShortMoney = formatShortMoney;
-  protected readonly lossRatioColour = lossRatioColour;
 
   constructor() {
     this.store.loadMyAccounts(this.view);

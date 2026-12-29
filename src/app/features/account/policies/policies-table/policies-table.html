@@ -1,0 +1,97 @@
+<!-- Not named by its heading, which it shares with the policy cards. -->
+<section aria-label="Policies table">
+  <div class="section-heading">
+    <h2 id="policies-table-heading">Policies</h2>
+  </div>
+  <div class="card">
+    <app-load-state
+      [load]="store.policiesLoad()"
+      [isEmpty]="store.policies().length === 0"
+      [skeletonRows]="5"
+      loadingText="Loading policies"
+      failedText="Policies could not be loaded"
+      (retry)="store.loadPolicies(account().id)"
+    >
+      <app-state-panel
+        whenEmpty
+        inBlock
+        kind="empty"
+        heading="No policies yet"
+        detail="The policies of this account appear here."
+      />
+      <div class="table-scroll">
+        <table class="table" aria-labelledby="policies-table-heading">
+          <thead>
+            <tr>
+              <th scope="col" class="line-column">Line</th>
+              <th scope="col" class="date-column">Eff. date</th>
+              <th scope="col" class="date-column">Exp. date</th>
+              <th scope="col" class="status-column">Status</th>
+              <th scope="col" class="technical-premium-column amount">Expiring tech</th>
+              <th scope="col" class="premium-column amount">Expiring premium</th>
+              <th scope="col" class="technical-premium-column amount">Renewal to tech</th>
+              <th scope="col" class="technical-premium-column amount">Renewal tech</th>
+              <th scope="col" class="premium-column amount">Renewal premium</th>
+              <th scope="col" class="ratio-column amount">Rate change</th>
+              <th scope="col" class="ratio-column centered">Loss ratio</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (policy of shown(); track policy.id) {
+              @let change = rateChange(policy);
+              <tr>
+                <th scope="row">
+                  <div class="line">
+                    <app-line-of-business-icon onDisc [lob]="policy.lob" />
+                    {{ policy.lob }}
+                  </div>
+                  <div class="table-detail number">{{ policy.policyNo ?? 'No number yet' }}</div>
+                </th>
+                <td>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                <td>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                <td>
+                  <span [class]="['status', statusColors[policy.status]]">{{ policy.status }}</span>
+                </td>
+                <td class="amount">{{ formatPremium(policy.expiringTechnicalPremium) }}</td>
+                <td class="amount">{{ formatPremium(policy.expiringPremium) }}</td>
+                <td class="amount">{{ formatPremium(policy.renewalToTechnicalPremium) }}</td>
+                <td class="amount">{{ formatPremium(policy.renewalTechnicalPremium) }}</td>
+                <td class="amount premium">{{ formatPremium(policy.premium) }}</td>
+                <td class="amount" [class.high]="isHigh(change)">{{ formatRateChange(change) }}</td>
+                <td class="centered">
+                  @if (policy.lossRatio !== null) {
+                    <app-loss-ratio-badge [percent]="policy.lossRatio" />
+                  } @else {
+                    N/A
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            @let total = totals();
+            <tr>
+              <td colspan="3"></td>
+              <th scope="row" class="total">Total ({{ total.count }})</th>
+              <td class="amount">{{ formatPremium(total.expiringTechnicalPremium) }}</td>
+              <td class="amount">{{ formatPremium(total.expiringPremium) }}</td>
+              <td class="amount">{{ formatPremium(total.renewalToTechnicalPremium) }}</td>
+              <td class="amount">{{ formatPremium(total.renewalTechnicalPremium) }}</td>
+              <td class="amount">{{ formatPremium(total.premium) }}</td>
+              <td class="amount" [class.high]="isHigh(total.rateChange)">
+                {{ formatRateChange(total.rateChange) }}
+              </td>
+              <td class="centered">
+                @if (total.lossRatio !== null) {
+                  <app-loss-ratio-badge [percent]="total.lossRatio" />
+                } @else {
+                  N/A
+                }
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </app-load-state>
+  </div>
+</section>
