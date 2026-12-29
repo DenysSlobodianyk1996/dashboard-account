@@ -44,6 +44,15 @@
     padding-top: var(--space-16);
     font-weight: var(--font-weight-medium);
   }
+
+  // Stays in view while a narrow table scrolls sideways.
+  .table-group .group {
+    display: inline-flex;
+    position: sticky;
+    left: var(--space-8);
+    gap: var(--space-8);
+    align-items: baseline;
+  }
 }
 
 // Two lines in one cell, such as an account and its line of business.

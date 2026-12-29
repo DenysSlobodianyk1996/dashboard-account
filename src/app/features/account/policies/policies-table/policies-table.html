@@ -4,21 +4,81 @@
     <h2 id="policies-table-heading">Policies</h2>
   </div>
   <div class="card">
+    <div class="toolbar">
+      <input
+        #field
+        class="search"
+        type="search"
+        aria-label="Search policies"
+        placeholder="Search"
+        [value]="search.text()"
+        (input)="search.type(field.value)"
+        (keydown.enter)="search.finish()"
+        (blur)="search.finish()"
+      />
+      <app-filter-menu
+        #filter
+        panelLabel="Filter policies"
+        [groups]="filterGroups()"
+        [filters]="filters()"
+        (filtersChange)="filterBy($event)"
+      />
+      <app-group-menu
+        menuLabel="Group policies"
+        [groupings]="groupings"
+        [group]="view().group"
+        (groupChange)="groupBy($event)"
+      />
+      @if (isUnderwriter()) {
+        <button id="add-policy" class="button button-primary" type="button" (click)="addPolicy()">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add policy
+        </button>
+      }
+    </div>
+    <app-active-filters
+      [groups]="filterGroups()"
+      [filters]="filters()"
+      (filtersChange)="filterBy($event)"
+      (focusLost)="filter.focus()"
+    />
+
+    <!-- Always on the page, so that screen readers notice the change. -->
+    <p class="visually-hidden" aria-live="polite" data-testid="matching-policies">
+      {{ announcement() }}
+    </p>
+
     <app-load-state
       [load]="store.policiesLoad()"
-      [isEmpty]="store.policies().length === 0"
+      [isEmpty]="shown().length === 0"
       [skeletonRows]="5"
       loadingText="Loading policies"
       failedText="Policies could not be loaded"
       (retry)="store.loadPolicies(account().id)"
     >
-      <app-state-panel
-        whenEmpty
-        inBlock
-        kind="empty"
-        heading="No policies yet"
-        detail="The policies of this account appear here."
-      />
+      @if (store.policies().length > 0) {
+        <app-state-panel
+          whenEmpty
+          inBlock
+          kind="noMatch"
+          heading="No policies match"
+          detail="Try fewer filters or a different search."
+        >
+          <button class="button" type="button" (click)="clearSearchAndFilters()">
+            Clear filters
+          </button>
+        </app-state-panel>
+      } @else {
+        <app-state-panel
+          whenEmpty
+          inBlock
+          kind="empty"
+          heading="No policies yet"
+          detail="The policies of this account appear here."
+        />
+      }
       <div class="table-scroll">
         <table class="table" aria-labelledby="policies-table-heading">
           <thead>
@@ -36,38 +96,54 @@
               <th scope="col" class="ratio-column centered">Loss ratio</th>
             </tr>
           </thead>
-          <tbody>
-            @for (policy of shown(); track policy.id) {
-              @let change = rateChange(policy);
-              <tr>
-                <th scope="row">
-                  <div class="line">
-                    <app-line-of-business-icon onDisc [lob]="policy.lob" />
-                    {{ policy.lob }}
-                  </div>
-                  <div class="table-detail number">{{ policy.policyNo ?? 'No number yet' }}</div>
-                </th>
-                <td>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                <td>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                <td>
-                  <span [class]="['status', statusColors[policy.status]]">{{ policy.status }}</span>
-                </td>
-                <td class="amount">{{ formatPremium(policy.expiringTechnicalPremium) }}</td>
-                <td class="amount">{{ formatPremium(policy.expiringPremium) }}</td>
-                <td class="amount">{{ formatPremium(policy.renewalToTechnicalPremium) }}</td>
-                <td class="amount">{{ formatPremium(policy.renewalTechnicalPremium) }}</td>
-                <td class="amount premium">{{ formatPremium(policy.premium) }}</td>
-                <td class="amount" [class.high]="isHigh(change)">{{ formatRateChange(change) }}</td>
-                <td class="centered">
-                  @if (policy.lossRatio !== null) {
-                    <app-loss-ratio-badge [percent]="policy.lossRatio" />
-                  } @else {
-                    N/A
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
+          @for (section of sections(); track section.name) {
+            <tbody>
+              @if (section.name !== null) {
+                <tr class="table-group">
+                  <th scope="rowgroup" colspan="11">
+                    <div class="group">
+                      {{ section.name }}
+                      <span class="table-detail">{{ section.count }}</span>
+                    </div>
+                  </th>
+                </tr>
+              }
+              @for (policy of section.policies; track policy.id) {
+                @let change = rateChange(policy);
+                <tr>
+                  <th scope="row">
+                    <div class="line">
+                      <app-line-of-business-icon onDisc [lob]="policy.lob" />
+                      {{ policy.lob }}
+                    </div>
+                    <div class="table-detail number">{{ policy.policyNo ?? 'No number yet' }}</div>
+                  </th>
+                  <td>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                  <td>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                  <td>
+                    <span [class]="['status', statusColors[policy.status]]">{{
+                      policy.status
+                    }}</span>
+                  </td>
+                  <td class="amount">{{ formatPremium(policy.expiringTechnicalPremium) }}</td>
+                  <td class="amount">{{ formatPremium(policy.expiringPremium) }}</td>
+                  <td class="amount">{{ formatPremium(policy.renewalToTechnicalPremium) }}</td>
+                  <td class="amount">{{ formatPremium(policy.renewalTechnicalPremium) }}</td>
+                  <td class="amount premium">{{ formatPremium(policy.premium) }}</td>
+                  <td class="amount" [class.high]="isHigh(change)">
+                    {{ formatRateChange(change) }}
+                  </td>
+                  <td class="centered">
+                    @if (policy.lossRatio !== null) {
+                      <app-loss-ratio-badge [percent]="policy.lossRatio" />
+                    } @else {
+                      N/A
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
           <tfoot>
             @let total = totals();
             <tr>

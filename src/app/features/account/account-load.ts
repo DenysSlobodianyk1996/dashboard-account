@@ -33,6 +33,11 @@ function toProblem(error: unknown): AccountLoad {
   return { status: 'failed', reason: `${title}. ${detail}` };
 }
 
+/** The account, if it was found. Otherwise `AccountLayout` shows the problem. */
+export function accountOf(load: AccountLoad): Account | undefined {
+  return load.status === 'found' ? load.account : undefined;
+}
+
 /** Moving between the pages of a loaded account does not request it again. */
 export function needsAccount(from: ActivatedRouteSnapshot, to: ActivatedRouteSnapshot): boolean {
   return from.params['id'] !== to.params['id'] || accountLoadOf(from).status !== 'found';

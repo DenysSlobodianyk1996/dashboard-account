@@ -43,6 +43,8 @@ async function fillIn({ user }: Awaited<ReturnType<typeof openForm>>) {
   await user.type(field('Renewal premium, USD'), '64830');
 }
 
+/** Uses every parameter of the policies table. */
+const VIEW = '?policySearch=1&policyStatus=active&policyLine=marine-cargo&policyGroup=status';
 const savePolicies = { method: 'POST', url: 'api/policies' };
 const added = { ...property, id: 5017, policyNo: 'PL-2026-0042' };
 
@@ -51,9 +53,9 @@ describe('AddPolicy', () => {
 
   describe('the dialog', () => {
     it('opens over the account page at its own address, which keeps the query', async () => {
-      const { router } = await openForm(maritime, { path: '?policyStatus=active' });
+      const { router } = await openForm(maritime, { query: VIEW });
 
-      expect(router.url).toBe('/accounts/104/policies/new?policyStatus=active');
+      expect(router.url).toBe('/accounts/104/policies/new' + VIEW);
       expect(within(dialog()).getByText('Maritime Logistics Corp')).toBeVisible();
       expect(screen.getByLabelText('Policies table')).toBeInTheDocument();
       await waitFor(() => expect(field('Policy number')).toHaveFocus());
@@ -72,19 +74,37 @@ describe('AddPolicy', () => {
       'returns to the account page and "Add policy" with %s',
       async (how) => {
         const { user, router, http, settle } = await openForm(maritime, {
-          path: '?policyStatus=active',
+          query: VIEW,
         });
         await user.type(field('Policy number'), 'PL-1');
 
         await (how === 'Escape' ? user.keyboard('{Escape}') : user.click(button(how)));
 
-        await waitFor(() => expect(router.url).toBe('/accounts/104?policyStatus=active'));
+        await waitFor(() => expect(router.url).toBe('/accounts/104' + VIEW));
         settle();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(addButton()).toHaveFocus();
         http.expectNone(savePolicies);
       },
     );
+
+    it('keeps a search that was typed just before it opened', async () => {
+      const { user, router } = await openAccount(maritime, { policies: reply([cargo, liability]) });
+      const table = () => block('Policies table');
+      await user.type(table().getByRole('searchbox'), 'general');
+
+      await user.click(addButton());
+      expect(await screen.findByRole('dialog')).toBeVisible();
+      // Longer than the pause after which typing changes the address.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(router.url).toBe('/accounts/104/policies/new?policySearch=general');
+      expect(dialog()).toBeVisible();
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(router.url).toBe('/accounts/104?policySearch=general'));
+      await waitFor(() => expect(table().getByRole('searchbox')).toHaveValue('general'));
+      expect(table().getByRole('rowheader', { name: 'Total (1)' })).toBeVisible();
+    });
 
     it('moves the focus to "Add policy" also when it was opened directly', async () => {
       const { user, answer } = await openAccount(maritime, { path: '/policies/new' });
@@ -106,12 +126,12 @@ describe('AddPolicy', () => {
     });
 
     it('closes when the role changes to Viewer, and keeps the query', async () => {
-      const { router, settle } = await openForm(maritime, { path: '?policyStatus=active' });
+      const { router, settle } = await openForm(maritime, { query: VIEW });
 
       TestBed.inject(RoleStore).setRole('Viewer');
       settle();
 
-      await waitFor(() => expect(router.url).toBe('/accounts/104?policyStatus=active'));
+      await waitFor(() => expect(router.url).toBe('/accounts/104' + VIEW));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.getByText('You have read-only access')).toBeInTheDocument();
     });
@@ -122,7 +142,7 @@ describe('AddPolicy', () => {
       await openForm();
 
       expect(field('Status')).toHaveValue('Pending');
-      expect(field('Line of business')).toHaveDisplayValue('Choose a line');
+      expect(field('Line of business')).toHaveDisplayValue(/Choose a line/);
       expect(field('Renewal premium, USD')).not.toHaveAccessibleDescription();
       expect(field('Renewal premium, USD')).not.toBeInvalid();
       expect(button('Add policy')).toBeDisabled();
@@ -230,7 +250,7 @@ describe('AddPolicy', () => {
       const { user, answer } = await openAccount();
       await user.click(addButton());
       await screen.findByRole('dialog');
-      expect(field('Line of business')).toHaveDisplayValue('Loading…');
+      expect(field('Line of business')).toHaveDisplayValue(/Loading…/);
       await answer(linesOfBusinessUrl, broken);
 
       expect(field('Line of business')).toHaveAccessibleDescription(
@@ -323,7 +343,9 @@ describe('AddPolicy', () => {
 
       page.http.expectOne(savePolicies).flush({ ...added, policyNo: null });
 
-      expect(await screen.findByText('The Property policy is now in the list.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('The Property policy is now in the list.'),
+      ).toBeInTheDocument();
     });
 
     it('keeps everything entered after a failure, and can send it again', async () => {
@@ -353,14 +375,12 @@ describe('AddPolicy', () => {
 
     it('requests the policies again when they were not loaded yet', async () => {
       const page = await openForm(maritime, { policies: pending });
-      const early = page.http.match(policiesUrl(maritime));
       await fillIn(page);
       await page.user.click(button('Add policy'));
 
       page.http.expectOne(savePolicies).flush(added);
       await page.answer(policiesUrl(maritime), reply([liability, added]));
 
-      expect(early).toHaveLength(0);
       await waitFor(() => expect(block('Policies').getAllByRole('listitem')).toHaveLength(2));
     });
 

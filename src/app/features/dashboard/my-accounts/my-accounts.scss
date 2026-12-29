@@ -1,38 +1,13 @@
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-8);
-  align-items: center;
   margin-bottom: 20px;
 
   h2 {
     margin-right: var(--space-16);
   }
-
-  .button {
-    min-width: 100px;
-  }
-
-  svg {
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
 }
 
 .search {
-  flex: 1 1 200px;
-  min-width: 0;
-  max-width: 250px;
-  height: 40px;
-  padding: 0 var(--space-16);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-well);
-  color: var(--color-text);
-
   @media (max-width: 1023.98px) {
     max-width: none;
   }
@@ -90,15 +65,6 @@
 
 .menu-column {
   width: 4%;
-}
-
-// Stays in view while a narrow table scrolls sideways.
-.group {
-  display: inline-flex;
-  position: sticky;
-  left: var(--space-8);
-  gap: var(--space-8);
-  align-items: baseline;
 }
 
 .name:not(:hover) {

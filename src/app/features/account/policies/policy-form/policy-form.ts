@@ -1,0 +1,91 @@
+import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ReactiveFormsModule } from '@angular/forms';
+import { merge, startWith, Subject, switchMap } from 'rxjs';
+
+import { type Load, toLoad } from '../../../../shared/load/load';
+import type { PolicyFields } from '../with-policies';
+import { FormField } from './form-field';
+import { LinesOfBusiness } from './lines-of-business';
+import {
+  createPolicyForm,
+  errorsOf,
+  type FieldName,
+  readAmount,
+  readFields,
+} from './policy-fields';
+import { ValidDate } from './valid-date';
+
+/** The fields of a policy. What happens to them is up to the component around the form. */
+@Component({
+  selector: 'app-policy-form',
+  imports: [FormField, ReactiveFormsModule, ValidDate],
+  templateUrl: './policy-form.html',
+  styleUrl: './policy-form.scss',
+})
+export class PolicyForm {
+  /** Such as "Add policy". */
+  readonly submitLabel = input.required<string>();
+  /** Nothing can be changed or sent meanwhile. */
+  readonly saving = input(false);
+  readonly submitted = output<PolicyFields>();
+  readonly cancelled = output();
+
+  private readonly submitButton = viewChild.required<ElementRef<HTMLElement>>('submitButton');
+
+  protected readonly form = createPolicyForm();
+  /** The group alone does not report when a second control is left. */
+  private readonly formChange = toSignal(
+    merge(this.form.events, ...Object.values(this.form.controls).map(({ events }) => events)),
+  );
+  protected readonly valid = computed(() => {
+    this.formChange();
+    return this.form.valid;
+  });
+  protected readonly isActive = computed(() => {
+    this.formChange();
+    return this.form.controls.status.value === 'Active';
+  });
+  /** Only of the fields that were left or changed. */
+  protected readonly errors = computed(() => {
+    this.formChange();
+    const errors = errorsOf(this.form);
+    for (const name of Object.keys(errors) as FieldName[]) {
+      const { touched, dirty } = this.form.controls[name];
+      if (!touched && !dirty) delete errors[name];
+    }
+    return errors;
+  });
+
+  private readonly linesOfBusiness = inject(LinesOfBusiness);
+  private readonly retryLines = new Subject<void>();
+  protected readonly linesLoad = toSignal<Load<string[]>, Load<string[]>>(
+    this.retryLines.pipe(
+      startWith(undefined),
+      switchMap(() => toLoad(this.linesOfBusiness.names)),
+    ),
+    { initialValue: { status: 'loading' } },
+  );
+  protected readonly lines = computed(() => {
+    const load = this.linesLoad();
+    return load.status === 'loaded' ? load.value : [];
+  });
+  protected readonly linesFailed = computed(() => this.linesLoad().status === 'failed');
+
+  protected loadLines(): void {
+    this.retryLines.next();
+  }
+
+  protected formatPremium(): void {
+    const { premium } = this.form.controls;
+    const amount = readAmount(premium.value);
+    if (amount !== null && premium.valid) premium.setValue(amount.toLocaleString('en-US'));
+  }
+
+  protected submit(): void {
+    if (this.saving() || !this.form.valid) return;
+    // The field that has the focus is about to be disabled.
+    this.submitButton().nativeElement.focus();
+    this.submitted.emit(readFields(this.form));
+  }
+}

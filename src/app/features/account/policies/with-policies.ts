@@ -8,7 +8,7 @@ import {
   withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, switchMap, tap } from 'rxjs';
+import { type Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
@@ -43,7 +43,20 @@ export type PolicyFields = Pick<
   'policyNo' | 'lob' | 'effective' | 'expiration' | 'premium' | 'status'
 >;
 
-const initialState: { policiesLoad: Load<Policy[]> } = { policiesLoad: { status: 'loading' } };
+/** A new policy has nothing to compare with yet. */
+const WITHOUT_FIGURES = {
+  expiringTechnicalPremium: null,
+  expiringPremium: null,
+  renewalToTechnicalPremium: null,
+  renewalTechnicalPremium: null,
+  lossRatio: null,
+} satisfies Partial<Policy>;
+
+const initialState: {
+  policiesLoad: Load<Policy[]>;
+  /** The account whose policies were requested last. */
+  policiesAccountId: number | null;
+} = { policiesLoad: { status: 'loading' }, policiesAccountId: null };
 
 /** The page asks for the policies once. The blocks that show them share the answer. */
 export function withPolicies() {
@@ -59,6 +72,7 @@ export function withPolicies() {
     withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
       loadPolicies: rxMethod<number>(
         pipe(
+          tap((policiesAccountId) => patchState(store, { policiesAccountId })),
           switchMap((accountId) =>
             toLoad(
               http.get<Policy[]>(`${apiBaseUrl}/policies`, {
@@ -70,6 +84,28 @@ export function withPolicies() {
           tap((policiesLoad) => patchState(store, { policiesLoad })),
         ),
       ),
+    })),
+    withMethods((store, http = inject(HttpClient), apiBaseUrl = inject(API_BASE_URL)) => ({
+      /** Saves a new policy, and then shows it if the page still belongs to the same account. */
+      addPolicy: (accountId: number, fields: PolicyFields): Observable<Policy> =>
+        http
+          .post<Policy>(
+            `${apiBaseUrl}/policies`,
+            { ...WITHOUT_FIGURES, ...fields, accountId },
+            { context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) },
+          )
+          .pipe(
+            tap((policy) => {
+              if (store.policiesAccountId() !== accountId) return;
+              const load = store.policiesLoad();
+              if (load.status === 'loaded') {
+                patchState(store, { policiesLoad: { ...load, value: [...load.value, policy] } });
+              } else {
+                // An answer that is still on its way may not have the new policy.
+                store.loadPolicies(accountId);
+              }
+            }),
+          ),
     })),
   );
 }

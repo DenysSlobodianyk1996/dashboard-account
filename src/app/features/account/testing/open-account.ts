@@ -38,6 +38,8 @@ interface Answers {
   path?: string;
   policies?: Respond;
   recommendations?: Respond;
+  /** Follows the path in the address, such as "?policyStatus=active". */
+  query?: string;
 }
 
 /** Opens the page of an account. Without other answers it has no policies or recommendations. */
@@ -58,6 +60,7 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
     ],
   });
   const router = TestBed.inject(Router);
+  router.setUpLocationChangeListener();
   const http = TestBed.inject(HttpTestingController);
   /** Not `whenStable`, which would wait for the requests that are still open. */
   const settle = () => fixture.detectChanges();
@@ -69,8 +72,9 @@ export async function openAccount(account = maritime, answers: Answers = {}) {
   };
 
   /** Moves to another account in the same way. */
-  const goTo = async (next: Account, { path = '', policies, recommendations }: Answers = {}) => {
-    const opened = router.navigateByUrl(`/accounts/${next.id}${path}`);
+  const goTo = async (next: Account, answers: Answers = {}) => {
+    const { path = '', query = '', policies, recommendations } = answers;
+    const opened = router.navigateByUrl(`/accounts/${next.id}${path}${query}`);
     await answer(`api/accounts/${next.id}`, reply(next));
     await opened;
     settle();

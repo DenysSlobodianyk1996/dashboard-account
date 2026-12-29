@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { AccountLayout } from './account-layout';
 import { accountTitle, needsAccount, resolveAccount } from './account-load';
 import { AccountPage } from './account-page';
+import { AddPolicy } from './policies/policy-form/add-policy';
 import { PolicyFormPage } from './policy-form-page';
 import { underwriterGuard, UnderwriterOnly } from './underwriter-only';
 
@@ -16,23 +17,36 @@ export const accountRoutes: Routes = [
     children: [
       {
         path: '',
-        pathMatch: 'full',
-        title: accountTitle(({ name }) => name),
-        runGuardsAndResolvers: 'always',
         component: AccountPage,
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: accountTitle(({ name }) => name),
+            runGuardsAndResolvers: 'always',
+            children: [],
+          },
+          {
+            // Without a path of its own, so that `/policies` alone is not found.
+            path: '',
+            component: UnderwriterOnly,
+            canActivate: [underwriterGuard],
+            children: [
+              {
+                path: 'policies/new',
+                title: accountTitle(() => 'Add policy'),
+                runGuardsAndResolvers: 'always',
+                component: AddPolicy,
+              },
+            ],
+          },
+        ],
       },
       {
-        // Without a path of its own, so that `/policies` alone is not found.
         path: '',
         component: UnderwriterOnly,
         canActivate: [underwriterGuard],
         children: [
-          {
-            path: 'policies/new',
-            title: accountTitle(() => 'Add policy'),
-            runGuardsAndResolvers: 'always',
-            component: PolicyFormPage,
-          },
           {
             path: 'policies/:policyId/edit',
             title: accountTitle(() => 'Edit policy'),

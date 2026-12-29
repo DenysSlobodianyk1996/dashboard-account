@@ -1,6 +1,12 @@
 import { ParamMap, Params } from '@angular/router';
 
-import { readPage, withoutDefault } from '../../../shared/address/address-values';
+import {
+  inAddress,
+  readOptions,
+  readPage,
+  withoutDefault,
+  writeOptions,
+} from '../../../shared/address/address-values';
 import {
   ACCOUNT_APPETITES,
   ACCOUNT_GROUPINGS,
@@ -44,18 +50,4 @@ export function writeMyAccountsView(view: MyAccountsView): Params {
     order: view.sort && withoutDefault(view.sort.order, 'asc'),
     group: view.group && inAddress(view.group),
   };
-}
-
-/** Keeps the order of the options, so that two addresses with the same choices are equal. */
-function readOptions<T extends string>(values: readonly string[], options: readonly T[]): T[] {
-  return options.filter((option) => values.includes(inAddress(option)));
-}
-
-function writeOptions(options: readonly string[]): string[] | null {
-  return options.length > 0 ? options.map(inAddress) : null;
-}
-
-/** "Under Review" becomes "under-review", and "lossRatio" becomes "loss-ratio". */
-function inAddress(option: string): string {
-  return option.replace(/([a-z]) ?([A-Z])/g, '$1-$2').toLowerCase();
 }

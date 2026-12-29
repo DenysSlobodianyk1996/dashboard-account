@@ -30,6 +30,26 @@
   color: var(--color-text);
 }
 
+.button:disabled {
+  border-color: var(--color-line);
+  background: var(--color-track);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+// Turns inside a button while its action is running.
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: turn 1s linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 // For links with an arrow, and for buttons that look like them.
 .text-link {
   display: inline-flex;

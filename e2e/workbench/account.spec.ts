@@ -129,3 +129,53 @@ test.describe('on a tablet', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test('policies are searched, filtered and grouped with the keyboard, and the address restores it', async ({
+  page,
+}) => {
+  const table = block(page, 'Policies table');
+  const names = table.locator('tbody th[scope="row"] .line');
+  const headings = table.locator('th[scope="rowgroup"]');
+  const search = table.getByRole('searchbox');
+  const headerSearch = page.getByRole('banner').getByRole('searchbox');
+  const total = (count: number) => table.getByRole('rowheader', { name: `Total (${count})` });
+
+  await page.goto('accounts/104');
+  await expect(total(5)).toBeVisible();
+  await search.pressSequentially('pending');
+  await expect(names).toHaveText(['Workers Comp', 'Property']);
+  await expect(total(2)).toBeVisible();
+  await expect(headerSearch).toHaveValue('');
+  await expect(block(page, 'Policies').getByText('Premium:')).toHaveCount(5);
+
+  await table.getByRole('button', { name: 'Filter' }).press('Enter');
+  await expect(page.getByRole('checkbox', { name: 'Active' })).toBeFocused();
+  await page.getByRole('checkbox', { name: 'Property' }).press('Space');
+  await page.keyboard.press('Enter');
+  await expect(names).toHaveText(['Property']);
+  await expect(table.getByRole('button', { name: 'Filter (1)' })).toBeFocused();
+
+  await table.getByRole('button', { name: 'Group' }).press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(headings).toHaveText([/Pending\s+1 policy/]);
+  const address = '/accounts/104?policySearch=pending&policyLine=property&policyGroup=status';
+  await expect(page).toHaveURL(address);
+
+  await page.reload();
+  await expect(headings).toHaveText([/Pending\s+1 policy/]);
+  await expect(search).toHaveValue('pending');
+  await page.goBack();
+  await expect(total(1)).toBeVisible();
+  await expect(headings).toHaveCount(0);
+  await page.goForward();
+  await expect(page).toHaveURL(address);
+  await expect(headings).toHaveCount(1);
+
+  await search.fill('nothing like this');
+  await expect(table.getByRole('heading', { name: 'No policies match' })).toBeVisible();
+  await table.getByRole('button', { name: 'Clear filters' }).press('Enter');
+  await expect(total(5)).toBeVisible();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('body')).not.toBeFocused();
+});
