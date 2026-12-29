@@ -1,3 +1,9 @@
+// As above the policies table.
+.toolbar {
+  gap: 10px;
+  margin-bottom: var(--space-24);
+}
+
 .columns,
 .column {
   display: grid;
