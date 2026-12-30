@@ -19,12 +19,17 @@
   <ng-content />
 </button>
 
-<!-- `inline` puts the panel right after the button, so that Tab goes from one into the other. -->
+<!--
+  `inline` puts the panel right after the button, so that Tab goes from one into the other. In a low
+  window the panel is pushed over the button, so that all of it can be seen.
+-->
 <ng-template
   cdkConnectedOverlay
   cdkConnectedOverlayUsePopover="inline"
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="16"
   [cdkConnectedOverlayOpen]="open()"
   (overlayOutsideClick)="close()"
   (detach)="closed()"
