@@ -146,7 +146,7 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 | Sticky table headers | The tables are short, so the header stays near its rows. The Dashboard shows four accounts or six tasks at a time. The policies table shows all policies of an account: up to five in the mock data, and more once a user adds some |
 | Opening attachments | The mock data has only names and sizes |
 | Deleting policies, and editing their expiring and technical premiums and loss ratio | Not asked for. A new policy shows "—" or "N/A" there |
-| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). See [Other browsers](#other-browsers) for what was checked |
+| A test by a person with a screen reader, or in Safari itself | Left out of this demo. Scripts checked accessibility in Chromium, and the e2e tests ran in [other browsers](#other-browsers) |
 | Phone layouts, sign-in and a real backend | Out of scope. The role is a switch, not security |
 | Loom demo | Optional |
 
@@ -161,10 +161,9 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 
 ### Next steps
 
-1. Try the live site with VoiceOver and Safari, and fix what is found
-2. Refuse a policy number in use in the API too, not only in the form
-3. Ask before discarding what was typed
-4. Add sticky headers and paging to the policies table, once accounts have more policies
+1. Refuse a policy number in use in the API too, not only in the form
+2. Ask before discarding what was typed
+3. Add sticky headers and paging to the policies table, once accounts have more policies
 
 ## Tests and deployment
 
