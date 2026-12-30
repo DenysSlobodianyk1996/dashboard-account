@@ -1,7 +1,10 @@
 // The panel and the choices of a menu that opens from a button.
 .menu {
   min-width: 200px;
+  max-height: calc(100dvh - 2 * var(--space-16));
   padding: var(--space-12);
+  overflow-y: auto;
+  scroll-padding: var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-menu);
   background: var(--color-raised);

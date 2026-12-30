@@ -81,6 +81,12 @@
   --page-gutter: 40px;
   --size-control: 48px; // Height of the controls in the header and navigation
 
+  --notifications-height: 0px; // Set while there are any
+  // With the space around them
+  --notifications-room: calc(
+    min(var(--notifications-height), var(--space-24)) + var(--notifications-height) + var(--space-8)
+  );
+
   // Tablet and narrower
   @media (max-width: 1023.98px) {
     --font-size-greeting: 1.625rem; // 26px

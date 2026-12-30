@@ -28,8 +28,10 @@ export class AvatarMenu {
     role,
     label: `${role}: ${ROLE_RIGHTS[role]}`,
   }));
+  /** Starts with the initials, which is what the button shows. */
   protected readonly triggerLabel = computed(
-    () => `${CURRENT_USER.name}, ${this.role().toLowerCase()}. Open account menu`,
+    () =>
+      `${CURRENT_USER.initials}, ${CURRENT_USER.name}, ${this.role().toLowerCase()}. Open account menu`,
   );
   protected readonly canReset = this.demoApi.active;
 
