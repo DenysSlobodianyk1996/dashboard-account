@@ -135,7 +135,7 @@ test('a page has its own name when it takes the focus', async ({ page }) => {
 test('a page that opens late leaves the focus where the user has moved it', async ({ page }) => {
   await page.goto('dashboard');
   await loaded(page);
-  let open = () => {};
+  let open!: () => void;
   const opened = new Promise<void>((resolve) => (open = resolve));
   await page.route(
     ({ port, pathname }) => port === '3101' && pathname === '/accounts/104',
@@ -186,7 +186,7 @@ test.describe('a click on empty space', () => {
   });
 
   test('lets a reply that fails take the focus back to its text', async ({ page }) => {
-    let fail = () => {};
+    let fail!: () => void;
     const failed = new Promise<void>((resolve) => (fail = resolve));
     await page.route(
       ({ port, pathname }) => port === '3101' && pathname.startsWith('/messages/'),
