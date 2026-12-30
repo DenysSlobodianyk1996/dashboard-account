@@ -21,7 +21,8 @@
 
 <!--
   `inline` puts the panel right after the button, so that Tab goes from one into the other. In a low
-  window the panel is pushed over the button, so that all of it can be seen.
+  window `push` moves the panel over the button rather than out of the window. It ignores the offset
+  of 8 px, which the margin makes up for.
 -->
 <ng-template
   cdkConnectedOverlay
@@ -29,7 +30,7 @@
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayPositions]="positions()"
   [cdkConnectedOverlayPush]="true"
-  [cdkConnectedOverlayViewportMargin]="16"
+  [cdkConnectedOverlayViewportMargin]="8"
   [cdkConnectedOverlayOpen]="open()"
   (overlayOutsideClick)="close()"
   (detach)="closed()"

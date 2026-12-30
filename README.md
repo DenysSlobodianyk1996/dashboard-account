@@ -97,6 +97,7 @@ Calculated values win over drawn ones, and typos are corrected.
 | "Meduim", "Risks Models" | Medium, Risk Models | Typos |
 | "Admin" repeated in the navigation | Once | Filler |
 | Maritime Logistics Corp with a premium of $875K, rated $920K | $1.2M, rated $1.3M, which also changes the order by premium | $875K leaves out two of its five policies. The rated premium rises by the same proportion |
+| One row of My accounts highlighted | Only the row under the pointer or with the keyboard focus | It shows which row an action applies to |
 | Tables without paging | Previous and next buttons | The tabs count more items than the tables show |
 | White text on green and yellow, darker blue dots, dimmed small text | Dark text, and lighter blue and grey | Contrast |
 
