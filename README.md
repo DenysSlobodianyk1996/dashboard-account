@@ -154,4 +154,6 @@ Both use the seed and query rules in `mock-api/`, and one contract test suite ch
 
 ## Deployment
 
-A push to `main` runs lint, tests and the build, then publishes to GitHub Pages. The e2e tests run only locally.
+A push to `main` runs lint, tests and the build, then publishes to GitHub Pages.
+
+The e2e tests run on every pull request, in the `e2e` job beside `ci`, and not again before publishing. If one fails, the run offers `playwright-traces` for download. Unpack it and open a trace with `npx playwright show-trace <path to trace.zip>`.
