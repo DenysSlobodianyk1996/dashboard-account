@@ -1,22 +1,20 @@
 # Underwriting Workbench
 
-An Angular app in which an insurance underwriter triages work, follows accounts and manages their policies.
+An Angular app in which an insurance underwriter triages work, follows accounts and manages their policies. It has two screens, the Dashboard and the account page.
 
 - **Live site**: https://denysslobodianyk1996.github.io/dashboard-account/
-- [Product brief](./docs/product-brief.md): scope, decisions and specs
-- [Glossary](./GLOSSARY.md): domain terms
+- **Account with the most data**: [Maritime Logistics Corp](https://denysslobodianyk1996.github.io/dashboard-account/accounts/104)
+- **Background**: [assignment and designs](./docs/requirements/), [product brief](./docs/product-brief.md), [glossary](./GLOSSARY.md)
 
 ## Setup
 
-Needs Node.js 24 or later.
+Needs Node.js 24.15 or a later 24 release, or 26 and later.
 
 ```bash
 npm ci
 npm run start:api   # mock API on http://localhost:3001
 npm start           # in a second terminal: app on http://localhost:4200
 ```
-
-## Scripts
 
 | Script | What it does |
 | --- | --- |
@@ -25,50 +23,149 @@ npm start           # in a second terminal: app on http://localhost:4200
 | `npm run build` | Builds the live site into `dist/` |
 | `npm run build:pages` | The same, plus the `404.html` that GitHub Pages needs for deep links |
 | `npm run lint` | Runs ESLint |
-| `npm test` | Runs the unit tests and the API contract tests |
-| `npm run e2e` | Runs the Playwright tests |
+| `npm test` | Runs the unit tests and the tests of the mock API |
+| `npm run e2e` | Runs the Playwright tests. Needs `npx playwright install chromium` once |
 
-The e2e tests need a browser, installed once with `npx playwright install chromium`. They start their own servers on ports 3101, 4300 and 4301, so `npm start` and `npm run start:api` can keep running. One group of tests covers the development app, the other the live site build with the address rules of GitHub Pages.
+The e2e tests start their own servers on ports 3101, 4300 and 4301, so the app and the mock API can keep running.
 
-## Dashboard
+## Tech stack
 
-- **Shareable views**: the address holds the Work Queue tab and page, and the search, filters, sort, grouping and page of My accounts. For example, add this to the address of the app: `/dashboard?status=active&sort=premium&order=desc&group=broker`.
-- **Independent blocks**: each block loads on its own. To see its error state locally, block its request (such as `/news`) in the browser's developer tools and reload.
-- **Demo limits**: controls that have no screen, such as "Quote Builder" and "New", show "Not available in this demo".
+| Area | Used |
+| --- | --- |
+| Framework | Angular 22: standalone components, `@if` `@for` `@switch`, lazy routes, a resolver and a guard |
+| Language | TypeScript 6 in strict mode, ESLint |
+| State | NgRx SignalStore and Angular signals |
+| Data | `HttpClient`, RxJS 7 |
+| Forms | Reactive Forms |
+| Styling | Hand-written SCSS. Angular CDK for dialogs and menus, no Angular Material |
+| Charts | Hand-made SVG and CSS |
+| Mock API | `json-server` locally, Mock Service Worker on the live site |
+| Tests | Vitest with Angular Testing Library, Playwright with axe |
 
-## Account page
+## State management
 
-Open an account from the Dashboard. `/accounts/104` (Maritime Logistics Corp) has the most data.
+**NgRx SignalStore holds the data of a page, and signals hold the rest.**
 
-- **Shared data**: the policies are requested once, for Exposure Distribution, the policy cards and the policies table. If that request fails, "Try again" in any of these blocks loads them for all three.
-- **Recommendations**: an Underwriter can apply one, and it stays applied after a reload. To undo it, use "Reset demo data" on the live site, or restart the mock API locally. Applying does not change the winnability score, because the data has no expected effect to calculate with.
-- **Roles**: switch to Viewer in the avatar menu, and "Apply" disappears.
-- **Demo limits**: the Needs Attention links, "View history", "View trend", "See history" and the Account Details sections other than Winnability show "Not available in this demo".
+| State | Where it is | How long it lives |
+| --- | --- | --- |
+| Data from the API | One store per page: [`DashboardStore`](./src/app/features/dashboard/dashboard-store.ts), [`AccountStore`](./src/app/features/account/account-store.ts) | As long as the page is open |
+| Tab, search, filters, sorting, grouping and page number | The address, [read as a signal](./src/app/shared/address/address-state.ts) | As long as the link: a reload or a shared link shows the same view |
+| Totals, counts and shares | `computed`, never stored | |
+| Role, notifications, number of open tasks, and saves | Services of the whole app, one of them a small SignalStore | Until the app is reloaded. The browser keeps the role |
 
-## Communication
+Why not something else:
 
-The messages about an account, newest first, above the policies table.
+- **Only signals**: several blocks share data, and requests need cancelling. The store gives each block its own part with its own loading and error state, and `rxMethod` connects it to RxJS.
+- **ComponentStore**: it is built around observables. SignalStore gives signals, which templates and `computed` read directly.
+- **A global NgRx Store**: the two pages share almost nothing, so actions and reducers would add code without a use.
 
-- **Reading**: only the newest message is shown in full. "Show more" opens the rest of a longer text, and the replies.
-- **Shareable views**: the address holds the search, filters and grouping of the messages, separately from those of the policies table. For example: `/accounts/104?messageStatus=new&messageGroup=sender`.
-- **Replying**: an Underwriter can answer each message once, which marks it "Responded". If it got a reply in another tab meanwhile, yours is not sent, and its text stays in the form. Opening a message does not change its status, so "NEW" stays until it is answered. A Viewer can only read.
-- **Sending**: a reply appears at once. If sending fails, it is undone, and the form opens again with the text. To see this locally, open the form, stop the mock API and send.
-- **Demo limits**: attachments have a name and size but no content, so choosing one shows "Not available in this demo". A reply reaches nobody, and no new messages arrive. Leaving the page discards a text that was not sent, without asking.
+Saves belong to the whole app on purpose: one can fail after the user has left the page, and still has to be reported.
 
-## Policies
+## Data: requests, caching and errors
 
-The policies table is the last block of the account page.
+**Cancelling.** Each block loads through `switchMap`, so a new filter or another account cancels the older request and the last one wins. The Dashboard tables keep the old rows until the new ones arrive. Saves are never cancelled.
 
-- **Shareable views**: the address holds the search, filters and grouping of the table. For example: `/accounts/104?policyStatus=active&policyGroup=line-of-business`.
-- **Adding and editing**: an Underwriter can use "Add policy", or "Edit policy" in the menu of a row. The form is a dialog with its own address, such as `/accounts/104/policies/new`. A Viewer sees only the table.
-- **Policy number**: the form asks the API whether the number is free, 400 ms after typing stops.
-- **Saving**: a change appears at once in the table, the cards and Exposure Distribution. If saving fails, it is undone, and the form keeps what was entered. To see this locally, open the form, stop the mock API and save.
-- **Premium on the Dashboard**: saving a policy sets the premium of its account to the total of its policies.
-- **Demo limits**: policies cannot be deleted. The expiring and technical premiums and the loss ratio cannot be edited, so a new policy shows "—" or "N/A" there. Closing the form discards what was entered without asking. Only the form checks that a number is free, so two people who save the same number at the same moment both succeed.
+**Caching.** Little is cached, because an underwriter should see current data:
 
-### Total row
+| Data | Requested | Kept |
+| --- | --- | --- |
+| Lines of business in the policy form | Once, with `shareReplay` | Until the app is reloaded. A failure is not kept |
+| Policies of an account | Once for each visit. The cards, the table and Exposure Distribution share them through the store | Until the page is left |
+| The account | By the resolver, before the page opens | While moving between the page and its policy form |
+| Everything else on a page | On each visit. The Dashboard tables also after each change of tab, search, filter, sorting, grouping or page | Until the page is left |
 
-The totals cover the policies shown, so a search or filter changes them.
+**Errors.** They are shown where the problem is, which differs from the assignment. It asks for one central place that turns errors into toasts.
+
+| What fails | What the user sees |
+| --- | --- |
+| Loading a block | A message in that block with "Try again". The other blocks keep working |
+| Loading an account | A message with the cause and "Try again" in place of the page |
+| Checking a policy number | A message beside the field, and the form cannot be saved until the check succeeds |
+| Saving | A toast with "Try again" |
+| A count in the greeting or on a tab | Nothing: the count is left out |
+
+The central toast exists in [`error-interceptor.ts`](./src/app/core/http/error-interceptor.ts), but every request opts out of it today. A toast alone would leave an empty block behind, without saying which one failed or offering to load it again. A new request gets the toast unless it opts out. The account page and the toasts for saves take their explanations from the same file.
+
+**Changes shown at once.** A saved policy or a sent reply appears immediately. If the request fails, it is undone, and what was entered is still in the form. The page is calculated from the loaded data plus the [saves still running](./src/app/features/account/optimistic-saves.ts), so undoing one save never touches another. Applying a recommendation waits for the answer instead.
+
+To see it locally, open a policy form, stop the mock API and save.
+
+**Authorization.** [`auth-interceptor.ts`](./src/app/core/http/auth-interceptor.ts) adds a mock token to requests to the app's own API only.
+
+## Folders
+
+```text
+src/app/core/       used once by the whole app: header, navigation, role, notifications, interceptors
+src/app/shared/     reused parts: loading states, filters, paging, menus, formatting
+src/app/features/   dashboard/ and account/, loaded lazily, with a folder for each block
+mock-api/           seed data and query rules for both mock APIs
+e2e/                Playwright tests of the development app and of the live site build
+docs/               assignment, designs, product brief and decisions
+```
+
+Unit tests are beside the code they test.
+
+## What is done
+
+Both screens with all their blocks, for desktop and tablet from 768 px:
+
+- **Dashboard**: Work Queue with tabs, Portfolio goals, Quick actions, Market intelligence, and My accounts with search, filters, sorting, grouping and paging. Try [active accounts by premium, grouped by broker](https://denysslobodianyk1996.github.io/dashboard-account/dashboard?status=active&sort=premium&order=desc&group=broker).
+- **Account page**: header, performance metrics, policy cards, status and compliance, winnability with charts and recommendations, messages with replies, and the policies table with totals.
+- **Policy form**: adding and editing in a dialog with its own address. The number is checked with the API 400 ms after typing stops.
+- **Roles**: an Underwriter can change data, and a Viewer can only read. Switch in the avatar menu. A guard protects the addresses of the policy form.
+- **Accessibility**: axe finds no WCAG 2.2 A or AA violations on either page, also while loading, empty or failed. Every control can be reached and used with a keyboard.
+
+## What is not done
+
+| What | Why |
+| --- | --- |
+| Screens for Quick actions, Brokers, Submissions and other controls | No designs were supplied. They show "Not available in this demo" |
+| Sticky table headers | Tables show at most six rows, apart from policies, where no account in the mock data has more than five |
+| Opening attachments | The mock data has only names and sizes |
+| Deleting policies, and editing their expiring and technical premiums and loss ratio | Not asked for. A new policy shows "—" or "N/A" there |
+| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). The e2e tests ran once in Firefox and in WebKit, the engine of Safari. The tests that still fail there do so because of the test tool, a Safari setting for the Tab key, or the Safari limit below |
+| Phone layouts, sign-in and a real backend | Out of scope. The role is a switch, not security |
+| Loom demo | Optional |
+
+Known limits:
+
+- Only the form checks that a policy number is free, so two people who save the same number at the same moment both succeed.
+- A message can be answered once. A reply reaches nobody, and no new messages arrive.
+- Closing the policy form, or leaving the page while writing a reply, discards the text without asking.
+- Applying a recommendation does not change the winnability score, because the data has no expected effect.
+- Live site, Safari: a second tab opened at the moment the first one has loaded can say "The demo data could not start". "Reload page" helps.
+- Live site: GitHub Pages answers a deep link with status 404, and the page still opens ([why](./docs/adr/0001-static-hosting-with-in-browser-api.md)).
+
+Next steps:
+
+1. Try the live site with VoiceOver and Safari, and fix what is found
+2. Refuse a policy number in use in the API too, not only in the form
+3. Ask before discarding what was typed
+4. Add sticky headers and paging to the policies table, once accounts have more policies
+
+## AI tools
+
+Claude Code was used in every part of the work: the specs and tickets, the designs for what was not supplied (tablet, menus, forms, loading and error states), the code, the tests, the reviews and this README. The commits name it as co-author.
+
+The "AI-Powered Recommendations" in the app are fixed mock data.
+
+## Tests and deployment
+
+- **On every pull request**: lint, tests and build in the job `ci`, and the e2e tests in a second job, `e2e`. If an e2e test fails, the run offers `playwright-traces` for download. Unpack it and open a trace with `npx playwright show-trace <path to trace.zip>`.
+- **On a push to `main`**: lint, tests and build again, then publishing to GitHub Pages.
+
+## Mock API
+
+The app sends the same HTTP requests everywhere, but two APIs answer them:
+
+- **Locally**, `json-server` runs as a separate process. Start it with `npm run start:api` and not with `npx json-server`, which filters lists by other rules and has no `GET /policies/check-unique`.
+- **On the live site**, which has no server, Mock Service Worker answers inside the browser. Edits are kept in that browser, and "Reset demo data" in the avatar menu restores the original data.
+
+Both use the seed and query rules in [`mock-api/`](./mock-api/), and one contract test suite checks both. [ADR 0001](./docs/adr/0001-static-hosting-with-in-browser-api.md) explains why. In both, saving a policy sets the premium of its account to the total of its policies.
+
+## Total row of the policies table
+
+The totals cover the policies shown, so a search or filter changes them. The supplied design gives no formula.
 
 | Column | Formula |
 | --- | --- |
@@ -97,7 +194,6 @@ Calculated values win over drawn ones, and typos are corrected.
 | "Meduim", "Risks Models" | Medium, Risk Models | Typos |
 | "Admin" repeated in the navigation | Once | Filler |
 | Maritime Logistics Corp with a premium of $875K, rated $920K | $1.2M, rated $1.3M, which also changes the order by premium | $875K leaves out two of its five policies. The rated premium rises by the same proportion |
-| One row of My accounts highlighted | Only the row under the pointer or with the keyboard focus | It shows which row an action applies to |
 | Tables without paging | Previous and next buttons | The tabs count more items than the tables show |
 | White text on green and yellow, darker blue dots, dimmed small text | Dark text, and lighter blue and grey | Contrast |
 
@@ -135,26 +231,11 @@ The texts of the messages are as supplied, although they name another company th
 | In the supplied design | In the app | Why |
 | --- | --- | --- |
 | Four policies in the table, but five policy cards | Five in both, so the renewal premiums total $1,214,830 instead of $1,150,000 | Both show the same policies |
-| A total rate change of 6.9% | 5.4% | 6.9% does not follow from the rows. See [Total row](#total-row) |
-| A total loss ratio of 58.3% | 41.1% | 58.3% does not follow from the rows. See [Total row](#total-row) |
+| A total rate change of 6.9% | 5.4% | 6.9% does not follow from the rows. See [Total row](#total-row-of-the-policies-table) |
+| A total loss ratio of 58.3% | 41.1% | 58.3% does not follow from the rows. See [Total row](#total-row-of-the-policies-table) |
 | No way to add a policy, and no form | "Add policy" beside "Group", and a dialog for adding and editing | The assignment asks for both |
 | Rate changes of 6.1% and 10.0% in red, without a rule | Red from 6% | The highest rate change that is not red is 3.3% |
 | Row menus without a label | A label for screen readers with the policy number, such as "Actions for Marine Cargo policy 17030212" | An account can have two policies in one line of business |
 | Amounts aligned to the left | Aligned to the right | Their sizes can be compared |
 | The shield of General Liability for Umbrella | An umbrella, as on the policy cards | One icon for each line of business |
 | Dark red text for a high rate change | Lighter red | Contrast |
-
-## Mock API
-
-The app sends the same HTTP requests everywhere, but two APIs answer them:
-
-- **Locally**, `json-server` runs as a separate process.
-- **On the live site**, which has no server, Mock Service Worker answers inside the browser. Edits are kept in that browser, and "Reset demo data" in the avatar menu restores the original data.
-
-Both use the seed and query rules in `mock-api/`, and one contract test suite checks both. [ADR 0001](./docs/adr/0001-static-hosting-with-in-browser-api.md) explains why.
-
-## Deployment
-
-A push to `main` runs lint, tests and the build, then publishes to GitHub Pages.
-
-The e2e tests run on every pull request, in the `e2e` job beside `ci`, and not again before publishing. If one fails, the run offers `playwright-traces` for download. Unpack it and open a trace with `npx playwright show-trace <path to trace.zip>`.
