@@ -173,12 +173,12 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 
 ### Other browsers
 
-Pull requests run the 108 e2e tests in Chromium only, where all pass. They ran once in the other two on macOS:
+Pull requests run the 108 e2e tests in Chromium only, where all pass. They were also run in the other two, on macOS, but not on every pull request:
 
 | Browser | Passed | Failed | Why |
 | --- | --- | --- | --- |
 | Firefox | 105 | 3 | The tests replace files behind a service worker, which Playwright can do only in Chromium |
-| WebKit, the engine of Safari | 97 | 11 | 2 for the same reason. 8 press Tab, which in Safari skips links and buttons unless a setting is on. They pass with Option+Tab. 1 opens two tabs at once and meets the Safari limit under [Known limits](#known-limits). It fails about every second time |
+| WebKit, the engine of Safari | 97 or 98 | 11 or 10 | 2 for the same reason. 8 press Tab, which in Safari skips links and buttons unless a setting is on. They pass with Option+Tab. 1 opens two tabs at once and fails about every second time, because of the Safari limit under [Known limits](#known-limits) |
 
 The cases of those three tests were also tried with files that were really missing or broken on the server. The app showed the right message in all three browsers.
 
