@@ -6,6 +6,8 @@
 
 html {
   color-scheme: dark;
+  // Room for the focus outline, and for the notifications over the page.
+  scroll-padding: var(--space-8) 0 var(--notifications-room);
 }
 
 body {
@@ -13,6 +15,8 @@ body {
   // notices clicks outside a menu only inside the body.
   min-height: 100dvh;
   margin: 0;
+  // Lets the last controls scroll out from under the notifications.
+  padding-bottom: calc(var(--notifications-room) - var(--space-8));
   background:
     radial-gradient(70% 520px at 54% 760px, var(--color-background-glow) 0%, transparent 100%),
     linear-gradient(180deg, var(--color-background) 60%, var(--color-background-end) 100%);

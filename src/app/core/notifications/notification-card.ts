@@ -9,6 +9,7 @@ const VISIBLE_FOR_MS = 6_000;
   templateUrl: './notification-card.html',
   styleUrl: './notification-card.scss',
   host: {
+    '[id]': "'notification-' + notification().id",
     '[class]': 'notification().kind',
     '(mouseenter)': 'hovered.set(true)',
     '(mouseleave)': 'hovered.set(false)',

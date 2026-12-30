@@ -19,12 +19,20 @@
   <ng-content />
 </button>
 
-<!-- `inline` puts the panel right after the button, so that Tab goes from one into the other. -->
+<!--
+  `inline` puts the panel right after the button, so that Tab goes from one into the other. In a low
+  window `push` moves the panel over the button rather than out of the window. It ignores the offset
+  of 8 px, which the margin makes up for. The locked position lets an open panel scroll away with its
+  button. It is chosen again when the size of the window changes.
+-->
 <ng-template
   cdkConnectedOverlay
   cdkConnectedOverlayUsePopover="inline"
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayLockPosition]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
   [cdkConnectedOverlayOpen]="open()"
   (overlayOutsideClick)="close()"
   (detach)="closed()"
