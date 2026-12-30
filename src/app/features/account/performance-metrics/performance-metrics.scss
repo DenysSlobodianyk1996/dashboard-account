@@ -1,7 +1,12 @@
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  // Never three columns, which would leave the fourth card alone in its row.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(340px, 50% - var(--space-8))), 1fr));
   gap: var(--space-16);
+
+  @media (min-width: 1488px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 // Stretches its card over the whole cell.
