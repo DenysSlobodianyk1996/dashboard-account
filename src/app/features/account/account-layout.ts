@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { keepFocus } from '../../shared/focus/keep-focus';
+import { makeFocusable } from '../../shared/focus/make-focusable';
 import { StatePanel } from '../../shared/state-panel/state-panel';
 import type { AccountLoad } from './account-load';
 
@@ -47,7 +48,10 @@ export class AccountLayout {
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     // "Try again" is gone once the account is there.
-    keepFocus(this.accountLoad, () => host.closest('main'));
+    keepFocus(this.accountLoad, () => {
+      const main = host.closest('main');
+      return main && makeFocusable(main);
+    });
   }
 
   protected retry(): void {

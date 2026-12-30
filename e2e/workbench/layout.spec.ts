@@ -57,4 +57,28 @@ test.describe('on a tablet on its side', () => {
       ratio: 1,
     });
   });
+
+  test('an open panel scrolls away with its button, and fits again in a smaller window', async ({
+    page,
+  }) => {
+    await page.goto('accounts/104');
+    await expect(block(page, 'Policies table')).toContainText('Total (5)');
+    await expect(block(page, 'Communication')).toContainText('Policy Renewal');
+    const filter = block(page, 'Policies table').getByRole('button', { name: 'Filter' });
+    await filter.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+    await filter.click();
+    const panel = page.getByRole('dialog', { name: 'Filter policies' });
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    const distance = async () =>
+      Math.round((await panel.boundingBox())!.y - (await filter.boundingBox())!.y);
+    const before = await distance();
+
+    await page.evaluate(() => scrollBy(0, 200));
+    await expect(panel).not.toBeInViewport({ ratio: 1 });
+    expect(await distance()).toBe(before);
+
+    await page.evaluate(() => scrollBy(0, -200));
+    await page.setViewportSize({ width: 900, height: 700 });
+    await expect(panel).toBeInViewport({ ratio: 1 });
+  });
 });

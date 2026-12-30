@@ -55,7 +55,7 @@ The e2e tests start their own servers on ports 3101, 4300 and 4301, so the app a
 
 Why not something else:
 
-- **Only signals**: several blocks share data, and requests need cancelling. The store gives each block its own part with its own loading and error state, and `rxMethod` connects it to RxJS.
+- **Only signals**: a service with signals and RxJS could do the same, but its structure would be our own. SignalStore brings one: each block writes its part in a `with-*.ts` file, one line per part puts them together into the store of the page, and components can read the state but not write it.
 - **ComponentStore**: it is built around observables. SignalStore gives signals, which templates and `computed` read directly.
 - **A global NgRx Store**: the two pages share almost nothing, so actions and reducers would add code without a use.
 
@@ -74,7 +74,7 @@ Saves belong to the whole app on purpose: one can fail after the user has left t
 | The account | By the resolver, before the page opens | While moving between the page and its policy form |
 | Everything else on a page | On each visit. The Dashboard tables also after each change of tab, search, filter, sorting, grouping or page | Until the page is left |
 
-**Errors.** They are shown where the problem is, which differs from the assignment. It asks for one central place that turns errors into toasts.
+**Errors.** The assignment asks for a central place that turns errors into toasts. This app shows an error where the problem is, and uses toasts for failed saves.
 
 | What fails | What the user sees |
 | --- | --- |
@@ -86,11 +86,34 @@ Saves belong to the whole app on purpose: one can fail after the user has left t
 
 The central toast exists in [`error-interceptor.ts`](./src/app/core/http/error-interceptor.ts), but every request opts out of it today. A toast alone would leave an empty block behind, without saying which one failed or offering to load it again. A new request gets the toast unless it opts out. The account page and the toasts for saves take their explanations from the same file.
 
-**Changes shown at once.** A saved policy or a sent reply appears immediately. If the request fails, it is undone, and what was entered is still in the form. The page is calculated from the loaded data plus the [saves still running](./src/app/features/account/optimistic-saves.ts), so undoing one save never touches another. Applying a recommendation waits for the answer instead.
+**Changes shown at once.** A saved policy or a sent reply appears immediately. If the request fails, the change is undone and a toast offers "Try again". What was entered is not lost:
 
-To see it locally, open a policy form, stop the mock API and save.
+| | Policy | Reply |
+| --- | --- | --- |
+| While saving | The form stays open, but nothing can be changed | The form closes |
+| After a failure | The form still holds what was entered | The form opens again with the text |
+| If the user has left the page before the failure | The form is gone, but "Try again" in the toast still sends what was entered. Opening the form again shows the old values and takes this offer back | The text is in the form when the user returns |
+
+Both are kept only until the app is reloaded. The page is calculated from the loaded data plus the [saves still running](./src/app/features/account/optimistic-saves.ts), so undoing one save never touches another. Applying a recommendation waits for the answer instead.
+
+To see it locally, open the form of an existing policy, stop the mock API, change the premium and save.
 
 **Authorization.** [`auth-interceptor.ts`](./src/app/core/http/auth-interceptor.ts) adds a mock token to requests to the app's own API only.
+
+## AI tools
+
+Claude Code was used in every part of the work: the specs and tickets, the designs for what was not supplied (tablet, menus, forms, loading and error states), the code, the tests, the reviews and this README. The commits name it as co-author.
+
+The "AI-Powered Recommendations" in the app are fixed mock data.
+
+## Mock API
+
+The app sends the same HTTP requests everywhere, but two APIs answer them:
+
+- **Locally**, `json-server` runs as a separate process. Start it with `npm run start:api` and not with `npx json-server`, which filters lists by other rules and has no `GET /policies/check-unique`.
+- **On the live site**, which has no server, Mock Service Worker answers inside the browser. Edits are kept in that browser, and "Reset demo data" in the avatar menu restores the original data.
+
+Both use the seed and query rules in [`mock-api/`](./mock-api/), and one contract test suite checks both. [ADR 0001](./docs/adr/0001-static-hosting-with-in-browser-api.md) explains why. In both, saving a policy sets the premium of its account to the total of its policies.
 
 ## Folders
 
@@ -107,27 +130,27 @@ Unit tests are beside the code they test.
 
 ## What is done
 
-Both screens with all their blocks, for desktop and tablet from 768 px:
+Both screens with all their blocks, for desktop and tablet from 768 px. The buttons in Quick actions open nothing yet, because no screens were supplied for them.
 
 - **Dashboard**: Work Queue with tabs, Portfolio goals, Quick actions, Market intelligence, and My accounts with search, filters, sorting, grouping and paging. Try [active accounts by premium, grouped by broker](https://denysslobodianyk1996.github.io/dashboard-account/dashboard?status=active&sort=premium&order=desc&group=broker).
 - **Account page**: header, performance metrics, policy cards, status and compliance, winnability with charts and recommendations, messages with replies, and the policies table with totals.
 - **Policy form**: adding and editing in a dialog with its own address. The number is checked with the API 400 ms after typing stops.
 - **Roles**: an Underwriter can change data, and a Viewer can only read. Switch in the avatar menu. A guard protects the addresses of the policy form.
-- **Accessibility**: axe finds no WCAG 2.2 A or AA violations on either page, also while loading, empty or failed. Every control can be reached and used with a keyboard.
+- **Accessibility**: axe finds no WCAG 2.2 A or AA violations on either page, also while loading, empty or failed. Every control can be reached with a keyboard, and the focus stays visible. This was checked by scripts in Chromium, not by a person.
 
 ## What is not done
 
 | What | Why |
 | --- | --- |
 | Screens for Quick actions, Brokers, Submissions and other controls | No designs were supplied. They show "Not available in this demo" |
-| Sticky table headers | Tables show at most six rows, apart from policies, where no account in the mock data has more than five |
+| Sticky table headers | The tables are short, so the header stays near its rows. The Dashboard shows four accounts or six tasks at a time. The policies table shows all policies of an account: up to five in the mock data, and more once a user adds some |
 | Opening attachments | The mock data has only names and sizes |
 | Deleting policies, and editing their expiring and technical premiums and loss ratio | Not asked for. A new policy shows "—" or "N/A" there |
-| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). The e2e tests ran once in Firefox and in WebKit, the engine of Safari. The tests that still fail there do so because of the test tool, a Safari setting for the Tab key, or the Safari limit below |
+| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). See [Other browsers](#other-browsers) for what was checked |
 | Phone layouts, sign-in and a real backend | Out of scope. The role is a switch, not security |
 | Loom demo | Optional |
 
-Known limits:
+### Known limits
 
 - Only the form checks that a policy number is free, so two people who save the same number at the same moment both succeed.
 - A message can be answered once. A reply reaches nobody, and no new messages arrive.
@@ -136,32 +159,28 @@ Known limits:
 - Live site, Safari: a second tab opened at the moment the first one has loaded can say "The demo data could not start". "Reload page" helps.
 - Live site: GitHub Pages answers a deep link with status 404, and the page still opens ([why](./docs/adr/0001-static-hosting-with-in-browser-api.md)).
 
-Next steps:
+### Next steps
 
 1. Try the live site with VoiceOver and Safari, and fix what is found
 2. Refuse a policy number in use in the API too, not only in the form
 3. Ask before discarding what was typed
 4. Add sticky headers and paging to the policies table, once accounts have more policies
 
-## AI tools
-
-Claude Code was used in every part of the work: the specs and tickets, the designs for what was not supplied (tablet, menus, forms, loading and error states), the code, the tests, the reviews and this README. The commits name it as co-author.
-
-The "AI-Powered Recommendations" in the app are fixed mock data.
-
 ## Tests and deployment
 
 - **On every pull request**: lint, tests and build in the job `ci`, and the e2e tests in a second job, `e2e`. If an e2e test fails, the run offers `playwright-traces` for download. Unpack it and open a trace with `npx playwright show-trace <path to trace.zip>`.
 - **On a push to `main`**: lint, tests and build again, then publishing to GitHub Pages.
 
-## Mock API
+### Other browsers
 
-The app sends the same HTTP requests everywhere, but two APIs answer them:
+Pull requests run the 108 e2e tests in Chromium only, where all pass. They were also run in the other two, on macOS, but not on every pull request:
 
-- **Locally**, `json-server` runs as a separate process. Start it with `npm run start:api` and not with `npx json-server`, which filters lists by other rules and has no `GET /policies/check-unique`.
-- **On the live site**, which has no server, Mock Service Worker answers inside the browser. Edits are kept in that browser, and "Reset demo data" in the avatar menu restores the original data.
+| Browser | Passed | Failed | Why |
+| --- | --- | --- | --- |
+| Firefox | 105 | 3 | The tests replace files behind a service worker, which Playwright can do only in Chromium |
+| WebKit, the engine of Safari | 97 or 98 | 11 or 10 | 2 for the same reason. 8 press Tab, which in Safari skips links and buttons unless a setting is on. They pass with Option+Tab. 1 opens two tabs at once and fails about every second time, because of the Safari limit under [Known limits](#known-limits) |
 
-Both use the seed and query rules in [`mock-api/`](./mock-api/), and one contract test suite checks both. [ADR 0001](./docs/adr/0001-static-hosting-with-in-browser-api.md) explains why. In both, saving a policy sets the premium of its account to the total of its policies.
+The cases of those three tests were also tried with files that were really missing or broken on the server. The app showed the right message in all three browsers.
 
 ## Total row of the policies table
 
