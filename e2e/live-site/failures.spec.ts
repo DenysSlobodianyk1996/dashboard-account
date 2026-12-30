@@ -69,7 +69,10 @@ test.describe('when the file of a page is gone', () => {
   test('keeps the current page and offers to open the wanted one', async ({ page }) => {
     const restoreFiles = await removeDashboardFiles(page);
     await page.goto('accounts/101');
-    await page.getByRole('link', { name: 'Dashboard' }).click();
+    // The router keeps a page only once it has opened.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme GmbH');
+    const navigation = page.getByRole('navigation', { name: 'Main' });
+    await navigation.getByRole('link', { name: 'Dashboard' }).click();
 
     await expect(page.getByRole('alert')).toContainText('The page could not be loaded');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme GmbH');
