@@ -78,6 +78,58 @@ describe('errorInterceptor', () => {
     expect(error).toHaveBeenCalledOnce();
   });
 
+  describe('with several requests', () => {
+    async function setupBlocks() {
+      const { fixture } = await render(NotificationOutlet, {
+        providers: [
+          provideHttpClient(withInterceptors([errorInterceptor])),
+          provideHttpClientTesting(),
+        ],
+      });
+      const request = (url: string, respond: (request: TestRequest) => void, accountId = 104) => {
+        TestBed.inject(HttpClient)
+          .get(url, { params: { accountId } })
+          .subscribe({ error: () => undefined });
+        respond(TestBed.inject(HttpTestingController).expectOne((sent) => sent.url === url));
+        return fixture.whenStable();
+      };
+      const fail = (request: TestRequest) =>
+        request.flush(null, { status: 500, statusText: 'Failed' });
+      const succeed = (request: TestRequest) => request.flush([]);
+      return { request, fail, succeed };
+    }
+
+    it('shows one message for all that fail', async () => {
+      const { request, fail } = await setupBlocks();
+
+      await request('/news', fail);
+      await request('/policies', fail);
+
+      expect(screen.getAllByText('The server has a problem')).toHaveLength(1);
+    });
+
+    it('closes the message once all that failed have succeeded', async () => {
+      const { request, fail, succeed } = await setupBlocks();
+      await request('/news', fail);
+      await request('/policies', fail);
+
+      await request('/news', succeed);
+      expect(screen.getByRole('alert')).toHaveTextContent('The server has a problem');
+
+      await request('/policies', succeed, 101);
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+    });
+
+    it('keeps the message when another request succeeds', async () => {
+      const { request, fail, succeed } = await setupBlocks();
+      await request('/news', fail);
+
+      await request('/policies', succeed);
+
+      expect(screen.getByRole('alert')).toHaveTextContent('The server has a problem');
+    });
+  });
+
   it('shows nothing when the request succeeds', async () => {
     const { answer, next } = await setup();
 

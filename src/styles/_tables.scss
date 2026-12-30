@@ -1,8 +1,11 @@
-// For a table wider than its block. The position keeps visually hidden text, which is absolute,
-// from widening the page instead.
+// For a table wider than its block, or higher than most of the window. The position keeps visually
+// hidden text, which is absolute, from widening the page instead.
 .table-scroll {
   position: relative;
-  overflow-x: auto;
+  max-height: max(80dvh, 320px);
+  overflow: auto;
+  // Keeps a row that takes the focus clear of the header.
+  scroll-padding-top: 40px;
 }
 
 // Each table sets its own minimum width and column widths.
@@ -19,7 +22,11 @@
     text-align: left;
   }
 
+  // Stays in view while the rows scroll.
   thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
     padding: 9px var(--space-8);
     border-bottom: 0;
     background: var(--color-raised);

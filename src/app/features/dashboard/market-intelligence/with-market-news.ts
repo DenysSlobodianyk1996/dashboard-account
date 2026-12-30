@@ -1,11 +1,10 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
-import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { type Load, toLoad } from '../../../shared/load/load';
 
 export interface NewsItem {
@@ -29,7 +28,6 @@ export function withMarketNews() {
             toLoad(
               http.get<NewsItem[]>(`${apiBaseUrl}/news`, {
                 params: { _sort: 'publishedAt', _order: 'desc', _limit: NEWS_COUNT },
-                context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
               }),
             ),
           ),

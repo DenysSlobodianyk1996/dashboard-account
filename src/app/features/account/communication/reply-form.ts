@@ -1,6 +1,6 @@
 import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Component, computed, input, OnInit, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { FormField } from '../../../shared/form-field/form-field';
@@ -95,7 +95,9 @@ export class ReplyForm implements OnInit {
   });
 
   constructor() {
-    this.control.valueChanges.subscribe((text) => this.textChange.emit(text));
+    this.control.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((text) => this.textChange.emit(text));
   }
 
   ngOnInit(): void {

@@ -1,8 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { map, Observable, of, switchMap } from 'rxjs';
 
-import { SKIP_ERROR_NOTIFICATION } from '../../core/http/error-interceptor';
-
 /** One page of a longer list. */
 export interface Page<T> {
   items: T[];
@@ -33,12 +31,14 @@ export function fetchPage<T>(
     sort = [],
     page,
     size,
+    context,
   }: {
     filter: ListFilter;
     /** Each next one decides where those before are equal. */
     sort?: readonly ListSort[];
     page: number;
     size: number;
+    context?: HttpContext;
   },
 ): Observable<Page<T>> {
   const sorted: ListFilter =
@@ -52,7 +52,7 @@ export function fetchPage<T>(
     http
       .get<T[]>(url, {
         params: { ...filter, ...sorted, _page: number, _limit: size },
-        context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+        context,
         observe: 'response',
       })
       .pipe(

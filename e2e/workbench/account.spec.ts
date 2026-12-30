@@ -294,7 +294,7 @@ for (const failing of BLOCKS) {
     }
     await expect(block(page, 'Account Status')).toContainText('Submitted');
     await expect(tryAgain).toHaveCount(affected.length);
-    await expect(page.getByRole('alert')).toBeEmpty();
+    await expect(page.getByRole('alert')).toContainText('No connection to the server');
 
     isBroken = false;
     await block(page, failing.name).getByRole('button', { name: 'Try again' }).press('Enter');
@@ -303,6 +303,7 @@ for (const failing of BLOCKS) {
       await expect(block(page, name)).toContainText(content);
     }
     await expect(tryAgain).toHaveCount(0);
+    await expect(page.getByRole('alert')).toBeEmpty();
     await expect(page.locator('body')).not.toBeFocused();
   });
 }

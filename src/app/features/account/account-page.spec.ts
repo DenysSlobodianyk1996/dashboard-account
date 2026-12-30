@@ -146,10 +146,10 @@ describe('AccountPage', () => {
       ['policies', { policies: broken }],
       ['recommendations', { recommendations: broken }],
       ['messages', { messages: broken }],
-    ])('shows no notification when the %s fail', async (_, answers) => {
+    ])('says why the %s could not be loaded', async (_, answers) => {
       await openAccount(maritime, answers);
 
-      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+      expect(screen.getByRole('alert')).toHaveTextContent('The server has a problem');
       expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     });
 

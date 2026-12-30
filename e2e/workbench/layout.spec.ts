@@ -82,3 +82,22 @@ test.describe('on a tablet on its side', () => {
     await expect(panel).toBeInViewport({ ratio: 1 });
   });
 });
+
+test.describe('in a low window', () => {
+  test.use({ viewport: { width: 1024, height: 450 } });
+
+  test('the header of a table stays in view while its rows scroll', async ({ page }) => {
+    await page.goto('dashboard');
+    const queue = block(page, 'Work Queue');
+    await expect(queue).toContainText('Sam Masters');
+    const header = queue.getByRole('columnheader', { name: 'Originator' });
+    const top = async () => Math.round((await header.boundingBox())!.y);
+
+    await queue.getByRole('row').last().scrollIntoViewIfNeeded();
+    const scroller = queue.locator('.table-scroll');
+    await scroller.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+
+    expect(await scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await top()).toBe(Math.round((await scroller.boundingBox())!.y));
+  });
+});
