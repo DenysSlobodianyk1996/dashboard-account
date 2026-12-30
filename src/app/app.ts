@@ -8,6 +8,7 @@ import { NotificationOutlet } from './core/notifications/notification-outlet';
 import { focusNewPage } from './core/routing/focus-new-page';
 import { PageTitleStrategy } from './core/routing/page-title-strategy';
 import { RELOAD_PAGE } from './core/routing/reload-page';
+import { makeFocusable } from './shared/focus/make-focusable';
 import { StatePanel } from './shared/state-panel/state-panel';
 
 @Component({
@@ -18,14 +19,14 @@ import { StatePanel } from './shared/state-panel/state-panel';
     <a
       class="skip-link button button-primary"
       href="#content"
-      (click)="$event.preventDefault(); main.focus()"
+      (click)="$event.preventDefault(); skipToContent()"
     >
       Skip to content
     </a>
     <app-header />
     <div class="page">
       <app-main-navigation />
-      <main #main id="content" tabindex="-1" [attr.aria-label]="pageTitle()">
+      <main #main id="content" [attr.aria-label]="pageTitle()">
         @if (demoDataFailed()) {
           <app-state-panel
             kind="error"
@@ -74,5 +75,9 @@ export class App {
 
   constructor() {
     focusNewPage(this.mainElement);
+  }
+
+  protected skipToContent(): void {
+    makeFocusable(this.mainElement().nativeElement).focus();
   }
 }
