@@ -123,7 +123,7 @@ Both screens with all their blocks, for desktop and tablet from 768 px:
 | Sticky table headers | Tables show at most six rows, apart from policies, where no account in the mock data has more than five |
 | Opening attachments | The mock data has only names and sizes |
 | Deleting policies, and editing their expiring and technical premiums and loss ratio | Not asked for. A new policy shows "—" or "N/A" there |
-| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). The e2e tests ran once in Firefox and in WebKit, the engine of Safari |
+| A test by a person with a screen reader, or in Safari itself | [Planned](https://github.com/DenysSlobodianyk1996/dashboard-account/issues/50). The e2e tests ran once in Firefox and in WebKit, the engine of Safari. The tests that still fail there do so because of the test tool, a Safari setting for the Tab key, or the Safari limit below |
 | Phone layouts, sign-in and a real backend | Out of scope. The role is a switch, not security |
 | Loom demo | Optional |
 
