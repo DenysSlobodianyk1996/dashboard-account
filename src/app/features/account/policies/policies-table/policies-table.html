@@ -79,7 +79,13 @@
           detail="The policies of this account appear here."
         />
       }
-      <div class="table-scroll">
+      <!-- Without its menus a Viewer has nothing in the table to focus, and so to scroll it with. -->
+      <div
+        class="table-scroll"
+        [attr.tabindex]="isUnderwriter() ? null : 0"
+        [attr.role]="isUnderwriter() ? null : 'group'"
+        [attr.aria-label]="isUnderwriter() ? null : 'Scrollable table of policies'"
+      >
         <table class="table" aria-labelledby="policies-table-heading">
           <thead>
             <tr>

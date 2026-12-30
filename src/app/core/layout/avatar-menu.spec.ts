@@ -37,7 +37,7 @@ describe('AvatarMenu', () => {
   it('names the current user and role on its closed button', async () => {
     await setUp();
 
-    expect(trigger()).toHaveAccessibleName('Arthur, underwriter. Open account menu');
+    expect(trigger()).toHaveAccessibleName('AR, Arthur, underwriter. Open account menu');
     expect(trigger()).toHaveAttribute('aria-expanded', 'false');
     expect(menu()).not.toBeInTheDocument();
   });
@@ -62,7 +62,7 @@ describe('AvatarMenu', () => {
     expect(TestBed.inject(RoleStore).role()).toBe('Viewer');
     expect(role(/^Viewer/)).toBeChecked();
     expect(await within(menu()!).findByText('Signed in as Viewer')).toBeVisible();
-    expect(trigger()).toHaveAccessibleName('Arthur, viewer. Open account menu');
+    expect(trigger()).toHaveAccessibleName('AR, Arthur, viewer. Open account menu');
   });
 
   it('closes with Escape and returns the focus to its button', async () => {

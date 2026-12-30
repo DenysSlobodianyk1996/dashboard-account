@@ -1,6 +1,7 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, ElementRef, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
+import { keepFocus } from '../../shared/focus/keep-focus';
 import { StatePanel } from '../../shared/state-panel/state-panel';
 import type { AccountLoad } from './account-load';
 
@@ -42,6 +43,12 @@ export class AccountLayout {
 
   private readonly router = inject(Router);
   protected readonly retrying = computed(() => this.router.currentNavigation() !== null);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // "Try again" is gone once the account is there.
+    keepFocus(this.accountLoad, () => host.closest('main'));
+  }
 
   protected retry(): void {
     void this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
