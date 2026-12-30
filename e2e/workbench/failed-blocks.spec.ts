@@ -23,13 +23,14 @@ for (const failing of BLOCKS) {
       await expect(block(name)).toContainText(content);
     }
     await expect(tryAgain).toHaveCount(1);
-    await expect(page.getByRole('alert')).toBeEmpty();
+    await expect(page.getByRole('alert')).toContainText('No connection to the server');
 
     isBroken = false;
     await tryAgain.press('Enter');
 
     await expect(block(failing.name)).toContainText(failing.content);
     await expect(tryAgain).toHaveCount(0);
+    await expect(page.getByRole('alert')).toBeEmpty();
     await expect(page.locator('body')).not.toBeFocused();
   });
 }
@@ -52,4 +53,19 @@ test('"Try again" in the Work Queue also brings the open task count back', async
   await page.getByRole('button', { name: 'Try again' }).click();
 
   await expect(header).toContainText('You have 12 open tasks.');
+});
+
+test('a server that is down gives one message, and each block its own "Try again"', async ({
+  page,
+}) => {
+  await page.route(
+    ({ port }) => port === '3101',
+    (route) => route.fulfill({ status: 500 }),
+  );
+
+  await page.goto('dashboard');
+
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(BLOCKS.length);
+  await expect(page.getByRole('alert').getByRole('button', { name: 'Dismiss' })).toHaveCount(1);
+  await expect(page.getByRole('alert')).toContainText('The server has a problem');
 });

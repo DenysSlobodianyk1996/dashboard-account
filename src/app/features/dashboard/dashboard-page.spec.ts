@@ -27,7 +27,7 @@ describe('DashboardPage', () => {
     await fixture.whenStable();
 
     expect(screen.getByText('News could not be loaded')).toBeVisible();
-    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+    expect(screen.getByRole('alert')).toHaveTextContent('The server has a problem');
     expect(blockHeadings().map((heading) => heading.textContent)).toEqual([
       'Work Queue',
       'Portfolio goals',

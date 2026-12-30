@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStoreFeature, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -6,6 +6,7 @@ import { catchError, EMPTY, filter, map, merge, pipe, switchMap, tap } from 'rxj
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { CURRENT_USER } from '../../../core/current-user';
+import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { keepLoaded, type Load, toLoad } from '../../../shared/load/load';
 import { fetchPage, type ListFilter, type Page } from '../../../shared/paging/page';
 import { WORK_QUEUE_TABS, WorkQueueTab, WorkQueueView } from './work-queue-address';
@@ -49,9 +50,13 @@ export function withWorkQueue() {
       const url = `${apiBaseUrl}/workQueue`;
       /** One work item is requested, because only the total is needed. */
       const fetchCount = (tab: WorkQueueTab) =>
-        fetchPage(http, url, { filter: FILTERS[tab], page: 1, size: 1 }).pipe(
-          map(({ total }) => ({ tab, total })),
-        );
+        fetchPage(http, url, {
+          filter: FILTERS[tab],
+          page: 1,
+          size: 1,
+          // The tab is then shown without a count.
+          context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+        }).pipe(map(({ total }) => ({ tab, total })));
 
       return {
         loadWorkQueue: rxMethod<WorkQueueView>(

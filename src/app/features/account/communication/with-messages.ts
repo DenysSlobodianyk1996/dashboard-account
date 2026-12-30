@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import {
   patchState,
@@ -12,7 +12,6 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
-import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { type Load, toLoad } from '../../../shared/load/load';
 import { ReplySender, withReplies } from './reply-sender';
 
@@ -72,7 +71,6 @@ export function withMessages() {
             toLoad(
               http.get<Message[]>(`${apiBaseUrl}/messages`, {
                 params: { accountId, _sort: 'sentAt', _order: 'desc' },
-                context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
               }),
             ),
           ),

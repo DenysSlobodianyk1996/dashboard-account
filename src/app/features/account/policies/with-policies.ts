@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, untracked } from '@angular/core';
 import {
   patchState,
@@ -13,7 +13,6 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api-base-url';
-import { SKIP_ERROR_NOTIFICATION } from '../../../core/http/error-interceptor';
 import { type Load, toLoad } from '../../../shared/load/load';
 import { PolicyChanges, withChanges } from './policy-changes';
 
@@ -79,7 +78,6 @@ export function withPolicies() {
             toLoad(
               http.get<Policy[]>(`${apiBaseUrl}/policies`, {
                 params: { accountId },
-                context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
               }),
             ),
           ),

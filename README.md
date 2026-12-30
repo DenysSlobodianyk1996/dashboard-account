@@ -74,17 +74,17 @@ Saves belong to the whole app on purpose: one can fail after the user has left t
 | The account | By the resolver, before the page opens | While moving between the page and its policy form |
 | Everything else on a page | On each visit. The Dashboard tables also after each change of tab, search, filter, sorting, grouping or page | Until the page is left |
 
-**Errors.** The assignment asks for a central place that turns errors into toasts. This app shows an error where the problem is, and uses toasts for failed saves.
+**Errors.** [`error-interceptor.ts`](./src/app/core/http/error-interceptor.ts) turns API errors into toasts that say why a request failed, such as "No connection to the server". Requests that fail together share one toast, and it closes once they succeed. The page shows what is missing because of it.
 
 | What fails | What the user sees |
 | --- | --- |
-| Loading a block | A message in that block with "Try again". The other blocks keep working |
+| Loading a block | The toast, and a message in that block with "Try again". The other blocks keep working |
 | Loading an account | A message with the cause and "Try again" in place of the page |
-| Checking a policy number | A message beside the field, and the form cannot be saved until the check succeeds |
-| Saving | A toast with "Try again" |
+| Checking a policy number, or loading the lines of business | A message beside the field, and the form cannot be saved until it succeeds |
+| Saving | A toast of its own with "Try again" |
 | A count in the greeting or on a tab | Nothing: the count is left out |
 
-The central toast exists in [`error-interceptor.ts`](./src/app/core/http/error-interceptor.ts), but every request opts out of it today. A toast alone would leave an empty block behind, without saying which one failed or offering to load it again. A new request gets the toast unless it opts out. The account page and the toasts for saves take their explanations from the same file.
+Every request gets the central toast unless it opts out, as all but the first row do, because their errors are already explained elsewhere. The account page and the toasts for saves take their explanations from the same file.
 
 **Changes shown at once.** A saved policy or a sent reply appears immediately. If the request fails, the change is undone and a toast offers "Try again". What was entered is not lost:
 
@@ -143,14 +143,13 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 | What | Why |
 | --- | --- |
 | Screens for Quick actions, Brokers, Submissions and other controls | No designs were supplied. They show "Not available in this demo" |
-| Sticky table headers | The tables are short, so the header stays near its rows. The Dashboard shows four accounts or six tasks at a time. The policies table shows all policies of an account: up to five in the mock data, and more once a user adds some |
 | Opening attachments | The mock data has only names and sizes |
 | Deleting policies, and editing their expiring and technical premiums and loss ratio | Not asked for. A new policy shows "—" or "N/A" there |
 | A test by a person with a screen reader, or in Safari itself | Left out of this demo. Scripts checked accessibility in Chromium, and the e2e tests ran in [other browsers](#other-browsers) |
 | Phone layouts, sign-in and a real backend | Out of scope. The role is a switch, not security |
 | Loom demo | Optional |
 
-### Known limits
+### Known limits and trade-offs
 
 - Only the form checks that a policy number is free, so two people who save the same number at the same moment both succeed.
 - A message can be answered once. A reply reaches nobody, and no new messages arrive.
@@ -163,7 +162,7 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 
 1. Refuse a policy number in use in the API too, not only in the form
 2. Ask before discarding what was typed
-3. Add sticky headers and paging to the policies table, once accounts have more policies
+3. Add paging to the policies table, once accounts have more policies
 
 ## Tests and deployment
 
@@ -172,12 +171,12 @@ Both screens with all their blocks, for desktop and tablet from 768 px. The butt
 
 ### Other browsers
 
-Pull requests run the 108 e2e tests in Chromium only, where all pass. They were also run in the other two, on macOS, but not on every pull request:
+Pull requests run the 110 e2e tests in Chromium only, where all pass. They were also run in the other two, on macOS, but not on every pull request:
 
 | Browser | Passed | Failed | Why |
 | --- | --- | --- | --- |
-| Firefox | 105 | 3 | The tests replace files behind a service worker, which Playwright can do only in Chromium |
-| WebKit, the engine of Safari | 97 or 98 | 11 or 10 | 2 for the same reason. 8 press Tab, which in Safari skips links and buttons unless a setting is on. They pass with Option+Tab. 1 opens two tabs at once and fails about every second time, because of the Safari limit under [Known limits](#known-limits) |
+| Firefox | 107 | 3 | The tests replace files behind a service worker, which Playwright can do only in Chromium |
+| WebKit, the engine of Safari | 99 or 100 | 11 or 10 | 2 for the same reason. 8 press Tab, which in Safari skips links and buttons unless a setting is on. They pass with Option+Tab. 1 opens two tabs at once and fails about every second time, because of the Safari limit under [Known limits and trade-offs](#known-limits-and-trade-offs) |
 
 The cases of those three tests were also tried with files that were really missing or broken on the server. The app showed the right message in all three browsers.
 

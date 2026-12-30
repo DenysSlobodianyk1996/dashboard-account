@@ -9,7 +9,7 @@ export type Load<T> =
 
 /**
  * Turns a request into the states that `LoadState` shows. It never fails, so it can be used inside
- * `switchMap`. The request should set `SKIP_ERROR_NOTIFICATION`, because the block shows the error.
+ * `switchMap`. The block says what is missing, and `errorInterceptor` says why.
  */
 export function toLoad<T>(request: Observable<T>): Observable<Load<T>> {
   return request.pipe(
