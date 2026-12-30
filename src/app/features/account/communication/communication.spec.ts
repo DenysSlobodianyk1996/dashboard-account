@@ -87,7 +87,8 @@ describe('Communication', () => {
     expect(communication().getByRole('status')).toHaveTextContent('Loading messages');
   });
 
-  // jsdom has no layout, so these tests supply the heights that a browser would measure.
+  // jsdom has no layout, so these tests supply the heights that Safari would measure. It leaves the
+  // hidden lines out of the height of a text that is cut.
   describe('long text', () => {
     let measure: () => void;
     let long: string[];
@@ -110,7 +111,8 @@ describe('Communication', () => {
       vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (
         this: Element,
       ) {
-        return long.includes(this.textContent?.trim() ?? '') ? 96 : 24;
+        const isCut = getComputedStyle(this).getPropertyValue('-webkit-line-clamp') !== 'none';
+        return !isCut && long.includes(this.textContent?.trim() ?? '') ? 96 : 24;
       });
     });
 

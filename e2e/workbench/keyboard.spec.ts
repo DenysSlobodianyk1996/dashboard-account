@@ -148,7 +148,8 @@ test.describe('in a low window', () => {
     const myAccounts = block(page, 'My accounts');
     for (const name of [/^Search/, 'Filter', 'Next page']) {
       await myAccounts.getByLabel(name).or(myAccounts.getByText(name)).first().focus();
-      expect(await isUncovered(page)).toBe(true);
+      // Safari scrolls to it a moment later.
+      await expect.poll(() => isUncovered(page)).toBe(true);
     }
   });
 

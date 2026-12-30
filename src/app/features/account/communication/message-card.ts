@@ -94,7 +94,13 @@ export class MessageCard {
   private measure(): void {
     // In full, nothing is cut, so the last answer stays.
     if (this.isInFull()) return;
-    const { clientHeight, scrollHeight } = this.body().nativeElement;
+    const body = this.body().nativeElement;
+    const { clientHeight } = body;
+    // Safari leaves the hidden lines out of `scrollHeight`, so nothing is cut for a moment. The
+    // browser does not draw that.
+    body.style.setProperty('-webkit-line-clamp', 'none');
+    const { scrollHeight } = body;
+    body.style.removeProperty('-webkit-line-clamp');
     // Both are rounded, so they can differ by one when the text fits.
     this.isCut.set(scrollHeight > clientHeight + 1);
   }
