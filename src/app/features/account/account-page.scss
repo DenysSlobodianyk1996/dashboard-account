@@ -7,9 +7,14 @@
 }
 
 .progress {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-32) var(--space-16);
+
+  // Side by side only where "See history" fits beside its heading, so that both cards line up.
+  @media (min-width: 1226px) {
+    grid-template-columns: minmax(0, 956fr) minmax(570px, 684fr);
+  }
 }
 
 // Both cards are as high as the higher one.
@@ -17,12 +22,4 @@ app-account-status,
 app-compliance {
   display: grid;
   min-width: 0;
-}
-
-app-account-status {
-  flex: 3 1 560px;
-}
-
-app-compliance {
-  flex: 2 1 420px;
 }
